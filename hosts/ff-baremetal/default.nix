@@ -10,5 +10,11 @@
   # Minimal boot placeholder only.
   boot.loader.grub.enable = false;
 
+  # Placeholder filesystem so the configuration evaluates.
+  fileSystems."/" = {
+    device = "/dev/null";
+    fsType = "ext4";
+  };
+
   system.stateVersion = "26.05";
 }
