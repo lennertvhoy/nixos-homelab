@@ -89,3 +89,32 @@ Use this file for dated session notes, verification summaries, and references to
 
 ### Next recommended action
 - Execute [BL-003]: create the flake skeleton pinned to `nixos-26.05`.
+
+## 2026-06-19 - Task 9: Build base bootable VM for ff-nixos-replica-vm
+
+**Type:** build_verification
+**Status:** COMPLETE
+**Git Head:** e65729e (before worklog commit)
+**Worktree:** clean (after removing untracked `result` build symlink)
+
+### What changed
+- Ran `nix flake check` successfully; all flake checks passed.
+- Built the bootable KVM VM for host `ff-nixos-replica-vm`.
+- Command used: `nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm` (nixos-rebuild not present on the Fedora host PATH, so it was provided transiently via `nix run`).
+- Build completed without disabling `disko`; no disko/VM-image conflict was observed.
+- Verified the VM runner script exists under the `result` symlink.
+
+### Verification
+- `nix flake check` reported `all checks passed!`
+- `nixos-rebuild build-vm` reported `Done. The virtual machine can be started by running /nix/store/r8xbx381z3lxw56x2njawz7vjyn7ixd3-nixos-vm/bin/run-ff-nixos-replica-vm-vm`
+- `ls -la ./result/bin/` shows `run-ff-nixos-replica-vm-vm -> /nix/store/ijxfj0h3kxd652xdswg3ry8xcq4s3bb2-run-nixos-vm`
+
+### Evidence
+- Build log: `/tmp/nixos-rebuild-build-vm.log`
+- Flake check log: `/tmp/nix-flake-check.log`
+
+### Disko notes
+- No disko-related limitation encountered; `hosts/ff-nixos-replica-vm/disko.nix` remained imported for the VM build.
+
+### Next recommended action
+- Execute Task 10: run the VM and verify it boots to a usable state.
