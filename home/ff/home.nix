@@ -15,8 +15,10 @@
 
   programs.git = {
     enable = true;
-    userName = "ff";
-    userEmail = "ff@localhost";
+    settings = {
+      user.name = "ff";
+      user.email = "ff@localhost";
+    };
   };
 
   home.packages = with pkgs; [
