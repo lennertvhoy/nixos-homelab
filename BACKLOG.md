@@ -13,26 +13,32 @@ referenced from `NEXT_ACTIONS.md`.
 ## NOW
 
 - [BL-001] Capture the current Fedora baseline (packages, Flatpaks, dconf, dotfiles, services).
-- [BL-002] Design the NixOS flake structure (`flake.nix`, `hosts/`, `home/`, `modules/`, `pkgs/`, `lib/`).
-- [BL-003] Install the Nix package manager on Fedora to evaluate configurations without installing NixOS.
+- [BL-002] Architecture lock + KVM parity spec (flake-first, nixos-anywhere later, bare metal blocked).
+- [BL-003] Create the flake skeleton using NixOS 26.05 (`flake.nix`, `hosts/`, `modules/`, `home/`, `secrets/`).
+- [BL-004] Build the base bootable NixOS KVM VM (`ff-nixos-replica-vm`) with GNOME, user `ff`, and dev tools.
 
 ## NEXT
 
-- [BL-004] Port essential system packages and services to the NixOS flake.
-- [BL-005] Port GNOME desktop settings and keybindings to home-manager.
-- [BL-006] Port gaming stack (Steam, Gamescope, Proton, Lutris, emulators).
-- [BL-007] Define hardware configuration for ff-fedora (GPU, disk, network, bootloader).
-- [BL-008] Build and test the configuration in a VM before touching physical hardware.
+- [BL-005] Desktop/dev parity: GNOME settings, browser, shell, dotfiles, essential GUI apps.
+- [BL-006] Virtualization/nested virtualization parity: libvirt, qemu, nested KVM where feasible.
+- [BL-007] Containers/Podman/Docker parity: rootless Podman, Docker compatibility.
+- [BL-008] Tailscale/remote-access parity: mesh VPN, RDP/SSH remote access workflows.
+- [BL-009] Gaming/Steam/Proton/Gamescope feasibility and parity in the VM.
+- [BL-010] Homeops/StateDD/control-plane parity: automation, state checks, agent workflows.
+- [BL-011] User acceptance checklist: you use the KVM replica and approve parity.
+- [BL-012] Prepare bare-metal deployment path: only after BL-011 approval.
 
 ## LATER
 
-- [BL-009] Create NixOS installation media and plan migration strategy.
-- [BL-010] Migrate the physical host from Fedora to NixOS.
-- [BL-011] Set up flake inputs lock pinning and CI/build checks.
-- [BL-012] Document recovery, rollback, and agent-editing procedures.
+- [BL-013] Create NixOS installation media and plan migration strategy.
+- [BL-014] Migrate the physical host from Fedora to NixOS.
+- [BL-015] Set up flake inputs lock pinning and CI/build checks.
+- [BL-016] Document recovery, rollback, and agent-editing procedures.
 
 ## WATCHLIST
 
 - Imperative drift on the Fedora host while the flake is being built.
-- Over-scoping the first flake; start minimal and expand.
+- Over-scoping BL-004; it is a base VM, not the parity replica.
 - Unverified hardware assumptions about ff-fedora.
+- Nested virtualization limits inside KVM.
+- Gaming/GPU passthrough feasibility inside a VM.

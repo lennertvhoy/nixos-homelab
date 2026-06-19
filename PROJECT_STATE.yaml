@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-19T23:30:00+02:00
+  updated_at: 2026-06-19T23:45:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -14,12 +14,11 @@ workflow:
     repo_investigated: true
     user_intake_complete: true
     unknowns_remaining:
-      - exact NixOS hardware configuration for ff-fedora (GPU, disk layout, bootloader)
+      - exact bare-metal hardware configuration for ff-fedora (GPU, disk layout, bootloader)
       - which Fedora packages are essential vs. disposable
       - which dconf/GNOME settings must be preserved
-      - whether NixOS will use home-manager or system-level user config
-      - target NixOS channel/version and flake stability policy
-      - migration strategy (dual-boot, clean install, or in-place transition)
+      - whether all Flatpak workflows can be replaced by Nix packages
+      - nested virtualization feasibility on the Fedora host
 
 verification_labels:
   observed: verified directly in the current session
@@ -35,31 +34,48 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 19fda60
+    head: d2c6623
 
   operating_mode:
     status: observed
     mode: bootstrap
     summary: |
       Bootstrap for a declarative NixOS homelab configuration. Baseline facts
-      about the existing Fedora Workstation host have been captured. The next
-      bootstrap slice is to design the flake structure and host layout before
-      any NixOS implementation code is written.
+      about the existing Fedora Workstation host have been captured. The
+      architecture is now locked: flake-first NixOS, KVM replica first,
+      bare-metal migration blocked until user-approved functional parity.
+
+  architecture_lock:
+    status: observed
+    migration_status: not_a_migration_yet
+    description: |
+      The project is a NixOS KVM replica and parity-proving project.
+      Bare-metal migration is blocked until functional parity is proven in KVM
+      and approved by the user.
+    nixos_channel: nixos-26.05
+    nixos_channel_status: reported
+    deployment_tooling_policy: |
+      nixos-anywhere is allowed only as a later deployment mechanism, not as
+      the first implementation path.
+    first_target_host: ff-nixos-replica-vm
+    future_target_host: ff-baremetal
+    future_target_host_state: placeholder_only
 
   project:
     name: NixOS Homelab
     type: nixos_configuration
     lifecycle_stage: bootstrap
     truth_summary: |
-      Project to replace the current Fedora Linux 44 Workstation setup with a
-      fully declarative, Git-tracked NixOS configuration optimized for AI-agent
-      editing and reproducibility.
+      Project to build a fully declarative, Git-tracked NixOS configuration
+      optimized for AI-agent editing and reproducibility. The configuration
+      will first replicate the current Fedora Linux 44 Workstation inside a
+      KVM VM before any bare-metal migration is considered.
 
   runtime_identity:
     status: not_applicable
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 19fda60
+    head: d2c6623
     process_or_container: not_applicable
     port_or_base_url: not_applicable
     rebuilt_in_current_slice: false
@@ -170,6 +186,7 @@ current_state:
       - .github
       - .gitignore
       - docs
+      - Evidence
       - fixtures
       - prompts
       - scripts
@@ -190,6 +207,7 @@ current_state:
       - PROJECT_DNA.yaml
       - PROJECT_ADAPTER.yaml
     entrypoints:
+      - flake.nix
       - scripts/init_template.py
       - scripts/check_state_docs.py
       - scripts/statedd_handoff.py
@@ -198,16 +216,17 @@ current_state:
       - scripts/test_init_template.py
     deployment_assumptions:
       - NixOS flake will be built with nixos-rebuild or nix build
-      - Target host is the current ff-fedora workstation
-      - Installation will likely require USB install media and disk reformat
+      - First target is a KVM VM named ff-nixos-replica-vm
+      - Bare-metal host ff-baremetal is a placeholder only
+      - nixos-anywhere may be used later but is not the first path
     contradictions:
-      - Repository currently contains only StateDD workflow files; no NixOS configuration exists yet.
+      - Repository currently contains StateDD workflow files and design docs but no NixOS configuration yet.
 
   evidence:
     status: active
     ledger: docs/EVIDENCE_LOG.md
     acceptance_freezes: docs/ACCEPTANCE_FREEZES.md
-    artifact_root: docs/evidence
+    artifact_root: Evidence
     standard: browser_verification_or_test_output_for_user_facing_claims
 
   documentation:
@@ -244,4 +263,4 @@ current_state:
         status: observed
         path: scripts/statedd_handoff.py
 
-active_problems: []
+  active_problems: []

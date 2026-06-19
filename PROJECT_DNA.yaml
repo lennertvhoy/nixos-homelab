@@ -52,7 +52,6 @@ truth_rules:
   claim_states:
     observed: verified directly now
     unknown: not yet determined from currently available evidence
-    reported: supported by prior evidence
     blocked: verification currently prevented
     assumed: provisional working assumption
     stale: previously verified but aged out
@@ -61,7 +60,7 @@ truth_rules:
   repo_modes:
     bootstrap:
       purpose: discover current Fedora baseline and design the NixOS flake structure
-      exit_condition: baseline captured and flake structure approved
+      exit_condition: baseline captured, architecture locked, and flake structure approved
     operating:
       purpose: steady-state NixOS configuration changes and host migrations
       exit_condition: none
@@ -81,11 +80,37 @@ architecture:
     description: |
       NixOS flake producing system configurations. Intended layout:
         - flake.nix          entrypoint and inputs
+        - flake.lock         pinned inputs
         - hosts/             per-host hardware and system configs
+          - ff-nixos-replica-vm/  KVM proving ground
+          - ff-baremetal/         future physical host (placeholder)
         - home/              home-manager user configs
+          - ff/              user ff home configuration
         - modules/           reusable NixOS and home-manager modules
-        - pkgs/              custom packages
+          - desktop/         GNOME / Wayland / base apps
+          - devtools/        shell and development tools
+          - gaming/          Steam / Proton / Gamescope
+          - virtualization/  libvirt / QEMU guest / nested virt
+          - containers/      Podman / Docker
+          - networking/      Tailscale / DNS / firewall
+          - remote-access/   RDP / SSH / remote desktop
+          - state-dd/        StateDD workflow helpers
+        - secrets/           sops-nix secrets (initially README only)
         - lib/               helper functions
+
+  deployment_sequence:
+    - flake evaluation and checks pass
+    - KVM VM build succeeds
+    - base bootable VM milestone (BL-004) achieved
+    - functional parity milestones (BL-005 through BL-010) achieved
+    - user acceptance milestone (BL-011) achieved
+    - bare-metal deployment path (BL-012) may be planned
+
+  constraints:
+    - nixos-anywhere is deployment tooling only, not the architecture
+    - bare-metal migration is blocked until user-approved functional parity
+    - first target host is ff-nixos-replica-vm
+    - ff-baremetal is a placeholder host
 
 invariants:
   - "STATUS.md stays short and current."
@@ -97,10 +122,11 @@ invariants:
   - "WORKLOG.md is append-only."
   - "Every package, service, or setting on the target host must be defined in the flake."
   - "No imperative changes survive on the target host without being backported to the flake."
+  - "Evidence artifacts live under Evidence/<number>-<date>-<slug>/ at the project root."
 
 governance:
   evidence_standard: browser_verification_or_test_output
-  evidence_artifact_root: docs/evidence
+  evidence_artifact_root: Evidence
   acceptance_freeze_log: docs/ACCEPTANCE_FREEZES.md
   adr_root: docs/adr
   license: LICENSE

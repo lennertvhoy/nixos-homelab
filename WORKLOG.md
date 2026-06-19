@@ -34,3 +34,35 @@ Use this file for dated session notes, verification summaries, and references to
 
 ### Next recommended action
 - Execute [BL-001]: write a bootstrap inventory script to capture the Fedora baseline in durable, machine-readable form.
+
+## 2026-06-19 - Architecture lock: flake-first NixOS KVM replica
+
+**Type:** architecture_decision
+**Status:** COMPLETE
+**Git Head:** d2c6623
+**Worktree:** dirty (design doc, ADR, state updates)
+
+### What changed
+- Locked the architecture after CTO review:
+  - Flake-first full NixOS configuration.
+  - KVM replica (`ff-nixos-replica-vm`) before any bare-metal work.
+  - `nixos-anywhere` reserved for later deployment only.
+  - Bare-metal migration blocked until user-approved functional parity.
+  - NixOS channel pinned to **26.05 "Yarara"** stable.
+- Created design spec: `docs/superpowers/specs/2026-06-19-flake-first-nixos-kvm-design.md`.
+- Created ADR: `docs/adr/0002-flake-first-kvm-replica-architecture.md`.
+- Updated state files: `STATUS.md`, `PROJECT_STATE.yaml`, `PROJECT_DNA.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `docs/EVIDENCE_LOG.md`.
+- Added `Evidence/` root directory for future artifacts.
+- Realigned backlog into milestone sequence BL-001 through BL-016.
+
+### Verification
+- User approved the architecture with corrections (NixOS 26.05, base VM milestone framing, evidence path, no silent Nix install).
+- `git status` shows only intended new and modified files.
+
+### Evidence
+- `docs/superpowers/specs/2026-06-19-flake-first-nixos-kvm-design.md`
+- `docs/adr/0002-flake-first-kvm-replica-architecture.md`
+
+### Next recommended action
+- Execute [BL-003]: create the flake skeleton pinned to `nixos-26.05`.
+- Do not install Nix on Fedora without explicit user approval.

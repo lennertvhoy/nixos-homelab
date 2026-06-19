@@ -25,7 +25,8 @@
 
 - Link evidence to the specific claim it supports.
 - Prefer durable artifact paths.
-- Place saved artifacts under `docs/evidence/YYYY-MM-DD-<slug>/` when possible.
+- Place saved artifacts under `Evidence/<next-number>-<date>-<slug>/` at the
+  project root.
 - Add timestamps for anything that may become stale.
 
 ## EV-2026-06-19-001: Fedora Workstation baseline captured during bootstrap

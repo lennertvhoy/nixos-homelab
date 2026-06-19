@@ -24,6 +24,7 @@ runtime:
   home_manager: home-manager
   formatter: nixfmt
   linter: nix flake check
+  nixos_channel: nixos-26.05
   frontend_port: null
   api_port: null
   public_url: null
@@ -40,6 +41,9 @@ integrations:
   - name: disko
     purpose: declarative disk partitioning
     status: planned
+  - name: sops-nix
+    purpose: secret provisioning
+    status: considered
   - name: impermanence
     purpose: ephemeral root with persisted state
     status: considered
@@ -60,7 +64,9 @@ ai_execution_preferences:
   notes:
     - "All Nix edits must keep the flake evaluable; run 'nix flake check' or 'nixos-rebuild build' before claiming success."
     - "Keep provider capability and pricing claims out of this file unless freshly verified."
+    - "Do not silently install Nix on the Fedora host; ask for explicit approval first."
 
 notes:
   - "Target host is currently Fedora Linux 44; NixOS tooling is not yet installed."
   - "All config changes are planning-phase only until the flake exists and a VM or install test passes."
+  - "Architecture is locked to flake-first NixOS 26.05, KVM replica first, bare metal blocked until parity."
