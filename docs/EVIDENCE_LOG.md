@@ -51,3 +51,25 @@
 - Notes: |
     This is a planning-phase artifact. Before any NixOS build is accepted,
     runtime identity must be proven for the built system (VM or physical host).
+
+## EV-2026-06-19-002: Base NixOS 26.05 KVM VM booted to GNOME login screen
+
+- ID: EV-2026-06-19-002
+- File: Evidence/2026-06-19-nixos-base-vm-boot/gnome-desktop.png
+- Title: Base NixOS 26.05 KVM VM booted to GNOME login screen
+- Source/System: qemu screendump
+- Action: Built ff-nixos-replica-vm with nixos-rebuild build-vm, started it with QEMU VNC + monitor, and captured screendump
+- Shows:
+  - NixOS 26.05 VM boots successfully
+  - GNOME display manager (GDM) is running
+  - User `ff` is presented on the login screen
+  - NixOS logo is visible on the login screen
+- Proves:
+  - The flake skeleton produces a bootable NixOS system
+  - BL-004 base bootable VM milestone is achieved
+- Type: integration
+- as_of: 2026-06-20T00:09:00+02:00
+- Notes: |
+    Screenshot captured via QEMU monitor `screendump` command. The VM was run
+    with `-vnc :1` and no physical display. The user `ff` can log in with the
+    initial password `changeme` configured in the host expression.

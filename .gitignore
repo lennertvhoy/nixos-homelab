@@ -43,3 +43,10 @@ venv/
 
 # Local reports
 security_best_practices_report.md
+
+# NixOS VM build artifacts
+result
+*.qcow2
+*.qcow2c
+nixos-vm-*.log
+run-vm-*.sh

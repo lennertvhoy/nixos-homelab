@@ -118,3 +118,31 @@ Use this file for dated session notes, verification summaries, and references to
 
 ### Next recommended action
 - Execute Task 10: run the VM and verify it boots to a usable state.
+
+## 2026-06-20 - Task 10: Capture evidence of base NixOS VM boot
+
+**Type:** evidence_capture
+**Status:** COMPLETE
+**Git Head:** e65729e
+**Worktree:** dirty (evidence, worklog, gitignore)
+
+### What changed
+- Started the built VM using QEMU with VNC display and a monitor socket.
+- Captured the screen via QEMU monitor `screendump` command.
+- Converted the PPM screendump to PNG and saved it under
+  `Evidence/2026-06-19-nixos-base-vm-boot/gnome-desktop.png`.
+- Added `EV-2026-06-19-002` to `docs/EVIDENCE_LOG.md`.
+- Updated `.gitignore` to ignore VM build artifacts (`result`, `*.qcow2`,
+  `run-vm-*.sh`).
+
+### Verification
+- Screenshot shows the GDM login screen with user `ff` and the NixOS logo.
+- `nix flake check` passed before the VM build.
+- `nixos-rebuild build-vm` produced a runnable VM script.
+
+### Evidence
+- `Evidence/2026-06-19-nixos-base-vm-boot/gnome-desktop.png`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-19-002`
+
+### Next recommended action
+- Execute Task 11: run hygiene checks, commit evidence, and finalize handoff.

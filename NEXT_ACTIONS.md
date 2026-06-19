@@ -1,25 +1,25 @@
 # NEXT_ACTIONS - Active Execution Queue
 
-**Updated At:** 2026-06-19 23:50 CEST
+**Updated At:** 2026-06-20 00:15 CEST
 **Execution Mode:** bootstrap
 **Max Items:** 10
 
 ## Active Work
 
-### P0 [BL-002] Architecture lock + KVM parity spec
+### P0 [BL-005] Desktop/dev parity
 Owner: coding agent
-Next: write ADR, design spec, and update state files with the approved flake-first/KVM-first architecture
-Exit: `docs/adr/0002-flake-first-kvm-replica-architecture.md` and `docs/superpowers/specs/2026-06-19-flake-first-nixos-kvm-design.md` exist; state files reflect the architecture lock
+Next: port GNOME settings, browser defaults, shell config, and essential dotfiles into the flake
+Exit: the KVM VM reflects the daily desktop/dev workflow well enough for user review
 
-### P0 [BL-003] Flake skeleton using nixos-26.05
+### P1 [BL-006] Virtualization/nested virtualization parity
 Owner: coding agent
-Next: create `flake.nix`, `flake.lock`, and empty module/host/home directories pinned to NixOS 26.05
-Exit: `nix flake check` evaluates without errors (Nix must be installed or validation deferred)
+Next: enable nested KVM and prove the VM can run libvirt workloads
+Exit: a nested VM or equivalent virtualization task runs inside the replica
 
-### P1 [BL-004] Base bootable NixOS KVM VM
-Owner: coding agent
-Next: define `hosts/ff-nixos-replica-vm/` with GNOME, user `ff`, Home Manager, and dev tools; build a bootable VM
-Exit: VM boots to GNOME desktop and evidence is captured in `Evidence/`
+## Completed This Session
+
+- [BL-003] Flake skeleton using nixos-26.05
+- [BL-004] Base bootable NixOS KVM VM (`ff-nixos-replica-vm`)
 
 ## Queue Rules
 
