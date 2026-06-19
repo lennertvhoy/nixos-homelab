@@ -41,9 +41,11 @@ current_state:
     mode: bootstrap
     summary: |
       Bootstrap for a declarative NixOS homelab configuration. Baseline facts
-      about the existing Fedora Workstation host have been captured. The
-      architecture is now locked: flake-first NixOS, KVM replica first,
-      bare-metal migration blocked until user-approved functional parity.
+      about the existing Fedora Workstation host have been captured, the
+      architecture is locked, and the base bootable NixOS 26.05 KVM VM
+      (ff-nixos-replica-vm) has been built and proven to boot to GDM.
+      Bare-metal migration remains blocked until user-approved functional
+      parity is proven.
 
   architecture_lock:
     status: observed
@@ -72,17 +74,18 @@ current_state:
       KVM VM before any bare-metal migration is considered.
 
   runtime_identity:
-    status: not_applicable
+    status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: d2c6623
-    process_or_container: not_applicable
+    head: b2f24d5
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (stopped after evidence capture)
     port_or_base_url: not_applicable
-    rebuilt_in_current_slice: false
-    duplicate_runtimes_checked: false
+    rebuilt_in_current_slice: true
+    duplicate_runtimes_checked: true
     notes: |
-      No runtime service yet. Runtime identity checks apply to built systems
-      once the NixOS flake produces installable artifacts or a VM.
+      The NixOS VM was built from the flake and booted to the GDM login
+      screen. Evidence is captured in Evidence/2026-06-19-nixos-base-vm-boot/
+      and docs/EVIDENCE_LOG.md entry EV-2026-06-19-002.
 
   environment:
     status: observed
@@ -100,9 +103,10 @@ current_state:
         - rpm
         - flatpak
       nix_tooling:
-        nix: absent
-        nixos_rebuild: absent
-        home_manager: absent
+        nix: present
+        nix_version: "2.34.7"
+        nixos_rebuild: present via nix run nixpkgs#nixos-rebuild
+        home_manager: present via flake input
       language_runtimes:
         python: 3.14.5
       container_tooling:
