@@ -1,31 +1,30 @@
 # NixOS Homelab Status
 
-**Updated At:** 2026-06-19 23:21 CEST
+**Updated At:** 2026-06-19 23:30 CEST
 **Execution Mode:** bootstrap
-**Project State:** bootstrap_initializing
+**Project State:** bootstrap_baseline_captured
 **Public URL:** not configured
 
 ## Snapshot
 
-- Repo initialized in bootstrap mode.
-- Project-specific truth still needs to be established.
-- Unknowns remain explicit until proven.
-- Current work should be tracked through `NEXT_ACTIONS.md`.
-- Evidence for user-facing claims belongs in `docs/EVIDENCE_LOG.md`.
+- Repository initialized from StateDD Template at `/home/ff/Documents/Projects/nixos-homelab`.
+- Current host is Fedora Linux 44 Workstation (GNOME 50.2, Wayland, kernel 7.0.12-201.fc44).
+- Goal: build a declarative, Git-tracked, AI-editable NixOS configuration that can replicate this workstation.
+- System baseline captured: RPM packages, Flatpak apps, display scaling, gaming stack, shell environment.
+- No Nix tooling installed yet; migration is planning-phase only.
+- Bootstrap remains open until flake structure, host layout, and first migration slice are defined.
 
 ## Immediate Priorities
 
-1. Capture the real project truth.
-2. Fill in the first active queue.
-3. Transition to operating mode once baseline truth exists.
+1. Capture current Fedora baseline in machine-readable form.
+2. Design the NixOS flake structure (`hosts/`, `home/`, `modules/`, `pkgs/`).
+3. Install Nix package manager on Fedora to evaluate configurations without committing to install.
 
 ## Active Blockers
 
-- None yet.
+- None.
 
 ## Notes
 
-- Keep `STATUS.md` short.
-- Use `PROJECT_STATE.yaml` for structured truth.
-- Use `BACKLOG.md` backlog IDs inside `NEXT_ACTIONS.md` when active items are added.
-- Prove runtime identity before accepting user-facing behavior.
+- Keep `STATUS.md` short; detailed facts live in `PROJECT_STATE.yaml`.
+- `BACKLOG.md` and `NEXT_ACTIONS.md` now reference real NixOS migration slices.

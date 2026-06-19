@@ -4,9 +4,9 @@ initialized_on: 2026-06-19
 last_updated: 2026-06-19
 ---
 
-# State Driven Development Template Contract
+# NixOS Homelab Contract
 
-**Purpose:** Stable operating contract for technical projects that use explicit state, evidence, and short active queues.
+**Purpose:** Stable operating contract for the declarative NixOS migration project.
 
 This repository supports two modes:
 - `bootstrap` for discovery and baseline creation

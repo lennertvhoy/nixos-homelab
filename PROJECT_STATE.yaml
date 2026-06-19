@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-19T23:21:00+02:00
+  updated_at: 2026-06-19T23:30:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -10,14 +10,16 @@ workflow:
   bootstrap:
     completed: false
     completed_on: null
-    system_investigated: false
-    repo_investigated: false
-    user_intake_complete: false
+    system_investigated: true
+    repo_investigated: true
+    user_intake_complete: true
     unknowns_remaining:
-      - product not yet defined
-      - primary user not yet defined
-      - target deployment/runtime not yet defined
-      - first real milestone not yet defined
+      - exact NixOS hardware configuration for ff-fedora (GPU, disk layout, bootloader)
+      - which Fedora packages are essential vs. disposable
+      - which dconf/GNOME settings must be preserved
+      - whether NixOS will use home-manager or system-level user config
+      - target NixOS channel/version and flake stability policy
+      - migration strategy (dual-boot, clean install, or in-place transition)
 
 verification_labels:
   observed: verified directly in the current session
@@ -32,56 +34,135 @@ current_state:
   repository:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
-    branch: null
-    head: null
+    branch: main
+    head: 19fda60
 
   operating_mode:
     status: observed
     mode: bootstrap
     summary: |
-      This repository is currently in bootstrap mode. It should not flip to
-      operating mode until the baseline state, backlog, queue, and evidence are
-      truthfully established.
+      Bootstrap for a declarative NixOS homelab configuration. Baseline facts
+      about the existing Fedora Workstation host have been captured. The next
+      bootstrap slice is to design the flake structure and host layout before
+      any NixOS implementation code is written.
 
   project:
     name: NixOS Homelab
-    type: project_template
+    type: nixos_configuration
     lifecycle_stage: bootstrap
-    truth_summary: bootstrap_initializing
+    truth_summary: |
+      Project to replace the current Fedora Linux 44 Workstation setup with a
+      fully declarative, Git-tracked NixOS configuration optimized for AI-agent
+      editing and reproducibility.
 
   runtime_identity:
-    status: unknown
+    status: not_applicable
     repo_path: /home/ff/Documents/Projects/nixos-homelab
-    branch: null
-    head: null
-    process_or_container: unknown
-    port_or_base_url: unknown
-    rebuilt_in_current_slice: unknown
+    branch: main
+    head: 19fda60
+    process_or_container: not_applicable
+    port_or_base_url: not_applicable
+    rebuilt_in_current_slice: false
     duplicate_runtimes_checked: false
     notes: |
-      Fill this section before accepting user-facing behavior or investigating
-      a visual/runtime regression.
+      No runtime service yet. Runtime identity checks apply to built systems
+      once the NixOS flake produces installable artifacts or a VM.
 
   environment:
     status: observed
-    host:
-      os: Linux 7.0.12-201.fc44.x86_64
-      kernel: #1 SMP PREEMPT_DYNAMIC Thu Jun 11 01:30:16 UTC 2026
+    source_host:
+      hostname: ff-fedora
+      os: Fedora Linux 44 Workstation Edition
+      kernel: 7.0.12-201.fc44.x86_64
+      desktop_environment: GNOME Shell 50.2
+      session_type: wayland
+      display_scale: 1.25
+      display_resolution: 2560x1440 @ 75 Hz
       shell: /bin/bash
-      terminal: dumb
-    package_managers:
-      - unknown
-    language_runtimes:
-      python: 3.14.5
-    container_tooling:
-      podman: present
-      docker: absent
-    browser_tooling:
-      chrome: present
-    ports:
-      listeners: unknown
-      notes: |
-        Capture active listeners directly during bootstrap when that matters.
+      package_managers:
+        - dnf
+        - rpm
+        - flatpak
+      nix_tooling:
+        nix: absent
+        nixos_rebuild: absent
+        home_manager: absent
+      language_runtimes:
+        python: 3.14.5
+      container_tooling:
+        podman: present
+        docker: absent
+      browser_tooling:
+        chrome: present
+      gaming_stack:
+        steam: present
+        proton_experimental: present
+        gamescope: present
+        lutris_flatpak: present
+        heroic_flatpak: present
+        bottles_flatpak: present
+
+    flatpak_apps:
+      status: observed
+      source: flatpak list
+      count: 35
+      apps:
+        - com.github.IsmaelMartinez.teams_for_linux
+        - com.github.KRTirtho.Spotube
+        - com.github.flxzt.rnote
+        - com.github.jeromerobert.pdfarranger
+        - com.heroicgameslauncher.hgl
+        - com.mattjakeman.ExtensionManager
+        - com.pokemmo.PokeMMO
+        - com.rustdesk.RustDesk
+        - com.stremio.Stremio
+        - com.usebottles.bottles
+        - io.github.antimicrox.antimicrox
+        - io.github.josephmawa.Bella
+        - io.github.kolunmi.Bazaar
+        - io.github.ryubing.Ryujinx
+        - io.missioncenter.MissionCenter
+        - it.mijorus.gearlever
+        - md.obsidian.Obsidian
+        - net.davidotek.pupgui2
+        - net.kuribo64.melonDS
+        - net.lutris.Lutris
+        - net.pcsx2.PCSX2
+        - org.DolphinEmu.dolphin-emu
+        - org.azahar_emu.Azahar
+        - org.duckstation.DuckStation
+        - org.ferdium.Ferdium
+        - org.flycast.Flycast
+        - org.kde.krita
+        - org.libretro.RetroArch
+        - org.mamedev.MAME
+        - org.onlyoffice.desktopeditors
+        - org.pegasus_frontend.Pegasus
+        - org.ppsspp.PPPSPP
+        - org.prismlauncher.PrismLauncher
+        - org.scummvm.ScummVM
+        - org.videolan.vlc
+
+    rpm_packages:
+      status: observed
+      source: rpm -qa
+      count: 3708
+      notable_packages:
+        - mesa-dri-drivers
+        - mesa-libGL
+        - mesa-libEGL
+        - mesa-vulkan-drivers
+        - podman
+        - steam-devices
+        - wine-filesystem
+        - gnome-shell
+        - gnome-control-center
+        - gnome-settings-daemon
+        - gnome-session
+        - xdg-desktop-portal-gnome
+        - kernel-core
+        - kernel-modules
+        - kernel-modules-extra
 
   repository_structure:
     status: observed
@@ -104,23 +185,23 @@ current_state:
       - WORKLOG.md
     manifests:
       - README.md
-      - docs/GETTING_STARTED_5_MIN.md
-      - scripts/init_template.py
-      - scripts/check_state_docs.py
-      - scripts/statedd_handoff.py
-      - scripts/test_init_template.py
+      - AGENTS.md
+      - PROJECT_STATE.yaml
+      - PROJECT_DNA.yaml
+      - PROJECT_ADAPTER.yaml
     entrypoints:
       - scripts/init_template.py
       - scripts/check_state_docs.py
       - scripts/statedd_handoff.py
-      - scripts/test_init_template.py
     test_setup:
       - scripts/check_state_docs.py
       - scripts/test_init_template.py
     deployment_assumptions:
-      - distributed as a git-hosted workflow template
+      - NixOS flake will be built with nixos-rebuild or nix build
+      - Target host is the current ff-fedora workstation
+      - Installation will likely require USB install media and disk reformat
     contradictions:
-      - project-specific contradictions not yet investigated
+      - Repository currently contains only StateDD workflow files; no NixOS configuration exists yet.
 
   evidence:
     status: active
@@ -142,14 +223,8 @@ current_state:
       - NEXT_ACTIONS.md
       - BACKLOG.md
       - WORKLOG.md
-      - LICENSE
-      - LICENSE_FAQ.md
-      - docs/GETTING_STARTED_5_MIN.md
       - docs/EVIDENCE_LOG.md
       - docs/ACCEPTANCE_FREEZES.md
-      - prompts/OPENCODE_STARTUP_PROMPT.md
-      - prompts/TOOL_MODEL_ROUTING_GUIDE.md
-      - scripts/statedd_handoff.py
     prompt_assets:
       cto_session_prompt: prompts/CTO_SESSION_PROMPT.md
       coding_agent_startup_prompt: prompts/CODING_AGENT_STARTUP_PROMPT.md

@@ -1,4 +1,21 @@
-# State Driven Development Template
+# NixOS Homelab
+
+Declarative, reproducible, AI-editable NixOS configuration for the ff-fedora
+workstation replacement.
+
+This repo is bootstrapped with the State Driven Development workflow. The
+contract lives in `AGENTS.md`, current truth lives in `STATUS.md` and
+`PROJECT_STATE.yaml`, and the active queue lives in `NEXT_ACTIONS.md`.
+
+## Project Goal
+
+Replace the current Fedora Linux 44 Workstation setup with a NixOS flake that
+can rebuild the entire system — packages, services, GNOME settings, gaming
+stack, and dotfiles — from a single Git repository.
+
+---
+
+## State Driven Development Template
 
 A lightweight, executable workflow for AI-assisted software projects.
 

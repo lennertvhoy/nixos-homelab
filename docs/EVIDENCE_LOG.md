@@ -27,3 +27,26 @@
 - Prefer durable artifact paths.
 - Place saved artifacts under `docs/evidence/YYYY-MM-DD-<slug>/` when possible.
 - Add timestamps for anything that may become stale.
+
+## EV-2026-06-19-001: Fedora Workstation baseline captured during bootstrap
+
+- ID: EV-2026-06-19-001
+- File: PROJECT_STATE.yaml
+- File: docs/EVIDENCE_LOG.md
+- Title: Initial host baseline for NixOS migration captured from ff-fedora
+- Source/System: shell
+- Action: Ran `uname -a`, read `/etc/os-release`, `flatpak list`, and `rpm -qa` on the current host
+- Shows:
+  - Host runs Fedora Linux 44 Workstation Edition with kernel 7.0.12-201.fc44.x86_64
+  - GNOME Shell 50.2 on Wayland with 2560x1440 display at 1.25 scale
+  - 3708 RPM packages installed, including Mesa, Podman, GNOME stack, Steam devices
+  - 35 Flatpak apps installed, including Heroic, Lutris, Bottles, emulators, Obsidian
+  - Nix tooling is not installed
+- Proves:
+  - The bootstrap baseline is grounded in directly observed host state
+  - The migration backlog can be sized against real package and app inventory
+- Type: source-data
+- as_of: 2026-06-19T23:30:00+02:00
+- Notes: |
+    This is a planning-phase artifact. Before any NixOS build is accepted,
+    runtime identity must be proven for the built system (VM or physical host).

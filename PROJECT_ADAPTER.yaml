@@ -4,34 +4,63 @@ version: "statedd-template-v4"
 
 project:
   name: NixOS Homelab
-  short_name: NixOS Homelab
-  description: "Optional adapter layer for project-specific vocabulary and runtime details."
+  short_name: nixos-homelab
+  description: "Project-specific vocabulary and runtime details for the NixOS migration."
 
 vocabulary:
   control_plane_name: "control plane"
   state_plane_name: "state plane"
   evidence_plane_name: "evidence plane"
   runtime_identity_name: "runtime identity"
+  flake_name: "flake.nix"
+  host_config_name: "host configuration"
+  home_config_name: "home-manager configuration"
+  system_generation_name: "NixOS generation"
 
 runtime:
+  build_tool: nixos-rebuild
+  eval_tool: nix
+  package_manager: nix
+  home_manager: home-manager
+  formatter: nixfmt
+  linter: nix flake check
   frontend_port: null
   api_port: null
   public_url: null
   execution_mode: bootstrap
-  runtime_identity_surface: null
+  runtime_identity_surface: "nixos-rebuild switch output and NixOS generation list"
 
-integrations: []
+integrations:
+  - name: nixpkgs
+    purpose: primary package set
+    status: planned
+  - name: home-manager
+    purpose: declarative user environment and dotfiles
+    status: planned
+  - name: disko
+    purpose: declarative disk partitioning
+    status: planned
+  - name: impermanence
+    purpose: ephemeral root with persisted state
+    status: considered
+  - name: lanzaboote
+    purpose: secure boot for NixOS
+    status: considered
 
 ai_execution_preferences:
-  available_tools: []
+  available_tools:
+    - nix
+    - nixos-rebuild
+    - home-manager
+    - git
   planning_models: []
   coding_models: []
   review_models: []
   default_routing_priority: quality_then_cost
   notes:
-    - "Fill this only with user-confirmed or currently verified access."
+    - "All Nix edits must keep the flake evaluable; run 'nix flake check' or 'nixos-rebuild build' before claiming success."
     - "Keep provider capability and pricing claims out of this file unless freshly verified."
 
 notes:
-  - "Populate this file when a real project is attached."
-  - "Keep PROJECT_DNA.yaml focused on invariants."
+  - "Target host is currently Fedora Linux 44; NixOS tooling is not yet installed."
+  - "All config changes are planning-phase only until the flake exists and a VM or install test passes."
