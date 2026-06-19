@@ -66,3 +66,26 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Execute [BL-003]: create the flake skeleton pinned to `nixos-26.05`.
 - Do not install Nix on Fedora without explicit user approval.
+
+## 2026-06-19 - Install official Nix single-user installer
+
+**Type:** tool_install
+**Status:** COMPLETE
+**Git Head:** f13eb23
+**Worktree:** clean (after commit)
+
+### What changed
+- Installed the official Nix package manager with the single-user installer at user request.
+- Installer command: `curl -L https://nixos.org/nix/install | sh -s -- --no-daemon`
+- Enabled experimental features by creating `~/.config/nix/nix.conf` with `experimental-features = nix-command flakes`.
+- Sourced `/home/ff/.nix-profile/etc/profile.d/nix.sh` to activate the environment in the current session.
+
+### Verification
+- `nix --version` returns: `nix (Nix) 2.34.7`
+- `cat ~/.config/nix/nix.conf` confirms `experimental-features = nix-command flakes`.
+
+### Evidence
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-19-002` (installer version and config path)
+
+### Next recommended action
+- Execute [BL-003]: create the flake skeleton pinned to `nixos-26.05`.
