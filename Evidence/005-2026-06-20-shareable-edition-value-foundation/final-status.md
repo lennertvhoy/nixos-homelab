@@ -62,9 +62,10 @@
 
 - Branch: main
 - Starting HEAD: 7ffcf73eb29e021befcf164f5869e267d32c8063
+- Final HEAD: 24ce3102ac515c59c7003c1784206b1b51b27dec
 - Remote: origin https://github.com/lennertvhoy/nixos-homelab.git
-- Push status: to be completed
-- Worktree status: to be clean after final commit
+- Push status: pushed to origin/main (7ffcf73..24ce310)
+- Worktree status: clean
 
 ## Evidence budget
 
