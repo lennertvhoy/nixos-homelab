@@ -2,7 +2,8 @@
 
 **Date:** 2026-06-20
 **Slice:** BL-016 Backup / rollback / restore drill + BL-017 Update/maintenance workflow + BL-018 Automated VM test suite
-**Final HEAD:** `49730d95e151450cad0829294a737c7a182460d1`
+**Implementation HEAD:** `ad532f51d72d3df3e12c6a4f96cda29ccfbdba11`
+**Evidence/StateDD HEAD:** current `main` (final-status.md and StateDD updates committed after the implementation commit)
 **Branch:** `main`
 **Repo:** `/home/ff/Documents/Projects/nixos-homelab`
 **Remote:** `origin https://github.com/lennertvhoy/nixos-homelab.git`
