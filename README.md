@@ -115,7 +115,28 @@ qemu-system-x86_64 --version
 
 See [Evidence/002-2026-06-20-bl006-nested-virtualization-parity/](Evidence/002-2026-06-20-bl006-nested-virtualization-parity/) for the original nested-virt proof.
 
-## 8. What is included
+## 8. Command suite and local docs portal
+
+After booting the VM (or on a NixOS host with the `lennert-cli` module enabled), these commands are available:
+
+```bash
+lennert-system-about      # system summary
+lennert-doctor            # health check report
+lennert-hw-scan           # hardware compatibility scan
+lennert-first-run         # first-run setup wizard
+```
+
+Run with `--help` for usage and `--json` for machine-readable output where supported.
+
+Serve the documentation locally:
+
+```bash
+make docs-portal
+```
+
+Then open <http://127.0.0.1:8088>.
+
+## 9. What is included
 
 - **modules/desktop/** — GNOME, fonts, themes, browsers, terminal
 - **modules/devtools/** — common dev CLI tools and agent runtimes
@@ -129,7 +150,7 @@ See [Evidence/002-2026-06-20-bl006-nested-virtualization-parity/](Evidence/002-2
 - **hosts/ff-baremetal/** — guarded future bare-metal host (placeholder)
 - **scripts/** — reproducible VM launch scripts
 
-## 9. What is deliberately excluded
+## 10. What is deliberately excluded
 
 Nothing private is copied into the shareable flake:
 
@@ -144,7 +165,7 @@ Nothing private is copied into the shareable flake:
 
 See [docs/SECRETS_AND_PERSONAL_STATE.md](docs/SECRETS_AND_PERSONAL_STATE.md) for the boundary between shareable configuration and private setup.
 
-## 10. What requires manual authentication
+## 11. What requires manual authentication
 
 | Service | State in flake | Manual step required |
 | --- | --- | --- |
@@ -156,18 +177,20 @@ See [docs/SECRETS_AND_PERSONAL_STATE.md](docs/SECRETS_AND_PERSONAL_STATE.md) for
 | Proprietary AI CLIs | not installed by default | install and authenticate manually |
 | Steam | package installed | sign in to Steam manually |
 
-## 11. What is not yet finished
+## 12. What is not yet finished
 
 - Gaming/GPU validation is partial: packages are present but real Proton/controller performance needs bare-metal testing.
 - Flathub remote is not pre-configured.
 - Backup target, restore procedure, and NixOS installation media are not defined.
 - Bare-metal host `ff-baremetal` remains a placeholder.
 - Proprietary AI agent tooling requires manual install/auth.
+- Role profiles are a foundation: only `developer` and `homelab-admin` package groupings are implemented.
+- Local AI workstation, trainer/classroom, and full accessibility options are documented but not fully implemented.
 - Automated CI/build checks are not yet wired.
 
 See [BACKLOG.md](BACKLOG.md) and [NEXT_ACTIONS.md](NEXT_ACTIONS.md) for active work.
 
-## 12. Why bare-metal activation is guarded
+## 13. Why bare-metal activation is guarded
 
 The `ff-baremetal` host exists only as a placeholder. Activating this configuration on a physical machine means disk partitioning, bootloader installation, and potential data loss. That path is blocked until:
 

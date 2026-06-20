@@ -70,6 +70,19 @@ ai_execution_preferences:
     - "Do not silently install Nix on non-NixOS hosts; ask for explicit approval first."
     - "Bare-metal activation is guarded; never run nixos-rebuild switch against physical hardware without explicit human approval."
 
+workflow_commands:
+  system_summary: lennert-system-about
+  health_check: lennert-doctor
+  hardware_scan: lennert-hw-scan
+  first_run_wizard: lennert-first-run
+  docs_portal: make docs-portal
+  vm_smoke_test: make test-vm-smoke
+  dangerous_targets_guarded:
+    - make switch
+    - make install-baremetal
+    - make format-disk
+  approval_file: .human-approved-baremetal
+
 notes:
   - "The project is framed as a shareable NixOS Edition foundation, not a migration candidate."
   - "All config changes are validated in the KVM demo host ff-nixos-replica-vm before any bare-metal discussion."

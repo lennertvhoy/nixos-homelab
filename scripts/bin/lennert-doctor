@@ -1,0 +1,290 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-doctor — non-destructive health check for the NixOS Edition.
+# Exit codes: 0 = all OK/BLOCKED-as-expected, 1 = real problem detected.
+
+PRODUCT="Lennert's NixOS Edition"
+REPO_ROOT=""
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
+}
+
+usage() {
+  cat <<EOF
+Usage: lennert-doctor [OPTIONS]
+
+Run a non-destructive health check and print a readable report.
+
+Options:
+  --help      Show this help message.
+  --json      Output machine-readable JSON.
+
+Status labels:
+  OK       Check passed.
+  WARN     Not ideal but not fatal.
+  MANUAL   Requires human action (authentication, configuration).
+  BLOCKED  Guarded or not configured by design.
+  SKIP     Could not run this check (tool missing or non-NixOS host).
+
+Examples:
+  lennert-doctor
+  lennert-doctor --json
+EOF
+}
+
+json_output=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --json)
+      json_output=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+find_repo_root() {
+  local dir="${1:-$(pwd)}"
+  while [[ "$dir" != "/" ]]; do
+    if [[ -f "$dir/flake.nix" ]] && [[ -d "$dir/modules" ]]; then
+      echo "$dir"
+      return 0
+    fi
+    dir="$(dirname "$dir")"
+  done
+  if [[ -f /etc/nixos/flake.nix ]]; then
+    echo "/etc/nixos"
+    return 0
+  fi
+  echo ""
+}
+
+REPO_ROOT="$(find_repo_root "$(pwd)")"
+
+results=()
+overall="OK"
+
+record() {
+  local status="$1"
+  local name="$2"
+  local detail="$3"
+  results+=("${status}|${name}|${detail}")
+  if [[ "$status" == "WARN" && "$overall" != "BLOCKED" && "$overall" != "MANUAL" ]]; then
+    overall="WARN"
+  elif [[ "$status" == "MANUAL" && "$overall" != "BLOCKED" ]]; then
+    overall="MANUAL"
+  elif [[ "$status" == "BLOCKED" ]]; then
+    overall="BLOCKED"
+  fi
+}
+
+run_check() {
+  local name="$1"
+  local status="$2"
+  local detail="$3"
+  record "$status" "$name" "$detail"
+}
+
+# 1. Flake health
+if [[ -n "$REPO_ROOT" ]]; then
+  if command -v nix >/dev/null 2>&1; then
+    if nix flake check --no-build "$REPO_ROOT" >/dev/null 2>&1; then
+      run_check "flake health" "OK" "nix flake check --no-build passed in ${REPO_ROOT}"
+    else
+      run_check "flake health" "WARN" "nix flake check --no-build failed or offline in ${REPO_ROOT}"
+    fi
+  else
+    run_check "flake health" "SKIP" "nix command not available"
+  fi
+else
+  run_check "flake health" "SKIP" "flake.nix not found; run inside the repo or on NixOS"
+fi
+
+# 2. NixOS generation
+if command -v nixos-version >/dev/null 2>&1; then
+  version="$(nixos-version 2>/dev/null || echo unknown)"
+  run_check "NixOS generation" "OK" "${version}"
+else
+  run_check "NixOS generation" "SKIP" "nixos-version not available (not NixOS or not in PATH)"
+fi
+
+# 3. Internet
+if command -v curl >/dev/null 2>&1; then
+  if curl -sI --max-time 5 https://nixos.org >/dev/null 2>&1; then
+    run_check "internet" "OK" "reachable https://nixos.org"
+  else
+    run_check "internet" "WARN" "could not reach https://nixos.org"
+  fi
+elif command -v ping >/dev/null 2>&1; then
+  if ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1; then
+    run_check "internet" "OK" "ping 1.1.1.1 succeeded"
+  else
+    run_check "internet" "WARN" "ping 1.1.1.1 failed"
+  fi
+else
+  run_check "internet" "SKIP" "curl and ping both missing"
+fi
+
+# 4. Disk space
+if command -v df >/dev/null 2>&1; then
+  root_usage="$(df -h / 2>/dev/null | awk 'NR==2 {print $5}' | tr -d '%')"
+  if [[ -n "$root_usage" && "$root_usage" -lt 80 ]]; then
+    run_check "disk space" "OK" "/ is ${root_usage}% full"
+  elif [[ -n "$root_usage" && "$root_usage" -lt 95 ]]; then
+    run_check "disk space" "WARN" "/ is ${root_usage}% full"
+  else
+    run_check "disk space" "WARN" "could not determine usage or disk is very full"
+  fi
+else
+  run_check "disk space" "SKIP" "df not available"
+fi
+
+# 5. Podman
+if command -v podman >/dev/null 2>&1; then
+  version="$(podman --version 2>/dev/null | awk '{print $3}')"
+  run_check "Podman" "OK" "podman ${version}"
+else
+  run_check "Podman" "SKIP" "podman not installed"
+fi
+
+# 6. Tailscale
+if command -v tailscale >/dev/null 2>&1; then
+  version="$(tailscale --version 2>/dev/null | head -n1)"
+  if tailscale status 2>/dev/null | grep -q "Logged out"; then
+    run_check "Tailscale" "MANUAL" "tailscale ${version} — run 'sudo tailscale up'"
+  else
+    run_check "Tailscale" "OK" "tailscale ${version}"
+  fi
+else
+  run_check "Tailscale" "SKIP" "tailscale not installed"
+fi
+
+# 7. GitHub auth
+if command -v gh >/dev/null 2>&1; then
+  if gh auth status >/dev/null 2>&1; then
+    run_check "GitHub auth" "OK" "gh auth status succeeded"
+  else
+    run_check "GitHub auth" "MANUAL" "gh installed but not authenticated — run 'gh auth login'"
+  fi
+else
+  run_check "GitHub auth" "SKIP" "gh not installed"
+fi
+
+# 8. Flatpak / Flathub
+if command -v flatpak >/dev/null 2>&1; then
+  version="$(flatpak --version 2>/dev/null | awk '{print $2}')"
+  if flatpak remotes 2>/dev/null | grep -qi "flathub"; then
+    run_check "Flatpak/Flathub" "OK" "flatpak ${version}, flathub remote present"
+  else
+    run_check "Flatpak/Flathub" "MANUAL" "flatpak ${version} — run 'flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo'"
+  fi
+else
+  run_check "Flatpak/Flathub" "SKIP" "flatpak not installed"
+fi
+
+# 9. Steam / GPU / Vulkan
+steam_status="SKIP"
+if command -v steam >/dev/null 2>&1; then
+  steam_status="OK"
+  if command -v vulkaninfo >/dev/null 2>&1; then
+    if vulkaninfo --summary >/dev/null 2>&1; then
+      steam_status="OK"
+    else
+      steam_status="WARN"
+    fi
+  fi
+  run_check "Steam/GPU/Vulkan" "${steam_status}" "Steam present; GPU/Vulkan validation may need bare metal"
+else
+  run_check "Steam/GPU/Vulkan" "SKIP" "steam not installed"
+fi
+
+# 10. SSH
+if command -v sshd >/dev/null 2>&1 || [[ -x /run/current-system/sw/bin/sshd ]]; then
+  if systemctl is-active sshd >/dev/null 2>&1; then
+    run_check "SSH" "OK" "sshd is active"
+  else
+    run_check "SSH" "MANUAL" "sshd available but not running as a service here"
+  fi
+else
+  run_check "SSH" "SKIP" "sshd not found"
+fi
+
+# 11. Backup status
+backup_tool=""
+for tool in restic borg kopia; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    backup_tool="$tool"
+    break
+  fi
+done
+if [[ -n "$backup_tool" ]]; then
+  run_check "backup status" "MANUAL" "${backup_tool} installed but backup schedule/restore plan must be configured manually"
+else
+  run_check "backup status" "BLOCKED" "no backup tool configured yet — see docs/BACKUP_AND_ROLLBACK.md"
+fi
+
+# 12. Bare-metal guard status
+approved=false
+if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/.human-approved-baremetal" ]]; then
+  approved=true
+fi
+if [[ -f /etc/lennertnixos/baremetal-approved ]]; then
+  approved=true
+fi
+if [[ "$approved" == true ]]; then
+  run_check "bare-metal guard" "MANUAL" "approval file present — still requires explicit human supervision"
+else
+  run_check "bare-metal guard" "BLOCKED" "no approval file; make switch/install-baremetal/format-disk are refused"
+fi
+
+# Output
+if [[ "$json_output" == true ]]; then
+  echo "{"
+  echo "  \"product\": \"$(json_escape "$PRODUCT")\","
+  echo "  \"overall\": \"$(json_escape "$overall")\","
+  echo "  \"checks\": ["
+  first=true
+  for r in "${results[@]}"; do
+    IFS='|' read -r st nm dt <<< "$r"
+    if [[ "$first" == true ]]; then first=false; else echo ","; fi
+    printf '    {"status": "%s", "name": "%s", "detail": "%s"}' \
+      "$(json_escape "$st")" "$(json_escape "$nm")" "$(json_escape "$dt")"
+  done
+  echo ""
+  echo "  ]"
+  echo "}"
+  exit 0
+fi
+
+cat <<EOF
+${PRODUCT} — Doctor Report
+==============================
+Overall: ${overall}
+
+$(printf '%-10s %-22s %s\n' "Status" "Check" "Detail"
+for r in "${results[@]}"; do
+  IFS='|' read -r st nm dt <<< "$r"
+  printf '%-10s %-22s %s\n' "$st" "$nm" "$dt"
+done)
+
+Notes
+-----
+- MANUAL items require you to run a command or make a choice.
+- BLOCKED items are guarded by design (bare metal, backups) or not yet configured.
+- SKIP items mean the check could not run on this host; that is normal on non-NixOS hosts.
+- Run with --json for machine-readable output.
+EOF
+
+if [[ "$overall" == "WARN" ]]; then
+  exit 1
+fi
+exit 0

@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 69963d3881d71d6b547949921e89cb9e27eb3b59
+    head: 838aed945173ac0d20c3327a2dfb67c8919cf40f
 
   operating_mode:
     status: observed
@@ -74,19 +74,18 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 69963d3881d71d6b547949921e89cb9e27eb3b59
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt, smoke-tested, then shut down)
-    port_or_base_url: localhost:2222 (SSH), VNC :1, monitor /tmp/vm-monitor-nested.sock
+    head: 838aed945173ac0d20c3327a2dfb67c8919cf40f
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt, command-suite smoke-tested, then shut down)
+    port_or_base_url: localhost:2222 (SSH)
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      The VM was rebuilt from the flake in this slice after the reframe. It
-      was launched with ./scripts/run-vm-nested.sh, reached on SSH localhost:2222,
-      and passed inside-VM checks for nixos-version, podman --version, and
-      tailscale --version. The VM was then shut down cleanly via the QEMU
-      monitor socket. No stray QEMU processes remain. Pre-existing host
-      processes (Steam, user Podman containers, host tailscaled) were not
-      started by this session.
+      The VM was rebuilt from the flake in this slice after adding the
+      lennert-cli and profiles modules. It was launched with
+      ./scripts/run-vm-ssh.sh and reached on SSH localhost:2222. Inside-VM
+      checks passed for lennert-system-about, lennert-doctor --json,
+      lennert-hw-scan --json, and lennert-first-run --dry-run. The VM was then
+      powered off cleanly. No stray QEMU processes remain.
 
   environment:
     status: observed
@@ -228,6 +227,7 @@ current_state:
       - AGENTS.md
       - BACKLOG.md
       - LICENSE
+      - Makefile
       - NEXT_ACTIONS.md
       - PROJECT_ADAPTER.yaml
       - PROJECT_DNA.yaml
@@ -250,6 +250,7 @@ current_state:
     test_setup:
       - scripts/check_state_docs.py
       - scripts/test_init_template.py
+      - scripts/test-vm-smoke.sh
     deployment_assumptions:
       - NixOS flake will be built with nixos-rebuild or nix build
       - First target host is a KVM VM named ff-nixos-replica-vm
@@ -287,6 +288,17 @@ current_state:
       - docs/SECRETS_AND_PERSONAL_STATE.md
       - docs/TRY_IT_IN_KVM.md
       - docs/PARITY_MATRIX.md
+      - docs/PROFILES.md
+      - docs/BACKUP_AND_ROLLBACK.md
+      - docs/SECRET_ONBOARDING.md
+      - docs/DATA_SYNC_AND_FILES.md
+      - docs/TRAINER_MODE.md
+      - docs/HOMELAB_ADMIN_MODE.md
+      - docs/AI_WORKSTATION_MODE.md
+      - docs/ACCESSIBILITY.md
+      - docs/COMMANDS.md
+      - docs/TESTING.md
+      - docs/LOCAL_DOCS_PORTAL.md
     prompt_assets:
       cto_session_prompt: prompts/CTO_SESSION_PROMPT.md
       coding_agent_startup_prompt: prompts/CODING_AGENT_STARTUP_PROMPT.md
@@ -333,7 +345,7 @@ current_state:
     migration_blockers:
       - Product framing is now "shareable NixOS Edition foundation", not a migration candidate.
       - Bare-metal activation is guarded until explicit human approval.
-      - Backups, rollback procedure, and installation media are not configured.
+      - Backups, rollback procedure, and installation media are documented but not yet implemented.
       - Manual authentication is required for Tailscale, browser profiles, cloud credentials, and homelab access.
 
   active_problems:
@@ -346,6 +358,12 @@ current_state:
     - id: gaming_partial
       severity: low
       description: Gaming/media package baseline is present; GPU/Proton validation requires bare-metal testing.
+    - id: backup_not_implemented
+      severity: medium
+      description: Backup/rollback strategy is documented in docs/BACKUP_AND_ROLLBACK.md but no backup tool is configured yet.
+    - id: profiles_partial
+      severity: low
+      description: Role profile foundation is implemented; several profiles are stubs for future slices.
 
   shareability:
     status: in_progress
@@ -359,3 +377,14 @@ current_state:
       - docs/SECRETS_AND_PERSONAL_STATE.md
       - docs/TRY_IT_IN_KVM.md
       - docs/PARITY_MATRIX.md
+      - docs/PROFILES.md
+      - docs/BACKUP_AND_ROLLBACK.md
+      - docs/SECRET_ONBOARDING.md
+      - docs/DATA_SYNC_AND_FILES.md
+      - docs/TRAINER_MODE.md
+      - docs/HOMELAB_ADMIN_MODE.md
+      - docs/AI_WORKSTATION_MODE.md
+      - docs/ACCESSIBILITY.md
+      - docs/COMMANDS.md
+      - docs/TESTING.md
+      - docs/LOCAL_DOCS_PORTAL.md

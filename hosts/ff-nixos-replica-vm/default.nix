@@ -11,7 +11,12 @@
     ../../modules/remote/tailscale.nix
     ../../modules/gaming/default.nix
     ../../modules/virtualization/kvm.nix
+    ../../modules/lennert-cli
+    ../../modules/profiles
   ];
+
+  # Select the shareable role profile for the KVM demo host.
+  lennertnixos.profile = "daily-desktop";
 
   networking.hostName = "ff-nixos-replica-vm";
   networking.networkmanager.enable = true;

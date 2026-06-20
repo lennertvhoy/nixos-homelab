@@ -419,3 +419,94 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Merge `bl013-shareable-nixos-edition-reframe` into `main` and push.
 - Pick up [BL-009] gaming/media shareability cleanup or [BL-014] backup/rollback planning.
+
+## 2026-06-20 - BL-015: Shareable NixOS Edition Value Foundation
+
+**Type:** implementation
+**Status:** COMPLETE (foundation only; larger features documented/queued)
+**Git Head:** 838aed945173ac0d20c3327a2dfb67c8919cf40f
+**Worktree:** dirty during implementation, clean after final commit
+
+### What changed
+- Expanded `BACKLOG.md` with all 17 identified value features as explicit items BL-016 through BL-032.
+- Updated `NEXT_ACTIONS.md` to make BL-015 the active P0 slice.
+- Implemented the `scripts/bin/` command suite:
+  - `lennert-system-about` — system summary with `--help` and `--json`
+  - `lennert-doctor` — health check with OK/WARN/MANUAL/BLOCKED/SKIP labels
+  - `lennert-hw-scan` — non-secret hardware scan with `--json`
+  - `lennert-first-run` — guided setup wizard with `--dry-run`
+- Added NixOS module `modules/lennert-cli/default.nix` to install the command suite into the VM.
+- Added role profile foundation `modules/profiles/default.nix` with `developer` and `homelab-admin` package groupings; other profiles are stubs.
+- Wired both modules into `hosts/ff-nixos-replica-vm/default.nix` with `lennertnixos.profile = "daily-desktop"`.
+- Added Makefile safety guardrails:
+  - `make switch`, `make install-baremetal`, `make format-disk` refuse by default
+  - Require `.human-approved-baremetal` before printing next steps
+  - Dangerous targets still do not perform destructive actions even with approval file
+- Added local docs portal foundation: `scripts/serve-docs.py` and `make docs-portal` on `127.0.0.1:8088`.
+- Added VM smoke test foundation: `scripts/test-vm-smoke.sh` and `make test-vm-smoke`.
+- Added supporting docs:
+  - `docs/PROFILES.md`
+  - `docs/BACKUP_AND_ROLLBACK.md`
+  - `docs/SECRET_ONBOARDING.md`
+  - `docs/DATA_SYNC_AND_FILES.md`
+  - `docs/TRAINER_MODE.md`
+  - `docs/HOMELAB_ADMIN_MODE.md`
+  - `docs/AI_WORKSTATION_MODE.md`
+  - `docs/ACCESSIBILITY.md`
+  - `docs/COMMANDS.md`
+  - `docs/TESTING.md`
+  - `docs/LOCAL_DOCS_PORTAL.md`
+- Updated `README.md` with command suite and docs portal sections.
+- Updated StateDD files: `STATUS.md`, `PROJECT_STATE.yaml`, `PROJECT_DNA.yaml`, `PROJECT_ADAPTER.yaml`.
+- Created `docs/superpowers/plans/2026-06-20-shareable-edition-value-foundation.md`.
+- Created `Evidence/005-2026-06-20-shareable-edition-value-foundation/` evidence files.
+
+### Verification
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `nix flake check` passed.
+- `nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm` succeeded.
+- `make test-vm-smoke` passed (21 checks, 0 failures).
+- `make switch`, `make install-baremetal`, `make format-disk` refused by default.
+- VM launched with `./scripts/run-vm-ssh.sh`, reached on SSH `localhost:2222`.
+- Inside-VM checks passed:
+  - `lennert-system-about` showed correct product name, NixOS version, hostname, and profile.
+  - `lennert-doctor --json` reported expected statuses.
+  - `lennert-hw-scan --json` produced valid JSON hardware facts.
+  - `lennert-first-run --dry-run` printed the wizard steps.
+- VM powered off cleanly; no stray QEMU processes remain.
+
+### Evidence
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/preflight.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/backlog-expansion.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/command-suite-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/safety-guardrails-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/first-run-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/doctor-hwscan-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/docs-portal-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/profiles-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/vm-smoke-proof.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/build-summary.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/test-summary.md`
+- `Evidence/005-2026-06-20-shareable-edition-value-foundation/final-status.md`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-20-005`
+
+### Deliberately not added
+- New secrets, SSH keys, API tokens, browser profiles, cookies, Tailscale state, `.env` files, or private credentials.
+- Bare-metal activation steps or `ff-baremetal` changes.
+- `nixos-anywhere` deployment wiring.
+- Proprietary AI CLI installers.
+- Full backup/restore implementation (only docs and doctor status check).
+- Full role profiles for AI workstation, trainer, gaming-media (stubs only).
+- Full accessibility options (documented, not configured).
+
+### Risks / Honest notes
+- The `lennert-cli` module assumes `/etc/nixos` or the repo root is discoverable; on a non-NixOS host some checks are SKIP.
+- The VM does not copy the flake into `/etc/nixos`, so `lennert-doctor` reports SKIP for flake health inside the VM.
+- Gaming/GPU validation remains partial.
+- Flathub remote is not pre-configured.
+- Backup target and restore procedure are documented but not yet implemented.
+- Bare-metal activation remains guarded.
+
+### Next recommended action
+- Pick up [BL-016] backup/restore drill, [BL-017] update/maintenance workflow, or [BL-018] automated VM test suite.
+- Consider switching the repo from `bootstrap` to `operating` mode once the CTO lane agrees the foundation is stable.

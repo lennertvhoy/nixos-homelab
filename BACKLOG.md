@@ -10,17 +10,29 @@ This backlog tracks the evolution of a shareable, flake-first NixOS configuratio
 
 ## NOW
 
-- [BL-013] Shareable NixOS Edition reframe: correct product framing across docs and state files while preserving BL-007 to BL-012 work.
-- [BL-008] Tailscale/remote-access: daemon configured; requires manual auth.
-- [BL-009] Gaming/Steam/Flatpak/media: package baseline present; requires Flathub config and GPU validation.
-- [BL-010] Agent/dev workflow: open-source runtimes present; proprietary AI CLIs need manual install/auth.
+- [BL-015] **Shareable NixOS Edition Value Foundation** — implement command suite (doctor, system-about, hw-scan, first-run), safety guardrails, local docs portal, role profile foundation, supporting value docs, and VM test suite foundation. This slice also adds the full 17-item value backlog.
 
 ## NEXT
 
-- [BL-014] Backup target, rollback procedure, and NixOS installation media.
-- [BL-015] Set up flake inputs lock pinning and CI/build checks.
-- [BL-016] Document recovery, rollback, and agent-editing procedures.
-- [BL-017] Guarded bare-metal activation (only after explicit human approval).
+The 17 value features identified for the shareable NixOS Edition. Items marked `(foundation this slice)` receive a partial implementation in BL-015; the rest are queued for future slices.
+
+- [BL-016] **Backup / rollback / restore drill** — backup target selection; restic/borg/kopia evaluation; home directory and Nix config backup plan; restore rehearsal; rollback instructions; "what is not backed up" list. *(foundation this slice: docs/BACKUP_AND_ROLLBACK.md + doctor status check)*
+- [BL-017] **Update and maintenance workflow** — update flake.lock, build, test VM, promote, rollback notes, lockfile review. *(foundation this slice: documented workflow; CI not yet wired)*
+- [BL-018] **Automated VM test suite** — flake check, VM build, VM boot, SSH reachability, Podman works, Tailscale installed, packages present, launch scripts valid, bare-metal commands guarded, docs links checked, state docs valid. *(foundation this slice: scripts/test-vm-smoke.sh + docs/TESTING.md)*
+- [BL-019] **Role-based profiles** — minimal, daily-desktop, developer, ai-agent-workstation, trainer/classroom, homelab-admin, gaming-media. *(foundation this slice: modules/profiles + docs/PROFILES.md; developer and homelab-admin package groupings)*
+- [BL-020] **First-run setup wizard** — Git name/email, GitHub CLI auth, Tailscale auth, Flathub setup, SSH key generation, browser profile notes, AI CLI auth notes, timezone/keyboard/language checks. *(foundation this slice: lennert-first-run script with --dry-run)*
+- [BL-021] **Doctor / health-check command** — flake health, NixOS generation, internet, disk space, Podman, Tailscale, GitHub auth, Flatpak/Flathub, Steam/GPU/Vulkan, SSH, backup status, bare-metal guard status. *(foundation this slice: lennert-doctor script)*
+- [BL-022] **Try-it / release path** — clone/build/run guide, GitHub release plan, future QCOW2 or ISO plan, screenshots/demo assets, troubleshooting. *(foundation this slice: docs updated; release artifacts not yet built)*
+- [BL-023] **Hardware compatibility scanner** — CPU virtualization, GPU, Wi-Fi, Bluetooth, audio, webcam, disks, secure boot, battery/laptop state, monitors/refresh rate, input devices. *(foundation this slice: lennert-hw-scan script)*
+- [BL-024] **Install safety guardrails** — make build-vm allowed, make run-vm allowed, make switch blocked by default, bare-metal install requires explicit approval file, disk formatting forbidden unless approved, dangerous commands documented and guarded. *(foundation this slice: Makefile guardrails + approval-file policy)*
+- [BL-025] **Local documentation portal** — local static docs server or generated site covering getting started, installed features, update instructions, containers, Tailscale, AI tools, recovery, known limitations, secrets boundary. *(foundation this slice: scripts/serve-docs.py + make docs-portal)*
+- [BL-026] **Secret onboarding framework** — SSH key setup, gh auth, Tailscale auth, Bitwarden/Vaultwarden notes, sops-nix or agenix placeholder, cloud CLI auth checklist, AI provider auth checklist, wipe credentials guide. *(foundation this slice: docs/SECRET_ONBOARDING.md)*
+- [BL-027] **Classroom / trainer mode** — presentation tools, OBS/screen recording, annotation tools, packet/networking tools, terminal zoom/readability, demo reset scripts, student-safe sandbox, local Markdown notes, example labs. *(foundation this slice: docs/TRAINER_MODE.md)*
+- [BL-028] **Homelab admin mode** — nmap, dig/bind tools, mtr, tcpdump, iperf3, sshfs, rclone, restic/kopia/borg candidate, ansible, opentofu/terraform, kubectl/helm optional, Tailscale-first admin docs. *(foundation this slice: docs/HOMELAB_ADMIN_MODE.md + homelab-admin profile packages)*
+- [BL-029] **Local AI workstation mode** — Ollama or llama.cpp path, Python ML/dev basics, ROCm/CUDA detection docs, Jupyter or VSCode notebooks, OpenAI/Anthropic/Gemini/Kimi manual-auth docs, agent CLI install notes, local model storage policy, GPU capability checker. *(foundation this slice: docs/AI_WORKSTATION_MODE.md)*
+- [BL-030] **Data sync and personal files strategy** — Syncthing, rclone, Nextcloud, Google Drive notes, backup folder conventions, Documents/Projects layout, Downloads cleanup, dotfiles separation, large media exclusion. *(foundation this slice: docs/DATA_SYNC_AND_FILES.md)*
+- [BL-031] **Accessibility / readability defaults** — larger terminal font option, high contrast option, reduced animations, read-aloud/TTS tools, screen magnifier, keyboard-only usability, Belgian keyboard defaults, Dutch/English language choices. *(foundation this slice: docs/ACCESSIBILITY.md)*
+- [BL-032] **system-about / explain-my-system command** — system name/version, NixOS version, enabled profile, installed modules, update instructions, docs portal link, doctor command, manual/private status, support/debug info. *(foundation this slice: lennert-system-about script)*
 
 ## DONE
 
@@ -31,13 +43,18 @@ This backlog tracks the evolution of a shareable, flake-first NixOS configuratio
 - [BL-005] Desktop/dev parity: GNOME settings, browser defaults, shell config, and essential GUI apps.
 - [BL-006] Virtualization/nested virtualization parity: libvirt, qemu, nested KVM proven inside the replica.
 - [BL-007] Containers/Podman/Docker parity: rootless Podman, Docker compatibility, bind mounts, ports, compose proven.
+- [BL-008] Tailscale/remote-access: daemon configured; requires manual auth.
+- [BL-009] Gaming/Steam/Flatpak/media: package baseline present; requires Flathub config and GPU validation.
+- [BL-010] Agent/dev workflow: open-source runtimes present; proprietary AI CLIs need manual install/auth.
 - [BL-011] VM launch ergonomics and reproducibility: tracked launch scripts for desktop, nested-virt, SSH, and headless modes.
 - [BL-012] Parity gap matrix and migration dashboard: `docs/PARITY_MATRIX.md` published.
+- [BL-013] Shareable NixOS Edition reframe: correct product framing across docs and state files while preserving BL-007 to BL-012 work.
 
 ## WATCHLIST
 
 - Imperative drift on the Fedora host while the flake is being built.
 - Gaming/GPU passthrough feasibility inside a VM and on bare metal.
 - Unverified hardware assumptions about ff-fedora.
-- Nested-virt CPU passthrough (`-cpu host`) is now reproducible via `scripts/run-vm-nested.sh`.
+- Nested-virt CPU passthrough (`-cpu host`) is reproducible via `scripts/run-vm-nested.sh`.
 - Bare-metal activation remains guarded until explicit human approval.
+- Scope creep: the 17 value features must stay modular and not bloat the base VM.

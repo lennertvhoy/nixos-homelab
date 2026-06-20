@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-first-run — guided first-run setup wizard.
+# Non-destructive by default. Use --dry-run to preview steps.
+# Never collects or stores secrets in the repo.
+
+usage() {
+  cat <<EOF
+Usage: lennert-first-run [OPTIONS]
+
+Guided first-run setup for Lennert's NixOS Edition.
+
+Options:
+  --dry-run    Print the steps without running interactive commands.
+  --help       Show this help message.
+
+What it does:
+  - Checks timezone, keyboard, and language settings.
+  - Guides Git name/email configuration.
+  - Guides GitHub CLI authentication (gh auth login).
+  - Guides Tailscale authentication (sudo tailscale up).
+  - Guides Flathub remote setup.
+  - Guides SSH key generation.
+  - Notes browser profile and AI CLI auth steps.
+
+No secrets are saved to the repository.
+
+Examples:
+  lennert-first-run --dry-run
+  lennert-first-run
+EOF
+}
+
+dry_run=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --dry-run)
+      dry_run=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+run_or_echo() {
+  local cmd="$1"
+  if [[ "$dry_run" == true ]]; then
+    echo "[dry-run] would run: ${cmd}"
+  else
+    echo "Running: ${cmd}"
+    eval "$cmd" || echo "  (step failed or was cancelled — you can re-run it later)"
+  fi
+}
+
+prompt_run() {
+  local description="$1"
+  local cmd="$2"
+  echo ""
+  echo "Step: ${description}"
+  if [[ "$dry_run" == true ]]; then
+    echo "[dry-run] would prompt to run: ${cmd}"
+    return 0
+  fi
+  read -rp "Run this step now? [y/N] " answer
+  if [[ "$answer" =~ ^[Yy]$ ]]; then
+    eval "$cmd" || echo "  (step failed or was cancelled — you can re-run it later)"
+  else
+    echo "  skipped"
+  fi
+}
+
+cat <<EOF
+Lennert's NixOS Edition — First-Run Wizard
+==========================================
+Mode: $([ "$dry_run" == true ] && echo "DRY-RUN (no changes)" || echo "interactive")
+
+This wizard helps you complete the setup that cannot be done declaratively:
+authentication, SSH keys, browser profiles, and personal preferences.
+No secrets are stored in the repository.
+
+EOF
+
+# Timezone / keyboard / language
+echo "--- Timezone, keyboard, and language ---"
+if command -v timedatectl >/dev/null 2>&1; then
+  echo "Current timezone: $(timedatectl show --property=Timezone --value 2>/dev/null || echo unknown)"
+  echo "Check with: timedatectl"
+fi
+if command -v localectl >/dev/null 2>&1; then
+  echo "Current keyboard layout: $(localectl show-keymap 2>/dev/null || echo unknown)"
+  echo "Check with: localectl"
+fi
+echo "Current locale: ${LANG:-unknown}"
+echo "Verify these match your location (default is Europe/Brussels + Belgian keyboard)."
+
+# Git config
+echo ""
+echo "--- Git identity ---"
+if command -v git >/dev/null 2>&1; then
+  echo "Current user.name:  $(git config --global user.name 2>/dev/null || echo 'not set')"
+  echo "Current user.email: $(git config --global user.email 2>/dev/null || echo 'not set')"
+  prompt_run "Set Git user.name" "git config --global user.name 'Your Name'"
+  prompt_run "Set Git user.email" "git config --global user.email 'you@example.com'"
+else
+  echo "git not installed; skipping."
+fi
+
+# GitHub CLI auth
+if command -v gh >/dev/null 2>&1; then
+  echo ""
+  echo "--- GitHub CLI authentication ---"
+  prompt_run "Authenticate with GitHub" "gh auth login"
+else
+  echo ""
+  echo "--- GitHub CLI authentication ---"
+  echo "gh is not installed. Install it and then run: gh auth login"
+fi
+
+# Tailscale auth
+if command -v tailscale >/dev/null 2>&1; then
+  echo ""
+  echo "--- Tailscale authentication ---"
+  prompt_run "Join your Tailscale tailnet" "sudo tailscale up"
+else
+  echo ""
+  echo "--- Tailscale authentication ---"
+  echo "tailscale is not installed. Install it and then run: sudo tailscale up"
+fi
+
+# Flathub
+if command -v flatpak >/dev/null 2>&1; then
+  echo ""
+  echo "--- Flathub setup ---"
+  if flatpak remotes 2>/dev/null | grep -qi flathub; then
+    echo "Flathub remote already configured."
+  else
+    prompt_run "Add the Flathub remote" "flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo"
+  fi
+else
+  echo ""
+  echo "--- Flathub setup ---"
+  echo "flatpak is not installed."
+fi
+
+# SSH key generation
+echo ""
+echo "--- SSH key generation ---"
+if [[ -f "$HOME/.ssh/id_ed25519.pub" ]] || [[ -f "$HOME/.ssh/id_rsa.pub" ]]; then
+  echo "SSH public key already exists:"
+  ls -la "$HOME/.ssh/"*.pub 2>/dev/null || true
+else
+  prompt_run "Generate an SSH ed25519 key" "ssh-keygen -t ed25519 -C 'your_email@example.com'"
+fi
+echo "Keep the private key in ~/.ssh/; add the public key to GitHub/services manually."
+
+# Browser profiles
+echo ""
+echo "--- Browser profiles ---"
+echo "Sign in to Chrome/Firefox sync manually."
+echo "Do NOT copy browser profiles, cookies, or saved passwords into this repo."
+
+# AI CLI auth
+echo ""
+echo "--- AI CLI authentication ---"
+echo "Proprietary AI CLIs (Kimi Code, OpenCode, Codex, Claude Code, Gemini CLI)"
+echo "must be installed and authenticated per vendor instructions."
+echo "No AI service credentials belong in the repository."
+echo "See docs/SECRET_ONBOARDING.md for a checklist."
+
+# Finish
+echo ""
+echo "--- First-run wizard complete ---"
+if [[ "$dry_run" == true ]]; then
+  echo "This was a dry run. Re-run without --dry-run to execute the steps interactively."
+else
+  echo "Skipped steps can be re-run manually. Review docs/SECRET_ONBOARDING.md next."
+fi

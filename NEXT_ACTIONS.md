@@ -6,32 +6,41 @@
 
 ## Active Work
 
-### P0 [BL-013] Complete shareable NixOS Edition reframe and verify VM build
+### P0 [BL-015] Shareable NixOS Edition Value Foundation
 Owner: coding agent
-Next: Run `make check`, `make build-vm`, and VM smoke tests; commit and push the reframe branch.
-Exit: `nix flake check` passes, VM boots, SSH localhost:2222 works, worktree is clean, branch is pushed.
+Next:
+1. Implement `scripts/bin/` command suite: `lennert-system-about`, `lennert-doctor`, `lennert-hw-scan`, `lennert-first-run`.
+2. Add `modules/lennert-cli/default.nix` and wire it into `ff-nixos-replica-vm`.
+3. Add Makefile guardrails for `switch`, `install-baremetal`, `format-disk`.
+4. Add local docs portal (`scripts/serve-docs.py`, `make docs-portal`).
+5. Add role profile module foundation (`modules/profiles/default.nix`, `docs/PROFILES.md`).
+6. Add supporting docs: BACKUP_AND_ROLLBACK, SECRET_ONBOARDING, DATA_SYNC_AND_FILES, TRAINER_MODE, HOMELAB_ADMIN_MODE, AI_WORKSTATION_MODE, ACCESSIBILITY, COMMANDS, TESTING.
+7. Add VM smoke test foundation (`scripts/test-vm-smoke.sh`, `make test-vm-smoke`).
+8. Update StateDD files and evidence ledger.
+9. Run `nix flake check`, build VM, boot, and verify commands inside VM.
+10. Commit, push, and hand off.
+Exit: `nix flake check` passes, VM builds and boots, new commands produce useful output inside VM, Makefile dangerous targets refuse, `make check` passes, worktree clean, branch pushed.
 
-### P1 [BL-009] Gaming/media shareability cleanup
-Owner: coding agent (after reframe)
-Next: Add Flathub remote declaratively or document the manual step; clarify GPU limitations in `docs/PARITY_MATRIX.md`.
-Exit: A new user can see clearly what gaming features work in KVM and what requires bare metal.
-
-### P1 [BL-010] Agent tooling shareability cleanup
-Owner: coding agent (after reframe)
-Next: Document how proprietary AI CLIs are installed manually; keep open-source runtimes in the flake.
-Exit: `docs/SHAREABILITY_MATRIX.md` and `docs/PARITY_MATRIX.md` accurately describe the partial state.
-
-### P2 [BL-014] Backup target, rollback procedure, and NixOS installation media
+### P1 [BL-016] Backup / rollback / restore drill
 Owner: coding agent / CTO
-Next: Define backup target, restore procedure, and create NixOS installation media.
-Exit: A rollback plan and bootable installer exist before bare-metal activation is discussed.
+Next: Choose backup tool after documenting restic/borg/kopia trade-offs; add restore rehearsal instructions and doctor backup status check.
+Exit: A new user can read docs/BACKUP_AND_ROLLBACK.md and run a non-destructive backup status check.
+
+### P1 [BL-017] Update and maintenance workflow
+Owner: coding agent
+Next: Document the flake.lock update → build → test VM → promote → rollback workflow; add a `make update-lock` helper if safe.
+Exit: A maintainer can follow the documented workflow without guessing the sequence.
+
+### P2 [BL-018] Automated VM test suite
+Owner: coding agent
+Next: Expand `scripts/test-vm-smoke.sh` to boot the VM, run SSH checks, and exit cleanly without flakiness.
+Exit: `make test-vm-smoke` runs bounded host-side checks and reports pass/fail.
 
 ## Completed This Session
 
-- [BL-007] Containers/Podman/Docker parity
-- [BL-011] VM launch ergonomics and reproducibility
-- [BL-012] Parity gap matrix and migration dashboard
-- Product framing correction: README, PRODUCT_VISION, SHAREABILITY_MATRIX, SECRETS_AND_PERSONAL_STATE, TRY_IT_IN_KVM
+- Read required state/docs/evidence files and confirmed clean baseline.
+- Expanded `BACKLOG.md` with all 17 value features (BL-016 through BL-032).
+- Created `Evidence/005-2026-06-20-shareable-edition-value-foundation/` preflight.
 
 ## Queue Rules
 

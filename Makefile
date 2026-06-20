@@ -1,11 +1,13 @@
 # Lennert's NixOS Edition — demo entrypoints
 # These targets only build or run the KVM demo VM. They never activate bare metal.
 
-.PHONY: help check build-vm run-vm run-vm-nested run-vm-ssh run-vm-headless clean build-vm-check
+.PHONY: help check build-vm run-vm run-vm-nested run-vm-ssh run-vm-headless clean build-vm-check \
+        switch install-baremetal format-disk docs-portal test-vm-smoke update-lock
 
 HOST := ff-nixos-replica-vm
-FLAKE := .#$(HOST)
+FLAKE := .\#$(HOST)
 RUNNER := ./result/bin/run-$(HOST)-vm
+APPROVAL_FILE := .human-approved-baremetal
 
 # Use the system nixos-rebuild if available; otherwise fetch it transiently via nix.
 NIXOS_REBUILD := $(shell command -v nixos-rebuild 2>/dev/null || echo "nix run nixpkgs#nixos-rebuild --")
@@ -19,9 +21,18 @@ help:
 	@echo "  make run-vm-nested   - launch the VM with nested-virt CPU passthrough"
 	@echo "  make run-vm-ssh      - launch the VM headless with SSH forwarding only"
 	@echo "  make run-vm-headless - launch the VM headless with VNC and monitor socket"
+	@echo "  make test-vm-smoke   - run the host-side VM smoke test foundation"
+	@echo "  make docs-portal     - serve local documentation on 127.0.0.1:8088"
+	@echo "  make update-lock     - update flake.lock (review diff before committing)"
 	@echo "  make clean           - remove ./result symlink (does not delete the Nix store)"
 	@echo ""
-	@echo "All targets operate only on the KVM demo host '$(HOST)'."
+	@echo "Guarded targets (refused by default):"
+	@echo "  make switch"
+	@echo "  make install-baremetal"
+	@echo "  make format-disk"
+	@echo ""
+	@echo "All runnable targets operate only on the KVM demo host '$(HOST)'."
+	@echo "Dangerous targets require a human-created '$(APPROVAL_FILE)' file and still only print next steps."
 
 check:
 	python3 scripts/check_state_docs.py --bootstrap-gate
@@ -45,6 +56,18 @@ clean:
 	@echo "Removing ./result symlink..."
 	@rm -f ./result
 
+# Local documentation portal on a safe localhost port.
+docs-portal:
+	python3 scripts/serve-docs.py
+
+# Update the lockfile. The diff should be reviewed before committing.
+update-lock:
+	nix flake update
+
+# Host-side smoke test foundation. Does not boot the VM by default.
+test-vm-smoke:
+	./scripts/test-vm-smoke.sh
+
 # Internal helper: fail clearly if the VM runner does not exist.
 build-vm-check:
 	@if [[ ! -x "$(RUNNER)" ]]; then \
@@ -52,3 +75,62 @@ build-vm-check:
 		echo "Build it first with: make build-vm"; \
 		exit 1; \
 	fi
+
+# -----------------------------------------------------------------------------
+# Dangerous targets are guarded. They refuse by default and never perform
+# destructive actions, even when an approval file exists.
+# -----------------------------------------------------------------------------
+
+guard-check:
+	@if [[ ! -f "$(APPROVAL_FILE)" ]]; then \
+		echo ""; \
+		echo "ERROR: This target is guarded and refused by default."; \
+		echo ""; \
+		echo "Reason: activating this NixOS configuration on bare metal or formatting disks"; \
+		echo "can destroy data. This repository is designed to be safe to clone and build"; \
+		echo "in a KVM VM without risking the host."; \
+		echo ""; \
+		echo "To proceed past this guard, create a human approval file:"; \
+		echo ""; \
+		echo "  touch $(APPROVAL_FILE)"; \
+		echo ""; \
+		echo "Then re-run the target. The target will still only print the next manual steps"; \
+		echo "and will NOT perform any destructive action automatically."; \
+		echo ""; \
+		exit 1; \
+	fi
+
+switch: guard-check
+	@echo ""
+	@echo "Guard passed: $(APPROVAL_FILE) exists."
+	@echo ""
+	@echo "This target does NOT run 'nixos-rebuild switch' for you."
+	@echo "If you are inside the VM and want to switch the VM, run manually:"
+	@echo ""
+	@echo "  sudo nixos-rebuild switch --flake $(FLAKE)"
+	@echo ""
+	@echo "If you are on bare metal, stop and confirm you have:"
+	@echo "  1. A backup target and restore plan."
+	@echo "  2. NixOS installation media ready."
+	@echo "  3. Explicit human approval from Lennert."
+	@echo ""
+
+install-baremetal: guard-check
+	@echo ""
+	@echo "Guard passed: $(APPROVAL_FILE) exists."
+	@echo ""
+	@echo "This target does NOT install NixOS on bare metal."
+	@echo "Manual steps include disk partitioning, bootloader installation, and"
+	@echo "'nixos-install --flake $(FLAKE)'. See docs/TRY_IT_IN_KVM.md and"
+	@echo "docs/BACKUP_AND_ROLLBACK.md before proceeding."
+	@echo ""
+
+format-disk: guard-check
+	@echo ""
+	@echo "Guard passed: $(APPROVAL_FILE) exists."
+	@echo ""
+	@echo "This target does NOT format any disk."
+	@echo "Choose the correct disk label (e.g., /dev/nvme0n1) and run the formatting"
+	@echo "command manually only after verifying backups. No automated disk formatting"
+	@echo "is provided by this Makefile."
+	@echo ""

@@ -98,6 +98,8 @@ architecture:
           - networking/      Tailscale / DNS / firewall
           - remote-access/   RDP / SSH / remote desktop
           - state-dd/        StateDD workflow helpers
+          - lennert-cli/     system-about, doctor, hw-scan, first-run commands
+          - profiles/        role-based profile module
         - secrets/           sops-nix secrets (initially README only)
         - lib/               helper functions
 
@@ -107,6 +109,7 @@ architecture:
     - base bootable VM milestone (BL-004) achieved
     - functional parity milestones (BL-005 through BL-010) achieved
     - shareable NixOS Edition foundation (BL-013) achieved
+    - value foundation command suite, guardrails, docs portal, and profiles (BL-015) achieved
     - guarded bare-metal activation (BL-017) only after explicit human approval
 
   constraints:

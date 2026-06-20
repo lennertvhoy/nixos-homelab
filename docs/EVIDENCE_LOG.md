@@ -163,6 +163,39 @@
     on VNC :1 and SSH localhost:2222 for human review. No secrets or host credentials
     were copied.
 
+## EV-2026-06-20-005: BL-015 Shareable NixOS Edition Value Foundation
+
+- ID: EV-2026-06-20-005
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/command-suite-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/safety-guardrails-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/first-run-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/doctor-hwscan-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/docs-portal-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/profiles-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/vm-smoke-proof.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/build-summary.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/test-summary.md
+- File: Evidence/005-2026-06-20-shareable-edition-value-foundation/final-status.md
+- Title: BL-015 Value Foundation — command suite, guardrails, docs portal, profiles, and supporting docs
+- Source/System: shell / ssh / test
+- Action: Expanded backlog with 17 value features, implemented command suite, added NixOS modules, Makefile guardrails, docs portal, VM test foundation, and supporting docs; rebuilt VM and ran inside-VM checks.
+- Shows:
+  - All 17 value features are tracked in BACKLOG.md as BL-016 through BL-032.
+  - `lennert-system-about`, `lennert-doctor`, `lennert-hw-scan`, and `lennert-first-run` exist and work inside the VM.
+  - `make switch`, `make install-baremetal`, and `make format-disk` refuse by default.
+  - `make test-vm-smoke` passes 21 host-side checks.
+  - The VM rebuilds and boots with the new modules.
+- Proves:
+  - The shareable NixOS Edition now has a useful command suite and safety guardrails.
+  - Role profile foundation is real and does not break the build.
+  - Local docs portal and VM test foundation are in place.
+- Type: integration
+- as_of: 2026-06-20T22:30:00+02:00
+- Notes: |
+    Evidence folder limited to 12 files. No secrets, SSH keys, API tokens, browser
+    profiles, cookies, Tailscale state, .env files, or private credentials were
+    copied. Bare-metal activation remains guarded.
+
 ## EV-2026-06-20-004: Product reframe to shareable NixOS Edition foundation
 
 - ID: EV-2026-06-20-004

@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-hw-scan — collect non-secret hardware facts.
+# No data is uploaded. Serial numbers are avoided where possible.
+
+usage() {
+  cat <<EOF
+Usage: lennert-hw-scan [OPTIONS]
+
+Print a non-secret hardware compatibility report.
+
+Options:
+  --help    Show this help message.
+  --json    Output machine-readable JSON (basic fields only).
+
+Examples:
+  lennert-hw-scan
+  lennert-hw-scan --json
+EOF
+}
+
+json_output=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --json)
+      json_output=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+hostname="$(hostname 2>/dev/null || echo unknown)"
+
+json_escape() {
+  # Minimal JSON string escaping for command output that should not contain newlines.
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
+}
+
+# CPU
+cpu_model="unknown"
+cpu_virtualization="unknown"
+if [[ -f /proc/cpuinfo ]]; then
+  cpu_model="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//')"
+  if grep -qE 'vmx|svm' /proc/cpuinfo; then
+    cpu_virtualization="yes"
+  else
+    cpu_virtualization="no"
+  fi
+fi
+if command -v lscpu >/dev/null 2>&1; then
+  cpu_arch="$(lscpu 2>/dev/null | awk '/Architecture:/{print $2}')"
+else
+  cpu_arch="$(uname -m 2>/dev/null || echo unknown)"
+fi
+
+# Memory
+memory="unknown"
+if command -v free >/dev/null 2>&1; then
+  memory="$(free -h 2>/dev/null | awk 'NR==2 {print $2}')"
+fi
+
+# GPU
+_gpu="unknown"
+if command -v lspci >/dev/null 2>&1; then
+  _gpu="$(lspci 2>/dev/null | grep -i 'vga\|3d\|display' | sed 's/^[^:]*: //' | paste -sd '; ' - || true)"
+fi
+
+# Disks
+disks="unknown"
+if command -v lsblk >/dev/null 2>&1; then
+  disks="$(lsblk -dn -o NAME,SIZE,TYPE 2>/dev/null | awk '{print $1":"$2}' | paste -sd ', ' - || true)"
+fi
+
+# Network
+network="unknown"
+if command -v ip >/dev/null 2>&1; then
+  network="$(ip -brief link show 2>/dev/null | awk 'NR>1 {print $1":"$2}' | paste -sd ', ' - || true)"
+fi
+
+# Wi-Fi
+wifi="not detected"
+if command -v ip >/dev/null 2>&1; then
+  if ip link show 2>/dev/null | grep -qi 'wlan\|wifi\|wl'; then
+    wifi="detected"
+  fi
+fi
+
+# Bluetooth
+bluetooth="unknown"
+if command -v bluetoothctl >/dev/null 2>&1; then
+  bluetooth="bluetoothctl available"
+elif [[ -d /sys/class/bluetooth ]]; then
+  if ls /sys/class/bluetooth/ 2>/dev/null | grep -q .; then
+    bluetooth="kernel devices present"
+  else
+    bluetooth="no kernel devices"
+  fi
+fi
+
+# Audio
+audio="unknown"
+if command -v pactl >/dev/null 2>&1; then
+  audio="pipewire/pulseaudio (pactl available)"
+elif command -v aplay >/dev/null 2>&1; then
+  audio="ALSA (aplay available)"
+elif [[ -d /proc/asound ]]; then
+  audio="ALSA kernel devices present"
+fi
+
+# Webcam
+webcam="not detected"
+if command -v lsusb >/dev/null 2>&1; then
+  if lsusb 2>/dev/null | grep -qiE 'camera|webcam|video|logitech'; then
+    webcam="detected"
+  fi
+fi
+
+# Displays
+displays="unknown"
+if command -v xrandr >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
+  displays="$(xrandr 2>/dev/null | grep ' connected ' | awk '{print $1}' | paste -sd ', ' - || true)"
+elif command -v wayland-info >/dev/null 2>&1; then
+  displays="wayland-info available"
+fi
+
+# Battery / laptop
+battery="unknown"
+if [[ -d /sys/class/power_supply ]]; then
+  bats="$(ls /sys/class/power_supply/ 2>/dev/null | grep -i '^BAT' | paste -sd ', ' - || true)"
+  if [[ -n "$bats" ]]; then
+    battery="present: ${bats}"
+  else
+    battery="none detected (likely desktop)"
+  fi
+fi
+
+# Secure boot
+secure_boot="unknown"
+if command -v mokutil >/dev/null 2>&1; then
+  secure_boot="$(mokutil --sb-state 2>/dev/null | tr -d '\n')"
+else
+  secure_boot="mokutil not available"
+fi
+
+# Input devices
+input_devices="unknown"
+if [[ -f /proc/bus/input/devices ]]; then
+  input_devices="$(grep -E '^N: Name=' /proc/bus/input/devices 2>/dev/null | sed 's/N: Name=//' | paste -sd ', ' - || true)"
+fi
+
+if [[ "$json_output" == true ]]; then
+  cat <<EOF
+{
+  "hostname": "$(json_escape "$hostname")",
+  "cpu": {
+    "model": "$(json_escape "$cpu_model")",
+    "architecture": "$(json_escape "$cpu_arch")",
+    "virtualization_extensions": "$(json_escape "$cpu_virtualization")"
+  },
+  "memory": "$(json_escape "$memory")",
+  "gpu": "$(json_escape "$_gpu")",
+  "disks": "$(json_escape "$disks")",
+  "network": "$(json_escape "$network")",
+  "wifi": "$(json_escape "$wifi")",
+  "bluetooth": "$(json_escape "$bluetooth")",
+  "audio": "$(json_escape "$audio")",
+  "webcam": "$(json_escape "$webcam")",
+  "displays": "$(json_escape "$displays")",
+  "battery": "$(json_escape "$battery")",
+  "secure_boot": "$(json_escape "$secure_boot")",
+  "input_devices": "$(json_escape "$input_devices")"
+}
+EOF
+  exit 0
+fi
+
+cat <<EOF
+Hardware Compatibility Scan — ${hostname}
+============================================
+
+CPU
+---
+Model:                ${cpu_model}
+Architecture:         ${cpu_arch}
+Virtualization (HW):  ${cpu_virtualization}
+
+Memory
+------
+Total RAM:            ${memory}
+
+GPU
+---
+${_gpu}
+
+Storage
+-------
+${disks}
+
+Network
+-------
+Interfaces:           ${network}
+Wi-Fi:                ${wifi}
+
+Bluetooth
+---------
+${bluetooth}
+
+Audio
+-----
+${audio}
+
+Webcam
+------
+${webcam}
+
+Displays
+--------
+${displays}
+
+Battery / laptop
+----------------
+${battery}
+
+Secure boot
+-----------
+${secure_boot}
+
+Input devices
+-------------
+${input_devices}
+
+Notes
+-----
+- No serial numbers or MAC addresses are included.
+- This scan stays local; nothing is uploaded.
+- GPU, display, and battery details may be limited inside a VM.
+EOF

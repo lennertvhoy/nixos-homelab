@@ -1,0 +1,98 @@
+# Command Suite
+
+The NixOS Edition provides a small command suite to make the system easier to inspect, verify, and set up.
+
+## Commands
+
+### `lennert-system-about`
+
+Print a readable summary of the system: product name, NixOS version, flake host, enabled profile, installed modules, useful commands, docs portal link, and bare-metal guard status.
+
+```bash
+lennert-system-about
+lennert-system-about --json
+lennert-system-about --help
+```
+
+### `lennert-doctor`
+
+Run a non-destructive health check. Reports OK / WARN / MANUAL / BLOCKED / SKIP for each area.
+
+```bash
+lennert-doctor
+lennert-doctor --json
+lennert-doctor --help
+```
+
+Checks include:
+
+- flake health
+- NixOS generation
+- internet reachability
+- disk space
+- Podman
+- Tailscale
+- GitHub CLI auth
+- Flatpak / Flathub
+- Steam / GPU / Vulkan
+- SSH
+- backup status
+- bare-metal guard status
+
+### `lennert-hw-scan`
+
+Collect non-secret hardware facts. Stays local; no uploads.
+
+```bash
+lennert-hw-scan
+lennert-hw-scan --json
+lennert-hw-scan --help
+```
+
+Reports:
+
+- CPU model, architecture, and virtualization support
+- memory
+- GPU
+- disks
+- network interfaces and Wi-Fi
+- Bluetooth
+- audio
+- webcam
+- displays
+- battery / laptop state
+- secure boot state
+- input devices
+
+### `lennert-first-run`
+
+Guided first-run setup wizard. Non-destructive; use `--dry-run` to preview.
+
+```bash
+lennert-first-run --dry-run
+lennert-first-run
+lennert-first-run --help
+```
+
+Guides you through:
+
+- timezone / keyboard / language checks
+- Git name and email
+- GitHub CLI authentication
+- Tailscale authentication
+- Flathub remote setup
+- SSH key generation
+- browser profile notes
+- AI CLI authentication notes
+
+No secrets are stored in the repository.
+
+## Installation
+
+These commands are installed by the `modules/lennert-cli/default.nix` NixOS module. The KVM demo host `ff-nixos-replica-vm` enables it by default.
+
+## Safety
+
+- None of these commands modify disks, install NixOS, or activate bare metal.
+- `lennert-first-run` only runs the commands you confirm; `--dry-run` prints steps without executing.
+- `lennert-hw-scan` does not include serial numbers or MAC addresses.

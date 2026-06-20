@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-system-about — explain the current NixOS Edition system.
+# Safe to run anywhere in the VM or on the host. No secrets are collected.
+
+PRODUCT_NAME="Lennert's NixOS Edition"
+DOCS_PORTAL_URL="http://127.0.0.1:8088"
+REPO_URL="https://github.com/lennertvhoy/nixos-homelab"
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
+}
+
+usage() {
+  cat <<EOF
+Usage: lennert-system-about [OPTIONS]
+
+Print a readable summary of this NixOS Edition system.
+
+Options:
+  --help    Show this help message.
+  --json    Output machine-readable JSON (basic fields only).
+
+Examples:
+  lennert-system-about
+  lennert-system-about --json
+EOF
+}
+
+json_output=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --json)
+      json_output=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+nixos_version="unknown"
+if command -v nixos-version >/dev/null 2>&1; then
+  nixos_version="$(nixos-version 2>/dev/null || echo unknown)"
+fi
+
+hostname="$(hostname 2>/dev/null || echo unknown)"
+
+flake_host="unknown"
+if [[ -L /etc/nixos ]]; then
+  flake_host="$(readlink -f /etc/nixos 2>/dev/null || echo /etc/nixos)"
+elif [[ -f /etc/nixos/flake.nix ]]; then
+  flake_host="/etc/nixos"
+fi
+
+enabled_profile="unknown"
+if [[ -f /etc/lennertnixos/profile ]]; then
+  enabled_profile="$(cat /etc/lennertnixos/profile)"
+fi
+
+installed_modules=()
+for mod in desktop devtools containers remote gaming virtualization lennert-cli profiles state-dd; do
+  if [[ -d "/etc/nixos/modules/${mod}" ]] || [[ -d "/etc/nixos/modules/${mod}.nix" ]]; then
+    installed_modules+=("${mod}")
+  fi
+done
+# Fallback: if we cannot scan /etc/nixos, report the known replica modules.
+if [[ ${#installed_modules[@]} -eq 0 ]]; then
+  installed_modules=(desktop devtools containers remote gaming virtualization lennert-cli)
+fi
+
+baremetal_status="BLOCKED"
+if [[ -f /etc/nixos/.human-approved-baremetal ]] || [[ -f /etc/lennertnixos/baremetal-approved ]]; then
+  baremetal_status="APPROVED (still guarded)"
+fi
+
+if [[ "$json_output" == true ]]; then
+  modules_json=""
+  for m in "${installed_modules[@]}"; do
+    modules_json+="\"$(json_escape "$m")\","
+  done
+  modules_json="[${modules_json%,}]"
+  cat <<EOF
+{
+  "product": "$(json_escape "$PRODUCT_NAME")",
+  "nixos_version": "$(json_escape "$nixos_version")",
+  "hostname": "$(json_escape "$hostname")",
+  "flake_host": "$(json_escape "$flake_host")",
+  "enabled_profile": "$(json_escape "$enabled_profile")",
+  "installed_modules": ${modules_json},
+  "baremetal_status": "$(json_escape "$baremetal_status")",
+  "docs_portal": "$(json_escape "$DOCS_PORTAL_URL")",
+  "repo_url": "$(json_escape "$REPO_URL")"
+}
+EOF
+  exit 0
+fi
+
+cat <<EOF
+${PRODUCT_NAME}
+==============================
+
+System
+------
+Hostname:        ${hostname}
+NixOS version:   ${nixos_version}
+Flake host:      ${flake_host}
+Enabled profile: ${enabled_profile}
+
+Installed module groups
+-----------------------
+$(printf '  - %s\n' "${installed_modules[@]}")
+
+Useful commands
+---------------
+  lennert-system-about    This summary
+  lennert-doctor          Health check report
+  lennert-hw-scan         Hardware compatibility scan
+  lennert-first-run       First-run setup wizard (--dry-run recommended)
+  make build-vm           Build the KVM demo VM
+  make run-vm             Run the VM in desktop/VNC mode
+  make docs-portal        Serve local documentation on ${DOCS_PORTAL_URL}
+
+Documentation
+-------------
+  Repo:     ${REPO_URL}
+  Portal:   ${DOCS_PORTAL_URL} (start with: make docs-portal)
+  README:   /etc/nixos/README.md  (or repo root README.md)
+
+Manual / private setup reminders
+--------------------------------
+  - Change the initial password if you keep the VM.
+  - Run 'gh auth login' to use the GitHub CLI.
+  - Run 'sudo tailscale up' to join your tailnet.
+  - Generate SSH keys with 'ssh-keygen' if you need them.
+  - Sign in to Chrome/Firefox sync manually; do not copy profiles into the repo.
+
+Bare-metal activation
+---------------------
+Status: ${baremetal_status}
+This configuration is validated in KVM first. Activating it on physical hardware
+requires explicit human approval and a backup/rollback plan.
+EOF

@@ -52,3 +52,6 @@ nixos-vm-*.log
 run-vm-*.sh
 # Reproducible launch scripts are tracked; only ad-hoc runner scripts are ignored.
 !scripts/run-vm-*.sh
+
+# Human approval file for guarded bare-metal targets. Never commit this.
+.human-approved-baremetal
