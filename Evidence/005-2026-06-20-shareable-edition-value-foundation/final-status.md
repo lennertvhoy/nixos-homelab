@@ -62,9 +62,10 @@
 
 - Branch: main
 - Starting HEAD: 7ffcf73eb29e021befcf164f5869e267d32c8063
-- Final HEAD: 24ce3102ac515c59c7003c1784206b1b51b27dec
+- Final HEAD: c09dfb2e6bed6df98b3e6219a3b8cb2cff1e76da
 - Remote: origin https://github.com/lennertvhoy/nixos-homelab.git
-- Push status: pushed to origin/main (7ffcf73..24ce310)
+- Push status: pushed to origin/main (7ffcf73..c09dfb2)
+- HEAD reconciliation: corrected during BL-016 preflight; the true final HEAD is c09dfb2 because c09dfb2 is the follow-up chore commit that updated this evidence file.
 - Worktree status: clean
 
 ## Evidence budget

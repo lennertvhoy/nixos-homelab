@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 4e74aaa15ee4f2dc29ad2479e5347a04e515607b
+    head: c09dfb2e6bed6df98b3e6219a3b8cb2cff1e76da
 
   operating_mode:
     status: observed
@@ -74,7 +74,7 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 4e74aaa15ee4f2dc29ad2479e5347a04e515607b
+    head: c09dfb2e6bed6df98b3e6219a3b8cb2cff1e76da
     process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt, command-suite smoke-tested, then shut down)
     port_or_base_url: localhost:2222 (SSH)
     rebuilt_in_current_slice: true
