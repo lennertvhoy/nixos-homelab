@@ -1,25 +1,24 @@
 # NEXT_ACTIONS - Active Execution Queue
 
-**Updated At:** 2026-06-20 00:15 CEST
+**Updated At:** 2026-06-20 14:10 CEST
 **Execution Mode:** bootstrap
 **Max Items:** 10
 
 ## Active Work
 
-### P0 [BL-005] Desktop/dev parity
-Owner: coding agent
-Next: port GNOME settings, browser defaults, shell config, and essential dotfiles into the flake
-Exit: the KVM VM reflects the daily desktop/dev workflow well enough for user review
-
-### P1 [BL-006] Virtualization/nested virtualization parity
+### P0 [BL-006] Virtualization/nested virtualization parity
 Owner: coding agent
 Next: enable nested KVM and prove the VM can run libvirt workloads
 Exit: a nested VM or equivalent virtualization task runs inside the replica
 
+### P1 [BL-007] Containers/Podman/Docker parity
+Owner: coding agent
+Next: configure rootless Podman and Docker compatibility in the flake
+Exit: podman run hello-world succeeds inside the replica
+
 ## Completed This Session
 
-- [BL-003] Flake skeleton using nixos-26.05
-- [BL-004] Base bootable NixOS KVM VM (`ff-nixos-replica-vm`)
+- [BL-005] Desktop/dev parity for the NixOS KVM replica
 
 ## Queue Rules
 

@@ -73,3 +73,29 @@
     Screenshot captured via QEMU monitor `screendump` command. The VM was run
     with `-vnc :1` and no physical display. The user `ff` can log in with the
     initial password `changeme` configured in the host expression.
+
+## EV-2026-06-20-001: NixOS KVM replica with desktop/dev parity booted and logged in
+
+- ID: EV-2026-06-20-001
+- File: Evidence/001-2026-06-20-bl005-desktop-dev-parity/gdm-login.png
+- File: Evidence/001-2026-06-20-bl005-desktop-dev-parity/desktop.png
+- File: Evidence/001-2026-06-20-bl005-desktop-dev-parity/terminal4.png
+- File: Evidence/001-2026-06-20-bl005-desktop-dev-parity/terminal-version2.png
+- Title: NixOS 26.05 KVM replica with desktop/dev parity booted, logged in, and running Ghostty
+- Source/System: qemu screendump
+- Action: Rebuilt ff-nixos-replica-vm with BL-005 parity, started it with QEMU VNC + monitor, logged in as ff, opened Ghostty, and ran nixos-version
+- Shows:
+  - GDM login screen for user `ff` with dark theme
+  - Logged-in GNOME desktop showing the NixOS 26.05 (Yarara) welcome dialog
+  - Ghostty terminal open on the desktop with starship prompt
+  - `nixos-version` returns `26.05.20260611.a037402 (Yarara)`
+- Proves:
+  - The flake builds a bootable NixOS VM with desktop/dev parity
+  - BL-005 desktop/dev parity milestone is achieved
+  - User can log in and use a terminal on the replica
+- Type: integration
+- as_of: 2026-06-20T14:07:00+02:00
+- Notes: |
+    Evidence captured via QEMU monitor `screendump` and converted from PPM to
+    PNG. The VM was run headless with `-vnc :1`. A Fedora host inventory note
+    (no secrets) is included in the same evidence folder.

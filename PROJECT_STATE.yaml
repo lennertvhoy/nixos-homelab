@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-19T23:45:00+02:00
+  updated_at: 2026-06-20T14:10:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -15,8 +15,6 @@ workflow:
     user_intake_complete: true
     unknowns_remaining:
       - exact bare-metal hardware configuration for ff-fedora (GPU, disk layout, bootloader)
-      - which Fedora packages are essential vs. disposable
-      - which dconf/GNOME settings must be preserved
       - whether all Flatpak workflows can be replaced by Nix packages
       - nested virtualization feasibility on the Fedora host
 
@@ -34,7 +32,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: d2c6623
+    head: 091e4b476908ddf250e8934b9329fcd5370f910f
 
   operating_mode:
     status: observed
@@ -42,10 +40,11 @@ current_state:
     summary: |
       Bootstrap for a declarative NixOS homelab configuration. Baseline facts
       about the existing Fedora Workstation host have been captured, the
-      architecture is locked, and the base bootable NixOS 26.05 KVM VM
-      (ff-nixos-replica-vm) has been built and proven to boot to GDM.
-      Bare-metal migration remains blocked until user-approved functional
-      parity is proven.
+      architecture is locked, and the NixOS 26.05 KVM VM (ff-nixos-replica-vm)
+      has been built and proven to boot to a usable GNOME desktop with
+      essential dev tools (Ghostty, Chrome, VSCode, git, gh, modern CLI tools,
+      shell conveniences). Bare-metal migration remains blocked until
+      user-approved functional parity is proven.
 
   architecture_lock:
     status: observed
@@ -77,15 +76,16 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: b2f24d5
+    head: 091e4b476908ddf250e8934b9329fcd5370f910f
     process_or_container: QEMU KVM VM ff-nixos-replica-vm (stopped after evidence capture)
     port_or_base_url: not_applicable
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      The NixOS VM was built from the flake and booted to the GDM login
-      screen. Evidence is captured in Evidence/2026-06-19-nixos-base-vm-boot/
-      and docs/EVIDENCE_LOG.md entry EV-2026-06-19-002.
+      The NixOS VM was rebuilt from the flake in this slice, booted, logged
+      in, and ran Ghostty with nixos-version 26.05 Yarara. Evidence is
+      captured in Evidence/001-2026-06-20-bl005-desktop-dev-parity/ and
+      docs/EVIDENCE_LOG.md entry EV-2026-06-20-001.
 
   environment:
     status: observed
@@ -109,11 +109,41 @@ current_state:
         home_manager: present via flake input
       language_runtimes:
         python: 3.14.5
+        nodejs: 22.22.2
+        rust: 1.96.0
       container_tooling:
         podman: present
         docker: absent
       browser_tooling:
         chrome: present
+        firefox: present
+      editor_tooling:
+        vscode: present
+        neovim: present
+        vim: present
+        nano: present
+      shell_tooling:
+        shell: bash
+        terminal: ghostty
+        prompt: starship
+        fuzzy_finder: fzf
+        smart_cd: zoxide
+        multiplexer: tmux
+      dev_cli_tools:
+        - git
+        - gh
+        - ripgrep
+        - fd
+        - bat
+        - eza
+        - delta
+        - lazygit
+        - zellij
+        - jq
+        - yq-go
+        - nixd
+        - alejandra
+        - nixpkgs-fmt
       gaming_stack:
         steam: present
         proton_experimental: present
@@ -224,7 +254,8 @@ current_state:
       - Bare-metal host ff-baremetal is a placeholder only
       - nixos-anywhere may be used later but is not the first path
     contradictions:
-      - Repository currently contains StateDD workflow files and design docs but no NixOS configuration yet.
+      - None identified. The repository now contains a working flake-first
+        NixOS 26.05 configuration and a bootable KVM VM.
 
   evidence:
     status: active

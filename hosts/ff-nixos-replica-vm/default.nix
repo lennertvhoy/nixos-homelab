@@ -18,6 +18,10 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # The replica includes unfree packages such as Google Chrome and VSCode to
+  # match the Fedora host. This is acceptable inside the KVM proving ground.
+  nixpkgs.config.allowUnfree = true;
+
   users.users.ff = {
     isNormalUser = true;
     home = "/home/ff";
@@ -35,6 +39,9 @@
   services.openssh.enable = true;
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  # Match the host's observed $EDITOR while keeping vim/nvim available.
+  environment.variables.EDITOR = "nano";
 
   system.stateVersion = "26.05";
 }

@@ -146,3 +146,60 @@ Use this file for dated session notes, verification summaries, and references to
 
 ### Next recommended action
 - Execute Task 11: run hygiene checks, commit evidence, and finalize handoff.
+
+## 2026-06-20 - BL-005: Desktop and development workflow parity for the NixOS KVM replica
+
+**Type:** implementation
+**Status:** COMPLETE
+**Git Head:** 091e4b476908ddf250e8934b9329fcd5370f910f (pre-slice baseline)
+**Worktree:** dirty (modules, home, host config, evidence, StateDD)
+
+### What changed
+- Inventoried the Fedora host's non-secret desktop/dev essentials and saved a
+  concise inventory note at
+  `Evidence/001-2026-06-20-bl005-desktop-dev-parity/fedora-host-inventory.md`.
+- Encoded desktop/dev parity declaratively in the flake:
+  - `modules/desktop/gnome.nix`: GNOME dark theme, Breeze/Papirus visuals,
+    Noto/JetBrains Mono/Fira Code/Source Code Pro fonts, Ghostty + GNOME
+    Console terminals, Google Chrome, Firefox, Super+Return Ghostty shortcut.
+  - `modules/devtools/common.nix`: git, gh, vim, neovim, nano, VSCode build
+    deps, modern CLI tools (bat, eza, zoxide, fzf, delta, lazygit, zellij,
+    tmux), network/hardware inspection tools, Nix tooling (nixd, alejandra,
+    nixpkgs-fmt).
+  - `home/ff/home.nix`: bash aliases, starship, zoxide, fzf, bat, eza, tmux,
+    git config with gh credential helper, VSCode in user profile.
+  - `hosts/ff-nixos-replica-vm/default.nix`: `allowUnfree = true`, `EDITOR=nano`.
+- Rebuilt the KVM VM with `nixos-rebuild build-vm --flake .#ff-nixos-replica-vm`.
+- Booted the VM, logged in as `ff`, opened Ghostty, and ran `nixos-version`.
+- Captured evidence in `Evidence/001-2026-06-20-bl005-desktop-dev-parity/`.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`,
+  `BACKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `nix flake check` passed with no warnings.
+- `nixos-rebuild build-vm --flake .#ff-nixos-replica-vm` succeeded.
+- VM booted to GDM, logged in, and showed the NixOS 26.05 (Yarara) welcome
+  dialog in a dark GNOME session.
+- Ghostty opened from the app grid and executed `nixos-version`, returning
+  `26.05.20260611.a037402 (Yarara)`.
+
+### Evidence
+- `Evidence/001-2026-06-20-bl005-desktop-dev-parity/gdm-login.png`
+- `Evidence/001-2026-06-20-bl005-desktop-dev-parity/desktop.png`
+- `Evidence/001-2026-06-20-bl005-desktop-dev-parity/terminal4.png`
+- `Evidence/001-2026-06-20-bl005-desktop-dev-parity/terminal-version2.png`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-20-001`
+
+### Deliberately not added
+- Secrets, tokens, SSH private keys, browser profiles, API keys.
+- Bare-metal migration steps or `ff-baremetal` activation.
+- `nixos-anywhere` deployment.
+- Gaming parity (queued for BL-009).
+- Tailscale/remote access parity (queued for BL-008).
+- Nested virtualization enablement (queued for BL-006).
+- Host-specific agent tooling paths (kimi-code, opencode, claw, openclaw).
+
+### Next recommended action
+- Execute [BL-006]: enable nested virtualization and prove libvirt/QEMU works
+  inside the replica.
