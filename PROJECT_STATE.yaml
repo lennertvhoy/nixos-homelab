@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-20T21:45:00+02:00
+  updated_at: 2026-06-20T22:30:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -30,8 +30,8 @@ current_state:
   repository:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
-    branch: bl013-shareable-nixos-edition-reframe
-    head: c1228a9a1ce3467cf6f9ddcda08ef83e1a98
+    branch: main
+    head: 69963d3881d71d6b547949921e89cb9e27eb3b59
 
   operating_mode:
     status: observed
@@ -73,17 +73,20 @@ current_state:
   runtime_identity:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
-    branch: bl013-shareable-nixos-edition-reframe
-    head: c1228a9a1ce3467cf6f9ddcda08ef83e1a98
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (will be rebuilt in this slice)
+    branch: main
+    head: 69963d3881d71d6b547949921e89cb9e27eb3b59
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt, smoke-tested, then shut down)
     port_or_base_url: localhost:2222 (SSH), VNC :1, monitor /tmp/vm-monitor-nested.sock
-    rebuilt_in_current_slice: false
+    rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      The previous sprint left the VM running for human review. This slice
-      reframes the repo and will rebuild the VM to prove the reframe did not
-      break the shareable foundation. Evidence will be captured in
-      Evidence/004-2026-06-20-shareable-nixos-edition-reframe/.
+      The VM was rebuilt from the flake in this slice after the reframe. It
+      was launched with ./scripts/run-vm-nested.sh, reached on SSH localhost:2222,
+      and passed inside-VM checks for nixos-version, podman --version, and
+      tailscale --version. The VM was then shut down cleanly via the QEMU
+      monitor socket. No stray QEMU processes remain. Pre-existing host
+      processes (Steam, user Podman containers, host tailscaled) were not
+      started by this session.
 
   environment:
     status: observed
