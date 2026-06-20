@@ -162,3 +162,35 @@
     `QEMU_OPTS="-cpu host"` for nested-virt reproducibility. The VM is left running
     on VNC :1 and SSH localhost:2222 for human review. No secrets or host credentials
     were copied.
+
+## EV-2026-06-20-004: Product reframe to shareable NixOS Edition foundation
+
+- ID: EV-2026-06-20-004
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/preflight.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/branch-integration.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/product-reframe.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/docs-summary.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/build-summary.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/build-log.txt
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/vm-smoke-proof.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/shareability-matrix-summary.md
+- File: Evidence/004-2026-06-20-shareable-nixos-edition-reframe/final-status.md
+- Title: Project reframed from KVM functional parity to shareable NixOS Edition foundation
+- Source/System: git / shell / ssh
+- Action: Merged BL-007 to BL-012 sprint branch into main, created reframe branch, rewrote README and product docs, updated StateDD files, added Makefile, rebuilt VM, and ran smoke tests.
+- Shows:
+  - Product framing now describes a shareable NixOS Edition, not a migration candidate.
+  - README answers the 12 required questions for new users.
+  - docs/PRODUCT_VISION.md, docs/SHAREABILITY_MATRIX.md, docs/SECRETS_AND_PERSONAL_STATE.md, and docs/TRY_IT_IN_KVM.md exist.
+  - BL-007 to BL-012 implementation is preserved in main and on the reframe branch.
+  - VM builds, boots, and passes SSH/container/version smoke tests.
+- Proves:
+  - The repository can be shared publicly without private credentials.
+  - The shareable/partial/private/guarded boundary is documented.
+  - The previous sprint's technical work was not lost.
+- Type: docs-render-verification
+- as_of: 2026-06-20T22:30:00+02:00
+- Notes: |
+    Evidence folder limited to 10 files. No secrets, SSH keys, API tokens, browser
+    profiles, cookies, Tailscale state, .env files, or private credentials were
+    copied. Bare-metal activation remains guarded.

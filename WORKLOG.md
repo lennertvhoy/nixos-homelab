@@ -299,7 +299,7 @@ Use this file for dated session notes, verification summaries, and references to
   inside-VM verification for every workstream.
 - Captured evidence in `Evidence/003-2026-06-20-kvm-functional-parity-sprint/`.
 - Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`,
-  `BACKLOG.md`, `docs/EVIDENCE_LOG.md`.
+  `BACKLOG.md`, `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
 
 ### Verification
 - `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
@@ -350,3 +350,72 @@ Use this file for dated session notes, verification summaries, and references to
 - Authenticate Tailscale inside the VM.
 - Add Flathub remote and test Steam in a graphical session.
 - Plan backups/rollback and create NixOS installation media (BL-013).
+
+## 2026-06-20 - BL-013: Shareable NixOS Edition reframe
+
+**Type:** product_reframe
+**Status:** COMPLETE
+**Git Head:** (to be recorded after final commit)
+**Worktree:** clean (after final commit)
+
+### What changed
+- Corrected the product framing from "KVM functional parity / migration candidate"
+  to "shareable NixOS Edition foundation".
+- Merged the clean, pushed sprint branch `bl007-012-kvm-functional-parity-sprint`
+  into `main` via fast-forward.
+- Created and worked on branch `bl013-shareable-nixos-edition-reframe`.
+- Rewrote `README.md` to answer the 12 required product questions.
+- Created new docs:
+  - `docs/PRODUCT_VISION.md`
+  - `docs/SHAREABILITY_MATRIX.md`
+  - `docs/SECRETS_AND_PERSONAL_STATE.md`
+  - `docs/TRY_IT_IN_KVM.md`
+- Updated `docs/PARITY_MATRIX.md` from migration dashboard to functional feature dashboard.
+- Updated StateDD files: `STATUS.md`, `PROJECT_STATE.yaml`, `PROJECT_DNA.yaml`,
+  `PROJECT_ADAPTER.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `docs/EVIDENCE_LOG.md`.
+- Added `modules/README.md` documenting module categories and shareability boundary.
+- Added `Makefile` with safe demo entrypoints (`check`, `build-vm`, `run-vm`,
+  `run-vm-nested`, `run-vm-ssh`, `run-vm-headless`, `clean`).
+- Preserved all BL-007 to BL-012 implementation files and evidence.
+
+### Verification
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `nix flake check` passed.
+- `nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm` succeeded.
+- VM launched with `./scripts/run-vm-nested.sh` and was reachable on SSH `localhost:2222`.
+- Inside-VM smoke test passed:
+  - `nixos-version` returned `26.05.20260611.a037402 (Yarara)`
+  - `podman --version` returned `podman version 5.8.2`
+  - `tailscale --version` returned `1.98.2`
+- VM shut down cleanly via QEMU monitor socket.
+
+### Evidence
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/preflight.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/branch-integration.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/product-reframe.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/docs-summary.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/build-summary.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/build-log.txt`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/flake-check-log.txt`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/vm-smoke-proof.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/vm-console.log`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/shareability-matrix-summary.md`
+- `Evidence/004-2026-06-20-shareable-nixos-edition-reframe/final-status.md`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-20-004`
+
+### Deliberately not added
+- New secrets, SSH keys, API tokens, browser profiles, cookies, Tailscale state, `.env` files, or private credentials.
+- Bare-metal activation steps or `ff-baremetal` changes.
+- `nixos-anywhere` deployment wiring.
+- Proprietary AI CLI installers.
+
+### Risks / Honest notes
+- Gaming/GPU validation remains partial.
+- Flathub remote is not pre-configured.
+- Proprietary AI CLIs require manual install/auth.
+- Backup/rollback and NixOS installation media are still undefined.
+- Bare-metal activation remains guarded.
+
+### Next recommended action
+- Merge `bl013-shareable-nixos-edition-reframe` into `main` and push.
+- Pick up [BL-009] gaming/media shareability cleanup or [BL-014] backup/rollback planning.

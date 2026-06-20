@@ -3,9 +3,9 @@
 version: "statedd-template-v4"
 
 project:
-  name: NixOS Homelab
+  name: Lennert's NixOS Edition
   short_name: nixos-homelab
-  description: "Project-specific vocabulary and runtime details for the NixOS migration."
+  description: "Project-specific vocabulary and runtime details for the shareable NixOS Edition."
 
 vocabulary:
   control_plane_name: "control plane"
@@ -16,6 +16,9 @@ vocabulary:
   host_config_name: "host configuration"
   home_config_name: "home-manager configuration"
   system_generation_name: "NixOS generation"
+  edition_name: "Lennert's NixOS Edition"
+  demo_host_name: "ff-nixos-replica-vm"
+  baremetal_host_name: "ff-baremetal"
 
 runtime:
   build_tool: nixos-rebuild
@@ -27,20 +30,20 @@ runtime:
   nixos_channel: nixos-26.05
   frontend_port: null
   api_port: null
-  public_url: null
+  public_url: https://github.com/lennertvhoy/nixos-homelab
   execution_mode: bootstrap
   runtime_identity_surface: "nixos-rebuild switch output and NixOS generation list"
 
 integrations:
   - name: nixpkgs
     purpose: primary package set
-    status: planned
+    status: active
   - name: home-manager
     purpose: declarative user environment and dotfiles
-    status: planned
+    status: active
   - name: disko
     purpose: declarative disk partitioning
-    status: planned
+    status: active
   - name: sops-nix
     purpose: secret provisioning
     status: considered
@@ -64,9 +67,10 @@ ai_execution_preferences:
   notes:
     - "All Nix edits must keep the flake evaluable; run 'nix flake check' or 'nixos-rebuild build' before claiming success."
     - "Keep provider capability and pricing claims out of this file unless freshly verified."
-    - "Do not silently install Nix on the Fedora host; ask for explicit approval first."
+    - "Do not silently install Nix on non-NixOS hosts; ask for explicit approval first."
+    - "Bare-metal activation is guarded; never run nixos-rebuild switch against physical hardware without explicit human approval."
 
 notes:
-  - "Target host is currently Fedora Linux 44; NixOS tooling is not yet installed."
-  - "All config changes are planning-phase only until the flake exists and a VM or install test passes."
-  - "Architecture is locked to flake-first NixOS 26.05, KVM replica first, bare metal blocked until parity."
+  - "The project is framed as a shareable NixOS Edition foundation, not a migration candidate."
+  - "All config changes are validated in the KVM demo host ff-nixos-replica-vm before any bare-metal discussion."
+  - "Architecture is locked to flake-first NixOS 26.05, KVM demo host first, bare metal guarded."

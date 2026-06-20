@@ -1,27 +1,26 @@
 # BACKLOG - Strategic Roadmap
 
-**Product:** NixOS Homelab
+**Product:** Lennert's NixOS Edition
 **Execution Mode:** bootstrap
 **Updated At:** 2026-06-20
 
 ## Purpose
 
-This backlog tracks the migration from the current Fedora Linux 44 Workstation
-setup to a fully declarative NixOS configuration. Each item has a stable ID
-referenced from `NEXT_ACTIONS.md`.
+This backlog tracks the evolution of a shareable, flake-first NixOS configuration. The project is no longer framed as a Fedora migration candidate; it is a NixOS Edition foundation validated in KVM, with bare-metal activation guarded until explicit human approval.
 
 ## NOW
 
-- [BL-008] Tailscale/remote-access parity: daemon configured; requires manual auth.
-- [BL-009] Gaming/Steam/Flatpak/media parity: package baseline present; requires Flathub config and GPU validation.
-- [BL-010] Agent/dev workflow parity: open-source runtimes present; proprietary AI CLIs need manual install/auth.
+- [BL-013] Shareable NixOS Edition reframe: correct product framing across docs and state files while preserving BL-007 to BL-012 work.
+- [BL-008] Tailscale/remote-access: daemon configured; requires manual auth.
+- [BL-009] Gaming/Steam/Flatpak/media: package baseline present; requires Flathub config and GPU validation.
+- [BL-010] Agent/dev workflow: open-source runtimes present; proprietary AI CLIs need manual install/auth.
 
 ## NEXT
 
-- [BL-013] Backup target, rollback procedure, and NixOS installation media.
-- [BL-014] Migrate the physical host from Fedora to NixOS (only after BL-011 approval).
+- [BL-014] Backup target, rollback procedure, and NixOS installation media.
 - [BL-015] Set up flake inputs lock pinning and CI/build checks.
 - [BL-016] Document recovery, rollback, and agent-editing procedures.
+- [BL-017] Guarded bare-metal activation (only after explicit human approval).
 
 ## DONE
 
@@ -41,4 +40,4 @@ referenced from `NEXT_ACTIONS.md`.
 - Gaming/GPU passthrough feasibility inside a VM and on bare metal.
 - Unverified hardware assumptions about ff-fedora.
 - Nested-virt CPU passthrough (`-cpu host`) is now reproducible via `scripts/run-vm-nested.sh`.
-- Bare-metal migration remains blocked until user-approved functional parity.
+- Bare-metal activation remains guarded until explicit human approval.

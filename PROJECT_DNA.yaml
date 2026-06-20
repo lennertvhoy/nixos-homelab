@@ -4,13 +4,16 @@ version: "statedd-template-v4"
 schema_version: "1.0"
 
 product:
-  name: "NixOS Homelab"
-  one_sentence: "Declarative, reproducible, AI-editable NixOS configuration for a gaming and development workstation."
+  name: "Lennert's NixOS Edition"
+  one_sentence: "A shareable, flake-first NixOS configuration for a reproducible dev/AI/homelab workstation."
   description: |
-    This repository contains a NixOS flake that defines the entire operating
-    system for the ff-fedora workstation replacement. It encodes system
+    This repository contains a NixOS flake that defines a shareable,
+    reproducible, and demoable NixOS-based Linux system. It encodes system
     packages, services, users, home-manager dotfiles, gaming stack, and GNOME
     desktop settings as version-controlled, rebuildable Nix expressions.
+    The primary public entrypoint is the KVM demo host ff-nixos-replica-vm.
+    Bare-metal activation is a guarded future option, not the current product
+    goal.
   is:
     - truth_first
     - evidence_backed
@@ -59,10 +62,10 @@ truth_rules:
 
   repo_modes:
     bootstrap:
-      purpose: discover current Fedora baseline and design the NixOS flake structure
-      exit_condition: baseline captured, architecture locked, and flake structure approved
+      purpose: establish a truthful, shareable NixOS Edition baseline
+      exit_condition: baseline captured, architecture locked, shareability boundary documented, and flake structure approved
     operating:
-      purpose: steady-state NixOS configuration changes and host migrations
+      purpose: steady-state NixOS configuration changes and guarded bare-metal activation
       exit_condition: none
 
 architecture:
@@ -103,14 +106,15 @@ architecture:
     - KVM VM build succeeds
     - base bootable VM milestone (BL-004) achieved
     - functional parity milestones (BL-005 through BL-010) achieved
-    - user acceptance milestone (BL-011) achieved
-    - bare-metal deployment path (BL-012) may be planned
+    - shareable NixOS Edition foundation (BL-013) achieved
+    - guarded bare-metal activation (BL-017) only after explicit human approval
 
   constraints:
     - nixos-anywhere is deployment tooling only, not the architecture
-    - bare-metal migration is blocked until user-approved functional parity
+    - bare-metal activation is guarded and blocked until explicit human approval
     - first target host is ff-nixos-replica-vm
     - ff-baremetal is a placeholder host
+    - shareable public configuration must remain cleanly separated from private state
 
 invariants:
   - "STATUS.md stays short and current."

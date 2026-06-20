@@ -1,0 +1,3 @@
+building the system configuration...
+warning: Git tree '/home/ff/Documents/Projects/nixos-homelab' is dirty
+Done. The virtual machine can be started by running /nix/store/rhag75zsikv0g73b97gas3996r2vm43i-nixos-vm/bin/run-ff-nixos-replica-vm-vm

@@ -1,36 +1,37 @@
 # NEXT_ACTIONS - Active Execution Queue
 
-**Updated At:** 2026-06-20 21:35 CEST
+**Updated At:** 2026-06-20
 **Execution Mode:** bootstrap
 **Max Items:** 10
 
 ## Active Work
 
-### P0 [BL-011] Human acceptance testing of the KVM replica
-Owner: user (Lennert)
-Next: Log in to the running VM via VNC `:1` or SSH `localhost:2222` and exercise daily workflows.
-Exit: User confirms whether the replica is acceptable as a migration target.
+### P0 [BL-013] Complete shareable NixOS Edition reframe and verify VM build
+Owner: coding agent
+Next: Run `make check`, `make build-vm`, and VM smoke tests; commit and push the reframe branch.
+Exit: `nix flake check` passes, VM boots, SSH localhost:2222 works, worktree is clean, branch is pushed.
 
-### P1 [BL-008] Tailscale manual authentication
-Owner: user
-Next: Inside the VM, run `sudo tailscale up` and authenticate in a browser.
-Exit: `tailscale status` shows the node as connected.
+### P1 [BL-009] Gaming/media shareability cleanup
+Owner: coding agent (after reframe)
+Next: Add Flathub remote declaratively or document the manual step; clarify GPU limitations in `docs/PARITY_MATRIX.md`.
+Exit: A new user can see clearly what gaming features work in KVM and what requires bare metal.
 
-### P1 [BL-009] Steam / Flatpak graphical validation
-Owner: coding agent (after user request)
-Next: Add Flathub remote and launch Steam in a graphical session.
-Exit: Steam starts and a non-GPU game or menu is reachable.
+### P1 [BL-010] Agent tooling shareability cleanup
+Owner: coding agent (after reframe)
+Next: Document how proprietary AI CLIs are installed manually; keep open-source runtimes in the flake.
+Exit: `docs/SHAREABILITY_MATRIX.md` and `docs/PARITY_MATRIX.md` accurately describe the partial state.
 
-### P1 [BL-013] Backup target and rollback planning
+### P2 [BL-014] Backup target, rollback procedure, and NixOS installation media
 Owner: coding agent / CTO
 Next: Define backup target, restore procedure, and create NixOS installation media.
-Exit: A rollback plan and bootable installer exist.
+Exit: A rollback plan and bootable installer exist before bare-metal activation is discussed.
 
 ## Completed This Session
 
 - [BL-007] Containers/Podman/Docker parity
 - [BL-011] VM launch ergonomics and reproducibility
 - [BL-012] Parity gap matrix and migration dashboard
+- Product framing correction: README, PRODUCT_VISION, SHAREABILITY_MATRIX, SECRETS_AND_PERSONAL_STATE, TRY_IT_IN_KVM
 
 ## Queue Rules
 

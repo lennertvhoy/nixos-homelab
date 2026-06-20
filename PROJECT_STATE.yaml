@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-20T21:35:00+02:00
+  updated_at: 2026-06-20T21:45:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -14,7 +14,7 @@ workflow:
     repo_investigated: true
     user_intake_complete: true
     unknowns_remaining:
-      - exact bare-metal hardware configuration for ff-fedora (GPU, disk layout, bootloader)
+      - exact bare-metal hardware configuration for future host (GPU, disk layout, bootloader)
       - whether all Flatpak workflows can be replaced by Nix packages
 
 verification_labels:
@@ -30,31 +30,27 @@ current_state:
   repository:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
-    branch: bl007-012-kvm-functional-parity-sprint
-    head: eacddd526a1c1ce3467cf6f9ddcda08ef83e1a98
+    branch: bl013-shareable-nixos-edition-reframe
+    head: c1228a9a1ce3467cf6f9ddcda08ef83e1a98
 
   operating_mode:
     status: observed
     mode: bootstrap
     summary: |
-      Bootstrap for a declarative NixOS homelab configuration. Baseline facts
-      about the existing Fedora Workstation host have been captured, the
-      architecture is locked, and the NixOS 26.05 KVM VM (ff-nixos-replica-vm)
-      has been built and proven to boot to a usable GNOME desktop with
-      essential dev tools (Ghostty, Chrome, VSCode, git, gh, modern CLI tools,
-      shell conveniences). Virtualization and nested KVM parity have also been
-      proven: /dev/kvm is present inside the guest, libvirtd and QEMU tools are
-      usable, and a real nested Alpine Linux VM boots under KVM inside the
-      replica. Bare-metal migration remains blocked until user-approved
-      functional parity is proven.
+      Bootstrap for a shareable NixOS Edition configuration. The project is
+      framed as a reproducible, demoable, and shareable NixOS-based Linux
+      system, validated first in the KVM demo host ff-nixos-replica-vm.
+      Bare-metal activation is guarded and blocked until explicit human
+      approval.
 
   architecture_lock:
     status: observed
-    migration_status: not_a_migration_yet
+    migration_status: not_a_migration
     description: |
-      The project is a NixOS KVM replica and parity-proving project.
-      Bare-metal migration is blocked until functional parity is proven in KVM
-      and approved by the user.
+      The project is a flake-first NixOS Edition foundation. The first and
+      primary target host is the KVM demo VM ff-nixos-replica-vm. The bare-metal
+      host ff-baremetal is a guarded placeholder. nixos-anywhere is reserved as
+      a later supervised deployment mechanism, not the first implementation path.
     nixos_channel: nixos-26.05
     nixos_channel_status: reported
     deployment_tooling_policy: |
@@ -65,35 +61,29 @@ current_state:
     future_target_host_state: placeholder_only
 
   project:
-    name: NixOS Homelab
-    type: nixos_configuration
+    name: "Lennert's NixOS Edition"
+    type: shareable_nixos_configuration
     lifecycle_stage: bootstrap
     truth_summary: |
-      Project to build a fully declarative, Git-tracked NixOS configuration
-      optimized for AI-agent editing and reproducibility. The configuration
-      will first replicate the current Fedora Linux 44 Workstation inside a
-      KVM VM before any bare-metal migration is considered.
+      A shareable, flake-first NixOS configuration for a reproducible
+      dev/AI/homelab workstation. It is validated in KVM and designed so other
+      technical users can clone, inspect, build, and run the VM demo. Private
+      state and secrets are excluded from the shareable flake.
 
   runtime_identity:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
-    branch: bl007-012-kvm-functional-parity-sprint
-    head: eacddd526a1c1ce3467cf6f9ddcda08ef83e1a98
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (running for human review)
+    branch: bl013-shareable-nixos-edition-reframe
+    head: c1228a9a1ce3467cf6f9ddcda08ef83e1a98
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (will be rebuilt in this slice)
     port_or_base_url: localhost:2222 (SSH), VNC :1, monitor /tmp/vm-monitor-nested.sock
-    rebuilt_in_current_slice: true
+    rebuilt_in_current_slice: false
     duplicate_runtimes_checked: true
     notes: |
-      The NixOS VM was rebuilt from the flake in this slice with the BL-007
-      through BL-012 functional parity modules (Podman, Tailscale, Steam/Flatpak,
-      agent runtimes, launch scripts). It booted to GDM, accepted SSH logins as
-      ff on localhost:2222, and passed inside-VM verification for containers,
-      Tailscale service presence, gaming/media package presence, and dev/agent
-      runtimes. Evidence is captured in
-      Evidence/003-2026-06-20-kvm-functional-parity-sprint/ and
-      docs/EVIDENCE_LOG.md entry EV-2026-06-20-003. The VM is left running for
-      human review and can be shut down cleanly from the QEMU monitor or by
-      running `poweroff` inside the guest.
+      The previous sprint left the VM running for human review. This slice
+      reframes the repo and will rebuild the VM to prove the reframe did not
+      break the shareable foundation. Evidence will be captured in
+      Evidence/004-2026-06-20-shareable-nixos-edition-reframe/.
 
   environment:
     status: observed
@@ -253,17 +243,19 @@ current_state:
       - scripts/init_template.py
       - scripts/check_state_docs.py
       - scripts/statedd_handoff.py
+      - Makefile
     test_setup:
       - scripts/check_state_docs.py
       - scripts/test_init_template.py
     deployment_assumptions:
       - NixOS flake will be built with nixos-rebuild or nix build
-      - First target is a KVM VM named ff-nixos-replica-vm
+      - First target host is a KVM VM named ff-nixos-replica-vm
       - Bare-metal host ff-baremetal is a placeholder only
       - nixos-anywhere may be used later but is not the first path
     contradictions:
-      - None identified. The repository now contains a working flake-first
-        NixOS 26.05 configuration and a bootable KVM VM.
+      - None identified after the reframe. The repository now contains a
+        working flake-first NixOS 26.05 configuration and a bootable KVM VM,
+        framed as a shareable NixOS Edition foundation.
 
   evidence:
     status: active
@@ -287,6 +279,11 @@ current_state:
       - WORKLOG.md
       - docs/EVIDENCE_LOG.md
       - docs/ACCEPTANCE_FREEZES.md
+      - docs/PRODUCT_VISION.md
+      - docs/SHAREABILITY_MATRIX.md
+      - docs/SECRETS_AND_PERSONAL_STATE.md
+      - docs/TRY_IT_IN_KVM.md
+      - docs/PARITY_MATRIX.md
     prompt_assets:
       cto_session_prompt: prompts/CTO_SESSION_PROMPT.md
       coding_agent_startup_prompt: prompts/CODING_AGENT_STARTUP_PROMPT.md
@@ -328,17 +325,18 @@ current_state:
         summary: Reproducible launch scripts for desktop, nested-virt, SSH-only, and headless modes are present and tested.
       bl012_parity_dashboard:
         status: proven
-        summary: Migration go/no-go dashboard published in docs/PARITY_MATRIX.md.
-    migration_status: still_blocked
+        summary: Feature dashboard published in docs/PARITY_MATRIX.md and shareability boundary published in docs/SHAREABILITY_MATRIX.md.
+    migration_status: reframed_to_shareable_edition
     migration_blockers:
-      - User acceptance has not been obtained.
+      - Product framing is now "shareable NixOS Edition foundation", not a migration candidate.
+      - Bare-metal activation is guarded until explicit human approval.
       - Backups, rollback procedure, and installation media are not configured.
       - Manual authentication is required for Tailscale, browser profiles, cloud credentials, and homelab access.
 
   active_problems:
-    - id: migration_blocked
+    - id: baremetal_guarded
       severity: blocker
-      description: Bare-metal migration is blocked until user-approved functional parity and backup/rollback planning are complete.
+      description: Bare-metal activation is guarded and blocked until Lennert explicitly approves it.
     - id: tailscale_manual_auth
       severity: medium
       description: Tailscale daemon is running but requires human authentication to join the tailnet.
@@ -346,3 +344,15 @@ current_state:
       severity: low
       description: Gaming/media package baseline is present; GPU/Proton validation requires bare-metal testing.
 
+  shareability:
+    status: in_progress
+    public_repository: https://github.com/lennertvhoy/nixos-homelab
+    public_configuration_separated_from_private: true
+    secrets_in_repo: false
+    vm_demo_entrypoint: .#ff-nixos-replica-vm
+    documentation:
+      - docs/PRODUCT_VISION.md
+      - docs/SHAREABILITY_MATRIX.md
+      - docs/SECRETS_AND_PERSONAL_STATE.md
+      - docs/TRY_IT_IN_KVM.md
+      - docs/PARITY_MATRIX.md

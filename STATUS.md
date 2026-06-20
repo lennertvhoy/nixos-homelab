@@ -1,33 +1,33 @@
-# NixOS Homelab Status
+# Lennert's NixOS Edition Status
 
-**Updated At:** 2026-06-20 21:35 CEST
+**Updated At:** 2026-06-20
 **Execution Mode:** bootstrap
-**Project State:** kvm_functional_parity_candidate
-**Public URL:** not configured
+**Project State:** shareable_nixos_edition_foundation
+**Public URL:** https://github.com/lennertvhoy/nixos-homelab
 
 ## Snapshot
 
-- Flake-first NixOS 26.05 KVM replica at `/home/ff/Documents/Projects/nixos-homelab`.
-- BL-007 container parity proven; BL-008 Tailscale running but needs manual auth.
-- BL-009 gaming/media and BL-010 agent tooling package baselines present; remaining gaps are GPU validation and proprietary auth.
-- BL-011 reproducible VM launch scripts proven; BL-012 parity dashboard published.
-- Evidence captured in `Evidence/003-2026-06-20-kvm-functional-parity-sprint/`.
-- Replica VM is running for human review on VNC `:1` and SSH `localhost:2222`.
-- Bare-metal migration remains blocked until user-approved functional parity.
+- Flake-first NixOS 26.05 configuration at `/home/ff/Documents/Projects/nixos-homelab`.
+- Product framing corrected: this is a shareable NixOS Edition foundation, not primarily a migration parity project.
+- BL-007 to BL-012 sprint work preserved in `main` and on branch `bl013-shareable-nixos-edition-reframe`.
+- KVM demo host `ff-nixos-replica-vm` is the primary public entrypoint.
+- Shareability boundary documented in `docs/SHAREABILITY_MATRIX.md` and `docs/SECRETS_AND_PERSONAL_STATE.md`.
+- Bare-metal activation remains guarded and blocked until Lennert explicitly approves it.
 
 ## Immediate Priorities
 
-1. Human review of the running KVM replica.
-2. Authenticate Tailscale inside the VM with `sudo tailscale up`.
-3. Add Flathub remote and test Steam in a graphical session.
-4. Resolve backups/rollback and user acceptance blockers before migration planning.
+1. Verify the reframe builds and the VM still boots (this session).
+2. Complete `Makefile` demo entrypoints (`make build-vm`, `make run-vm`, etc.).
+3. Update `PROJECT_STATE.yaml` and evidence ledger for the new framing.
+4. Close the reframe branch and push to GitHub.
 
 ## Active Blockers
 
-- User acceptance: the user has not yet approved functional parity.
-- Backups/rollback: no backup target, restore procedure, or installation media.
+- Bare-metal activation is guarded, not a migration blocker: `ff-baremetal` remains a placeholder.
+- Gaming/GPU, proprietary AI CLIs, and Tailscale require manual auth or bare-metal validation.
+- Backup target and rollback procedure are still undefined.
 
 ## Notes
 
-- Keep `STATUS.md` short; detailed facts live in `PROJECT_STATE.yaml` and `docs/PARITY_MATRIX.md`.
+- Keep `STATUS.md` short; detailed facts live in `PROJECT_STATE.yaml`, `docs/SHAREABILITY_MATRIX.md`, and `docs/PARITY_MATRIX.md`.
 - Evidence artifacts live under `Evidence/<number>-<date>-<slug>/`.
