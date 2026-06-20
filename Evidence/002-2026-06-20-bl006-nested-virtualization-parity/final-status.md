@@ -37,16 +37,17 @@
 
 ## Runtime Status
 
-The replica VM was left running at the end of the session for human review.
+The replica VM was running during evidence capture (VNC :1, SSH localhost:2222,
+monitor `/tmp/vm-monitor-bl006.sock`) and was stopped after verification by the
+background task timeout. All evidence was already saved before shutdown, so no
+further runtime is required.
 
-Access:
-- VNC: `localhost:5901` (no authentication)
-- SSH: `ssh -p 2222 ff@localhost` (password `changeme`)
-- QEMU monitor: `/tmp/vm-monitor-bl006.sock`
-
-To shut down cleanly:
+To reproduce the running state:
 ```bash
-echo 'system_powerdown' | socat - UNIX-CONNECT:/tmp/vm-monitor-bl006.sock
+cd /home/ff/Documents/Projects/nixos-homelab
+QEMU_OPTS="-cpu host -vnc :1 -monitor unix:/tmp/vm-monitor-bl006.sock,server,nowait" \
+QEMU_NET_OPTS="hostfwd=tcp::2222-:22" \
+./result/bin/run-ff-nixos-replica-vm-vm
 ```
 
 ## Evidence Files
