@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-20T15:05:00+02:00
+  updated_at: 2026-06-20T21:35:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -30,8 +30,8 @@ current_state:
   repository:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
-    branch: main
-    head: 7e395917feef50410b873e314eaa2779535dd407
+    branch: bl007-012-kvm-functional-parity-sprint
+    head: eacddd526a1c1ce3467cf6f9ddcda08ef83e1a98
 
   operating_mode:
     status: observed
@@ -77,20 +77,23 @@ current_state:
   runtime_identity:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
-    branch: main
-    head: 7e395917feef50410b873e314eaa2779535dd407
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (stopped after evidence capture)
-    port_or_base_url: not_applicable
+    branch: bl007-012-kvm-functional-parity-sprint
+    head: eacddd526a1c1ce3467cf6f9ddcda08ef83e1a98
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (running for human review)
+    port_or_base_url: localhost:2222 (SSH), VNC :1, monitor /tmp/vm-monitor-nested.sock
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      The NixOS VM was rebuilt from the flake in this slice with the BL-006
-      virtualization stack, booted to GDM, and proven to expose /dev/kvm to
-      the guest. A nested Alpine Linux VM booted under KVM inside the replica.
-      Evidence is captured in Evidence/002-2026-06-20-bl006-nested-virtualization-parity/
-      and docs/EVIDENCE_LOG.md entry EV-2026-06-20-002. The VM was stopped
-      after evidence capture by the background task timeout, which is
-      acceptable because all verification artifacts were already saved.
+      The NixOS VM was rebuilt from the flake in this slice with the BL-007
+      through BL-012 functional parity modules (Podman, Tailscale, Steam/Flatpak,
+      agent runtimes, launch scripts). It booted to GDM, accepted SSH logins as
+      ff on localhost:2222, and passed inside-VM verification for containers,
+      Tailscale service presence, gaming/media package presence, and dev/agent
+      runtimes. Evidence is captured in
+      Evidence/003-2026-06-20-kvm-functional-parity-sprint/ and
+      docs/EVIDENCE_LOG.md entry EV-2026-06-20-003. The VM is left running for
+      human review and can be shut down cleanly from the QEMU monitor or by
+      running `poweroff` inside the guest.
 
   environment:
     status: observed
@@ -303,4 +306,43 @@ current_state:
         status: observed
         path: scripts/statedd_handoff.py
 
-  active_problems: []
+  parity_sprint:
+    status: observed
+    sprint_id: bl007-012-kvm-functional-parity-sprint
+    evidence_folder: Evidence/003-2026-06-20-kvm-functional-parity-sprint
+    workstreams:
+      bl007_containers:
+        status: proven
+        summary: Rootless Podman, Docker CLI alias, bind mounts, published ports, and podman-compose all verified inside the replica.
+      bl008_tailscale:
+        status: manual-auth-needed
+        summary: Tailscale daemon active and firewall configured; node is logged out and requires human `sudo tailscale up`.
+      bl009_gaming_media:
+        status: partial
+        summary: Steam, Flatpak, VLC, and GPU diagnostic packages installed; Flathub remote not configured and GPU/Proton performance is not meaningfully testable inside KVM.
+      bl010_agent_tooling:
+        status: partial
+        summary: Node.js, npm, Python 3, git, gh, and Rust installed declaratively; proprietary AI CLIs require manual install/auth.
+      bl011_launch_ergonomics:
+        status: proven
+        summary: Reproducible launch scripts for desktop, nested-virt, SSH-only, and headless modes are present and tested.
+      bl012_parity_dashboard:
+        status: proven
+        summary: Migration go/no-go dashboard published in docs/PARITY_MATRIX.md.
+    migration_status: still_blocked
+    migration_blockers:
+      - User acceptance has not been obtained.
+      - Backups, rollback procedure, and installation media are not configured.
+      - Manual authentication is required for Tailscale, browser profiles, cloud credentials, and homelab access.
+
+  active_problems:
+    - id: migration_blocked
+      severity: blocker
+      description: Bare-metal migration is blocked until user-approved functional parity and backup/rollback planning are complete.
+    - id: tailscale_manual_auth
+      severity: medium
+      description: Tailscale daemon is running but requires human authentication to join the tailnet.
+    - id: gaming_partial
+      severity: low
+      description: Gaming/media package baseline is present; GPU/Proton validation requires bare-metal testing.
+

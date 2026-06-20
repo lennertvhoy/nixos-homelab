@@ -270,3 +270,83 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Execute [BL-007]: configure rootless Podman and Docker compatibility in the
   flake and prove `podman run hello-world` inside the replica.
+
+## 2026-06-20 - BL-007 through BL-012: KVM functional parity sprint
+
+**Type:** implementation
+**Status:** COMPLETE (with partial/manual-auth items)
+**Git Head:** eacddd526a1c1ce3467cf6f9ddcda08ef83e1a98 (pre-sprint baseline; will advance after commit)
+**Worktree:** dirty (new modules, scripts, docs, evidence, StateDD updates)
+
+### What changed
+- Implemented BL-007 in `modules/containers/podman.nix`: rootless Podman,
+  Docker CLI compatibility, `podman-compose`, `buildah`, `skopeo`.
+- Implemented BL-008 in `modules/remote/tailscale.nix`: Tailscale daemon,
+  `pkgs.tailscale`, and firewall trust for `tailscale0`; documented manual
+  auth path.
+- Implemented BL-009 in `modules/gaming/default.nix`: Steam, Flatpak, VLC,
+  `mesa-demos`, `vulkan-tools`, `libva-utils`; documented KVM GPU limitations.
+- Implemented BL-010 in `modules/devtools/agents.nix`: Node.js, Python 3,
+  git, gh, Rust toolchain; inventory of proprietary AI CLIs marked
+  manual-auth-needed.
+- Implemented BL-011 in `scripts/run-vm-{desktop,nested,ssh,headless}.sh`:
+  reproducible VM launch scripts that check for the runner, support port
+  overrides, and use the `./result` symlink.
+- Implemented BL-012 in `docs/PARITY_MATRIX.md`: migration go/no-go dashboard.
+- Wired all new modules into `hosts/ff-nixos-replica-vm/default.nix`.
+- Updated `.gitignore` to track the reproducible launch scripts.
+- Rebuilt the KVM VM, booted it with `./scripts/run-vm-nested.sh`, and ran
+  inside-VM verification for every workstream.
+- Captured evidence in `Evidence/003-2026-06-20-kvm-functional-parity-sprint/`.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`,
+  `BACKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `nix flake check` passed.
+- `nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm` succeeded.
+- VM booted to GDM; SSH login as `ff` on `localhost:2222` works.
+- Inside VM:
+  - `podman run --rm hello-world` and `docker run --rm hello-world` succeeded.
+  - Bind mount, published nginx port, and `podman-compose` service succeeded.
+  - `tailscaled` active; `tailscale status` reported `Logged out.`.
+  - `flatpak --version`, `steam` on PATH, `vlc --version` succeeded.
+  - `node`, `npm`, `python3`, `git`, `gh`, `rustc`, `cargo` all returned versions.
+  - `/dev/kvm` present and `ff` in `libvirtd`/`kvm` groups.
+
+### Evidence
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/preflight.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/build-summary.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/build-log.txt`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/vm-proof.png`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/containers-proof.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/remote-proof.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/gaming-media-proof.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/agent-tooling-proof.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/launch-scripts-proof.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/parity-matrix-summary.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/optional-blockers.md`
+- `Evidence/003-2026-06-20-kvm-functional-parity-sprint/final-status.md`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-20-003`
+
+### Deliberately not added
+- Secrets, tokens, SSH private keys, browser profiles, API keys, `.env` files.
+- Bare-metal activation or `ff-baremetal` changes.
+- `nixos-anywhere` deployment.
+- Tailscale auth key or automated tailnet join.
+- Proprietary AI CLI installers or auth tokens.
+
+### Risks / Honest notes
+- BL-008 is configured but requires a human `sudo tailscale up` step.
+- BL-009 package baseline is present; GPU/Proton performance cannot be
+  validated inside a generic KVM VM.
+- BL-010 open-source runtimes are present; proprietary AI CLIs require manual
+  install and auth.
+- Bare-metal migration remains blocked until user acceptance and backup/rollback
+  planning are complete.
+
+### Next recommended action
+- Human acceptance testing of the running VM via VNC `:1` or SSH `localhost:2222`.
+- Authenticate Tailscale inside the VM.
+- Add Flathub remote and test Steam in a graphical session.
+- Plan backups/rollback and create NixOS installation media (BL-013).

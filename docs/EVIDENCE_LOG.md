@@ -128,3 +128,37 @@
     `build-vm` runner uses `-cpu max`, which does not expose nested virt
     extensions. The VM is left running on VNC :1 and SSH localhost:2222 for
     human review.
+
+## EV-2026-06-20-003: NixOS KVM replica functional parity sprint (BL-007 through BL-012)
+
+- ID: EV-2026-06-20-003
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/vm-proof.png
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/containers-proof.md
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/remote-proof.md
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/gaming-media-proof.md
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/agent-tooling-proof.md
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/launch-scripts-proof.md
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/parity-matrix-summary.md
+- File: Evidence/003-2026-06-20-kvm-functional-parity-sprint/final-status.md
+- Title: NixOS 26.05 KVM replica with containers, remote access, gaming/media baseline, agent tooling, launch scripts, and parity dashboard
+- Source/System: qemu screendump / ssh
+- Action: Rebuilt ff-nixos-replica-vm with BL-007 through BL-012 modules, booted it with `./scripts/run-vm-nested.sh`, logged in via SSH, and ran inside-VM verification for each workstream.
+- Shows:
+  - GDM login screen for user `ff` with the NixOS logo.
+  - Rootless Podman works; Docker alias works; bind mounts, published ports, and podman-compose work.
+  - Tailscale daemon is active and firewall rules are configured; the node is logged out pending human auth.
+  - Steam, Flatpak, and VLC packages are installed; GPU diagnostics are present but not meaningfully testable inside KVM.
+  - Node.js, npm, Python 3, git, GitHub CLI, and Rust are installed.
+  - Reproducible launch scripts for desktop, nested-virt, SSH-only, and headless modes exist and work.
+  - The parity matrix clearly shows that bare-metal migration is still blocked.
+- Proves:
+  - The flake builds a NixOS VM with a broad daily-driver functional parity baseline.
+  - BL-007, BL-011, and BL-012 are proven in the KVM replica.
+  - BL-008, BL-009, and BL-010 are partially complete and require manual auth or bare-metal validation.
+- Type: integration
+- as_of: 2026-06-20T21:35:00+02:00
+- Notes: |
+    The replica VM was launched with `./scripts/run-vm-nested.sh`, which exports
+    `QEMU_OPTS="-cpu host"` for nested-virt reproducibility. The VM is left running
+    on VNC :1 and SSH localhost:2222 for human review. No secrets or host credentials
+    were copied.

@@ -50,3 +50,5 @@ result
 *.qcow2c
 nixos-vm-*.log
 run-vm-*.sh
+# Reproducible launch scripts are tracked; only ad-hoc runner scripts are ignored.
+!scripts/run-vm-*.sh

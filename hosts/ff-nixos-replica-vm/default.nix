@@ -6,6 +6,10 @@
     ./disko.nix
     ../../modules/desktop/gnome.nix
     ../../modules/devtools/common.nix
+    ../../modules/devtools/agents.nix
+    ../../modules/containers/podman.nix
+    ../../modules/remote/tailscale.nix
+    ../../modules/gaming/default.nix
     ../../modules/virtualization/kvm.nix
   ];
 
