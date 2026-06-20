@@ -36,9 +36,11 @@
 ## Git state
 
 - Branch: `bl013-shareable-nixos-edition-reframe`
+- HEAD: `ce8a246 BL-013: reframe project as shareable NixOS Edition foundation`
 - Remote: `origin https://github.com/lennertvhoy/nixos-homelab.git`
-- Main contains the sprint work after the fast-forward merge.
-- Final push status and HEAD will be recorded after the final commit.
+- `main` contains both the sprint work and the reframe work after fast-forward merges.
+- Push status: both `main` and `bl013-shareable-nixos-edition-reframe` pushed to origin.
+- Worktree status: clean.
 
 ## Evidence budget
 
@@ -68,5 +70,5 @@ Total: 11 files (within the 12-file budget).
 
 ## Next recommended action
 
-- Review the reframe branch and merge into `main`.
 - Pick up [BL-009] gaming/media shareability cleanup or [BL-014] backup/rollback planning.
+- Consider switching the repo from `bootstrap` to `operating` mode once the CTO lane agrees the foundation is stable.
