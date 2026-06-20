@@ -26,7 +26,7 @@
     isNormalUser = true;
     home = "/home/ff";
     description = "ff";
-    extraGroups = [ "networkmanager" "wheel" "libvirtd" ];
+    extraGroups = [ "networkmanager" "wheel" "libvirtd" "kvm" ];
     initialPassword = "changeme";
   };
 

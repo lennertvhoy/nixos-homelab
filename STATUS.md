@@ -1,23 +1,24 @@
 # NixOS Homelab Status
 
-**Updated At:** 2026-06-20 14:10 CEST
+**Updated At:** 2026-06-20 15:05 CEST
 **Execution Mode:** bootstrap
-**Project State:** desktop_dev_parity_vm_built
+**Project State:** nested_virt_parity_proven
 **Public URL:** not configured
 
 ## Snapshot
 
-- Flake-first NixOS 26.05 KVM replica project at `/home/ff/Documents/Projects/nixos-homelab`.
-- BL-005 desktop/dev parity encoded in the flake and verified in the rebuilt VM.
-- VM boots, logs in as `ff`, shows dark GNOME desktop, and runs Ghostty with `nixos-version` 26.05 Yarara.
-- Evidence captured in `Evidence/001-2026-06-20-bl005-desktop-dev-parity/`.
-- BL-006 virtualization/nested virt parity is the next active item.
-- Bare-metal migration remains blocked until user-approved VM functional parity.
+- Flake-first NixOS 26.05 KVM replica at `/home/ff/Documents/Projects/nixos-homelab`.
+- BL-006 virtualization/nested virt parity proven inside the rebuilt VM.
+- Replica VM boots to GDM as `ff`; `/dev/kvm`, libvirtd, QEMU tools work inside.
+- A real nested Alpine Linux VM boots under `-enable-kvm` inside the replica.
+- Evidence captured in `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/`.
+- BL-007 container parity is the next active item.
+- Bare-metal migration remains blocked until user-approved VM parity.
 
 ## Immediate Priorities
 
-1. Commit BL-005 changes and evidence.
-2. Begin BL-006 virtualization/nested virtualization parity.
+1. Commit BL-006 changes and evidence.
+2. Begin BL-007 container parity.
 3. Keep the flake evaluable after each change.
 
 ## Active Blockers
@@ -28,3 +29,5 @@
 
 - Keep `STATUS.md` short; detailed facts live in `PROJECT_STATE.yaml`.
 - Evidence artifacts live under `Evidence/<number>-<date>-<slug>/`.
+- Nested acceleration requires launching the replica VM with `-cpu host`;
+  the default `build-vm` runner uses `-cpu max`, which hides nested virt extensions.

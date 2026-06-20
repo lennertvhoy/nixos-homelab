@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-20T14:10:00+02:00
+  updated_at: 2026-06-20T15:05:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -16,7 +16,6 @@ workflow:
     unknowns_remaining:
       - exact bare-metal hardware configuration for ff-fedora (GPU, disk layout, bootloader)
       - whether all Flatpak workflows can be replaced by Nix packages
-      - nested virtualization feasibility on the Fedora host
 
 verification_labels:
   observed: verified directly in the current session
@@ -32,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: e25be12ca360e8d1ff769632ee2839ff21bed170
+    head: 7e395917feef50410b873e314eaa2779535dd407
 
   operating_mode:
     status: observed
@@ -43,8 +42,11 @@ current_state:
       architecture is locked, and the NixOS 26.05 KVM VM (ff-nixos-replica-vm)
       has been built and proven to boot to a usable GNOME desktop with
       essential dev tools (Ghostty, Chrome, VSCode, git, gh, modern CLI tools,
-      shell conveniences). Bare-metal migration remains blocked until
-      user-approved functional parity is proven.
+      shell conveniences). Virtualization and nested KVM parity have also been
+      proven: /dev/kvm is present inside the guest, libvirtd and QEMU tools are
+      usable, and a real nested Alpine Linux VM boots under KVM inside the
+      replica. Bare-metal migration remains blocked until user-approved
+      functional parity is proven.
 
   architecture_lock:
     status: observed
@@ -76,16 +78,18 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: e25be12ca360e8d1ff769632ee2839ff21bed170
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (stopped after evidence capture)
-    port_or_base_url: not_applicable
+    head: 7e395917feef50410b873e314eaa2779535dd407
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (running for review)
+    port_or_base_url: SSH localhost:2222 / VNC localhost:5901 / monitor /tmp/vm-monitor-bl006.sock
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      The NixOS VM was rebuilt from the flake in this slice, booted, logged
-      in, and ran Ghostty with nixos-version 26.05 Yarara. Evidence is
-      captured in Evidence/001-2026-06-20-bl005-desktop-dev-parity/ and
-      docs/EVIDENCE_LOG.md entry EV-2026-06-20-001.
+      The NixOS VM was rebuilt from the flake in this slice with the BL-006
+      virtualization stack, booted to GDM, and proven to expose /dev/kvm to
+      the guest. A nested Alpine Linux VM booted under KVM inside the replica.
+      Evidence is captured in Evidence/002-2026-06-20-bl006-nested-virtualization-parity/
+      and docs/EVIDENCE_LOG.md entry EV-2026-06-20-002. The VM is left running
+      for human review and must be shut down cleanly when no longer needed.
 
   environment:
     status: observed

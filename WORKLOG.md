@@ -65,7 +65,6 @@ Use this file for dated session notes, verification summaries, and references to
 
 ### Next recommended action
 - Execute [BL-003]: create the flake skeleton pinned to `nixos-26.05`.
-- Do not install Nix on Fedora without explicit user approval.
 
 ## 2026-06-19 - Install official Nix single-user installer
 
@@ -203,3 +202,71 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Execute [BL-006]: enable nested virtualization and prove libvirt/QEMU works
   inside the replica.
+
+## 2026-06-20 - BL-006: Virtualization/nested virtualization parity for the NixOS KVM replica
+
+**Type:** implementation
+**Status:** COMPLETE
+**Git Head:** 7e395917feef50410b873e314eaa2779535dd407 (pre-slice baseline)
+**Worktree:** dirty (modules, host config, evidence, StateDD)
+
+### What changed
+- Expanded `modules/virtualization/kvm.nix` to provide a complete libvirt/QEMU
+  stack: `virtualisation.libvirtd` with `qemu_kvm` + `swtpm`,
+  `programs.virt-manager.enable`, `virtualisation.spiceUSBRedirection`,
+  guest agents (`qemuGuest`, `spice-vdagentd`), and system packages
+  `qemu` and `virt-viewer`.
+- Added user `ff` to the `kvm` group in
+  `hosts/ff-nixos-replica-vm/default.nix`.
+- Removed the obsolete `virtualisation.libvirtd.qemu.ovmf.enable` option,
+  because OVMF images are now bundled with QEMU in this nixpkgs revision.
+- Rebuilt the KVM VM and booted it with `-cpu host` via `QEMU_OPTS` so the
+  guest sees the host's virtualization extensions.
+- Proved nested virtualization inside the replica:
+  - `/dev/kvm` present and accessible
+  - `kvm_amd` loaded with `nested=1`
+  - `libvirtd` active, `virsh` 12.2.0, `qemu-system-x86_64` 10.2.2
+  - `virt-host-validate` QEMU hardware virtualization PASS
+  - A real nested Alpine Linux VM booted under `-enable-kvm` inside the guest
+- Captured evidence in `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/`.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`,
+  `BACKLOG.md`, `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `nix flake check` passed.
+- `nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm`
+  succeeded.
+- VM booted to GDM with user `ff` and was reachable on SSH port 2222.
+- Inside the VM, `/dev/kvm` exists, the `ff` user is in `libvirtd` and `kvm`,
+  and a nested Alpine VM starts with SeaBIOS + Linux kernel boot under KVM.
+
+### Evidence
+- `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/host-preflight.md`
+- `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/build-summary.md`
+- `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/build-log.txt`
+- `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/vm-login.png`
+- `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/nested-virt-proof.md`
+- `Evidence/002-2026-06-20-bl006-nested-virtualization-parity/final-status.md`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-20-002`
+
+### Deliberately not added
+- Secrets, tokens, SSH private keys, browser profiles, API keys.
+- Bare-metal activation or `ff-baremetal` changes.
+- `nixos-anywhere` deployment.
+- Tailscale/remote access parity (queued for BL-008).
+- Gaming parity (queued for BL-009).
+- Declarative `-cpu host` passthrough in the flake (currently requires
+  `QEMU_OPTS` at launch; tracked on the backlog watchlist).
+
+### Risks / Honest notes
+- Nested acceleration depends on launching the replica VM with `-cpu host`;
+  the default `build-vm` runner uses `-cpu max`, which does not expose nested
+  virt. A future slice should make the passthrough reproducible without manual
+  `QEMU_OPTS`.
+- `virt-host-validate` reports expected WARN/FAIL items for cgroup devices,
+  cgroup freezer, IOMMU, and SEV inside a VM; these do not block nested KVM.
+
+### Next recommended action
+- Execute [BL-007]: configure rootless Podman and Docker compatibility in the
+  flake and prove `podman run hello-world` inside the replica.

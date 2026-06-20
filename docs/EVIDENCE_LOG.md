@@ -99,3 +99,32 @@
     Evidence captured via QEMU monitor `screendump` and converted from PPM to
     PNG. The VM was run headless with `-vnc :1`. A Fedora host inventory note
     (no secrets) is included in the same evidence folder.
+
+## EV-2026-06-20-002: NixOS KVM replica with nested virtualization parity
+
+- ID: EV-2026-06-20-002
+- File: Evidence/002-2026-06-20-bl006-nested-virtualization-parity/vm-login.png
+- File: Evidence/002-2026-06-20-bl006-nested-virtualization-parity/nested-virt-proof.md
+- File: Evidence/002-2026-06-20-bl006-nested-virtualization-parity/host-preflight.md
+- File: Evidence/002-2026-06-20-bl006-nested-virtualization-parity/build-summary.md
+- Title: NixOS 26.05 KVM replica with working nested KVM inside the guest
+- Source/System: qemu screendump / ssh
+- Action: Rebuilt ff-nixos-replica-vm with BL-006 virtualization config, booted it with `-cpu host`, logged in via GDM/SSH, and ran inside-VM virtualization proofs including a nested Alpine VM boot
+- Shows:
+  - GDM login screen for user `ff`
+  - `/dev/kvm` exists and is accessible inside the replica
+  - `kvm_amd` loaded with `nested=1`
+  - `libvirtd` active, `virsh` 12.2.0, `qemu-system-x86_64` 10.2.2
+  - `virt-host-validate` reports QEMU hardware virtualization PASS
+  - A nested Alpine Linux VM boots under `-enable-kvm` inside the replica
+- Proves:
+  - The flake builds a NixOS VM with a usable virtualization stack
+  - Nested KVM acceleration is achievable inside the replica when launched with CPU host-passthrough
+  - BL-006 virtualization/nested virtualization parity milestone is achieved
+- Type: integration
+- as_of: 2026-06-20T15:05:00+02:00
+- Notes: |
+    The replica VM was launched with `QEMU_OPTS="-cpu host"` because the default
+    `build-vm` runner uses `-cpu max`, which does not expose nested virt
+    extensions. The VM is left running on VNC :1 and SSH localhost:2222 for
+    human review.
