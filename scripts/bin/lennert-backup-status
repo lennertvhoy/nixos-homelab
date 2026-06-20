@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-backup-status — honest status report for backup tooling and targets.
+# Does not access personal data. Does not perform backups.
+
+usage() {
+  cat <<'EOF'
+Usage: lennert-backup-status [OPTIONS]
+
+Report whether backup tooling is installed and whether a real backup target
+is configured. This command does not run a backup.
+
+Options:
+  --help    Show this help message.
+  --json    Output machine-readable JSON summary.
+
+Examples:
+  lennert-backup-status
+  lennert-backup-status --json
+EOF
+}
+
+json_output=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --json)
+      json_output=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
+}
+
+tool="none"
+tool_version=""
+if command -v restic >/dev/null 2>&1; then
+  tool="restic"
+  tool_version="$(restic version 2>/dev/null | head -n1 || echo 'unknown')"
+elif command -v borg >/dev/null 2>&1; then
+  tool="borg"
+  tool_version="$(borg --version 2>/dev/null | head -n1 || echo 'unknown')"
+elif command -v kopia >/dev/null 2>&1; then
+  tool="kopia"
+  tool_version="$(kopia --version 2>/dev/null | head -n1 || echo 'unknown')"
+fi
+
+module_enabled="false"
+if [[ -f /etc/lennertnixos/backup-enabled ]]; then
+  module_enabled="true"
+fi
+
+# A real target is considered configured only when the operator has created the
+# backup-target marker file or set a RESTIC_REPOSITORY/BORG_REPO/KOPIA_REPOSITORY
+# environment variable persistently. The demo drill does not count.
+real_target="false"
+target_detail="no real backup target configured"
+if [[ -f /etc/lennertnixos/backup-target ]]; then
+  real_target="true"
+  target_detail="target configured in /etc/lennertnixos/backup-target"
+elif [[ -n "${RESTIC_REPOSITORY:-}" || -n "${BORG_REPO:-}" || -n "${KOPIA_REPOSITORY:-}" ]]; then
+  real_target="true"
+  target_detail="repository environment variable detected"
+fi
+
+# Determine overall status label.
+if [[ "$tool" == "none" ]]; then
+  overall="BLOCKED"
+elif [[ "$real_target" == "false" ]]; then
+  overall="WARN"
+else
+  overall="OK"
+fi
+
+if [[ "$json_output" == true ]]; then
+  cat <<EOF
+{
+  "overall": "$(json_escape "$overall")",
+  "tool": "$(json_escape "$tool")",
+  "tool_version": "$(json_escape "$tool_version")",
+  "module_enabled": $(json_escape "$module_enabled"),
+  "real_target_configured": $(json_escape "$real_target"),
+  "target_detail": "$(json_escape "$target_detail")",
+  "note": "Run lennert-backup-demo for a non-destructive restore drill."
+}
+EOF
+  exit 0
+fi
+
+cat <<EOF
+Backup Status
+=============
+Overall:      ${overall}
+Tool:         ${tool}
+Version:      ${tool_version}
+Module:       ${module_enabled}
+Real target:  ${real_target}
+Target detail: ${target_detail}
+
+Notes
+-----
+- OK  = backup tool installed and a real target is configured.
+- WARN = backup tool installed, but no real target is configured yet.
+- BLOCKED = no backup tool is installed.
+
+Run 'lennert-backup-demo' to rehearse a local backup/restore cycle.
+See docs/BACKUP_AND_ROLLBACK.md for real target options.
+EOF

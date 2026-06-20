@@ -124,8 +124,17 @@ Useful commands
   lennert-doctor          Health check report
   lennert-hw-scan         Hardware compatibility scan
   lennert-first-run       First-run setup wizard (--dry-run recommended)
+  lennert-backup-status   Backup tooling/target status
+  lennert-backup-demo     Non-destructive backup/restore drill
   make build-vm           Build the KVM demo VM
   make run-vm             Run the VM in desktop/VNC mode
+  make test-vm-smoke      Fast host-side smoke tests
+  make test-vm-boot       Automated VM boot test
+  make test-all           Run all tests
+  make update-check       Run hygiene and flake checks
+  make update-build-vm    Build the VM as part of an update
+  make update-test-vm     Boot-test the VM as part of an update
+  make update-promote     Print the promotion checklist
   make docs-portal        Serve local documentation on ${DOCS_PORTAL_URL}
 
 Documentation

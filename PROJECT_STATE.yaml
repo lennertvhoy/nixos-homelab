@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-20T22:30:00+02:00
+  updated_at: 2026-06-20T23:35:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: c09dfb2e6bed6df98b3e6219a3b8cb2cff1e76da
+    head: 9ad3d340c7fdfea1a5291f97210c39d559d5e297
 
   operating_mode:
     status: observed
@@ -74,8 +74,8 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: c09dfb2e6bed6df98b3e6219a3b8cb2cff1e76da
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt, command-suite smoke-tested, then shut down)
+    head: 9ad3d340c7fdfea1a5291f97210c39d559d5e297
+    process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt for BL-016/017/018 verification)
     port_or_base_url: localhost:2222 (SSH)
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
@@ -290,6 +290,7 @@ current_state:
       - docs/PARITY_MATRIX.md
       - docs/PROFILES.md
       - docs/BACKUP_AND_ROLLBACK.md
+      - docs/UPDATE_AND_MAINTENANCE.md
       - docs/SECRET_ONBOARDING.md
       - docs/DATA_SYNC_AND_FILES.md
       - docs/TRAINER_MODE.md
@@ -358,9 +359,9 @@ current_state:
     - id: gaming_partial
       severity: low
       description: Gaming/media package baseline is present; GPU/Proton validation requires bare-metal testing.
-    - id: backup_not_implemented
+    - id: backup_tool_no_real_target
       severity: medium
-      description: Backup/rollback strategy is documented in docs/BACKUP_AND_ROLLBACK.md but no backup tool is configured yet.
+      description: restic is installed and a local restore drill is proven, but no real external backup target is configured yet.
     - id: profiles_partial
       severity: low
       description: Role profile foundation is implemented; several profiles are stubs for future slices.
@@ -379,6 +380,7 @@ current_state:
       - docs/PARITY_MATRIX.md
       - docs/PROFILES.md
       - docs/BACKUP_AND_ROLLBACK.md
+      - docs/UPDATE_AND_MAINTENANCE.md
       - docs/SECRET_ONBOARDING.md
       - docs/DATA_SYNC_AND_FILES.md
       - docs/TRAINER_MODE.md

@@ -6,7 +6,7 @@ The NixOS Edition provides a small command suite to make the system easier to in
 
 ### `lennert-system-about`
 
-Print a readable summary of the system: product name, NixOS version, flake host, enabled profile, installed modules, useful commands, docs portal link, and bare-metal guard status.
+Print a readable summary of the system: product name, NixOS version, flake host, enabled profile, installed modules, useful commands, docs portal link, backup/update/test commands, and bare-metal guard status.
 
 ```bash
 lennert-system-about
@@ -84,15 +84,56 @@ Guides you through:
 - SSH key generation
 - browser profile notes
 - AI CLI authentication notes
+- backup setup, update workflow, and docs portal pointers
 
 No secrets are stored in the repository.
 
+### `lennert-backup-status`
+
+Honest status report for backup tooling and real backup targets. Does not access personal data or run a backup.
+
+```bash
+lennert-backup-status
+lennert-backup-status --json
+lennert-backup-status --help
+```
+
+### `lennert-backup-demo`
+
+Non-destructive backup/restore rehearsal using restic. Creates a temporary sample directory and repository in `/tmp`, backs up, restores, compares, and cleans up.
+
+```bash
+lennert-backup-demo
+lennert-backup-demo --json
+lennert-backup-demo --help
+```
+
+## Update workflow commands
+
+| Command | Purpose |
+|---|---|
+| `make update-lock` | Update `flake.lock` (review diff before committing) |
+| `make update-check` | Run StateDD hygiene and `nix flake check` |
+| `make update-build-vm` | Build the KVM demo VM |
+| `make update-test-vm` | Boot the VM and run inside-VM checks |
+| `make update-promote` | Print the promotion checklist; does not push |
+
+## Test commands
+
+| Command | Purpose |
+|---|---|
+| `make test-vm-smoke` | Fast host-side smoke tests |
+| `make test-fast` | Alias for `make test-vm-smoke` |
+| `make test-vm-boot` | Automated VM boot test |
+| `make test-all` | Run fast tests and VM boot test |
+
 ## Installation
 
-These commands are installed by the `modules/lennert-cli/default.nix` NixOS module. The KVM demo host `ff-nixos-replica-vm` enables it by default.
+The core commands are installed by the `modules/lennert-cli/default.nix` NixOS module. Backup helpers are installed by `modules/backup/default.nix`. The KVM demo host `ff-nixos-replica-vm` enables both by default.
 
 ## Safety
 
 - None of these commands modify disks, install NixOS, or activate bare metal.
 - `lennert-first-run` only runs the commands you confirm; `--dry-run` prints steps without executing.
 - `lennert-hw-scan` does not include serial numbers or MAC addresses.
+- `lennert-backup-demo` only touches files under `/tmp` and cleans up automatically.

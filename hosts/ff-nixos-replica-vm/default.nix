@@ -13,6 +13,7 @@
     ../../modules/virtualization/kvm.nix
     ../../modules/lennert-cli
     ../../modules/profiles
+    ../../modules/backup
   ];
 
   # Select the shareable role profile for the KVM demo host.

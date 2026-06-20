@@ -227,3 +227,38 @@
     Evidence folder limited to 10 files. No secrets, SSH keys, API tokens, browser
     profiles, cookies, Tailscale state, .env files, or private credentials were
     copied. Bare-metal activation remains guarded.
+
+## EV-2026-06-20-006: BL-016/017/018 Backup, Update, and Automated VM Reliability Foundation
+
+- ID: EV-2026-06-20-006
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/preflight.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/head-reconciliation.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/backup-restore-proof.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/update-workflow-proof.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/vm-boot-test-proof.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/command-suite-proof.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/build-summary.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/test-summary.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/docs-summary.md
+- File: Evidence/006-2026-06-20-backup-update-vm-reliability/final-status.md
+- Title: BL-016/017/018 Backup, update, and automated VM boot reliability foundation
+- Source/System: shell / ssh / test
+- Action: Reconciled BL-015 HEAD, implemented backup/restic drill, safe update workflow, and automated VM boot test; rebuilt VM; ran host and inside-VM verification; updated StateDD and evidence.
+- Shows:
+  - `lennert-backup-demo` proves a local restic backup/restore round-trip on the host and inside the VM.
+  - `lennert-backup-status` reports honest `OK`/`WARN`/`BLOCKED` states.
+  - `make update-check`, `make update-build-vm`, and `make update-promote` form a guarded update workflow.
+  - `make test-all` passes 30/30 checks (21 host smoke + 9 VM boot).
+  - Inside-VM `lennert-doctor --json` reports the update workflow and VM boot test as available.
+  - `docs/BACKUP_AND_ROLLBACK.md`, `docs/UPDATE_AND_MAINTENANCE.md`, and `docs/TESTING.md` are updated.
+- Proves:
+  - The shareable NixOS Edition has a backup/restore drill foundation.
+  - A documented, safe update/maintenance workflow exists.
+  - Automated VM boot regression testing is operational.
+  - BL-016, BL-017, and BL-018 foundation milestones are achieved.
+- Type: integration
+- as_of: 2026-06-20T23:10:00+02:00
+- Notes: |
+    Real external backup target and schedule are not configured; local restore drill only.
+    No secrets, SSH keys, API tokens, browser profiles, cookies, Tailscale state, .env files,
+    or private credentials were copied. Bare-metal activation remains guarded.

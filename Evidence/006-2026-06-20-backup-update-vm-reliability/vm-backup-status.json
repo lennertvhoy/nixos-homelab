@@ -1,0 +1,9 @@
+{
+  "overall": "WARN",
+  "tool": "restic",
+  "tool_version": "restic 0.18.1 compiled with go1.26.3 on linux/amd64",
+  "module_enabled": true,
+  "real_target_configured": false,
+  "target_detail": "no real backup target configured",
+  "note": "Run lennert-backup-demo for a non-destructive restore drill."
+}

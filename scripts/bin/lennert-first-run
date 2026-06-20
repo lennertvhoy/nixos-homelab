@@ -175,6 +175,16 @@ echo "must be installed and authenticated per vendor instructions."
 echo "No AI service credentials belong in the repository."
 echo "See docs/SECRET_ONBOARDING.md for a checklist."
 
+# Backup, update workflow, and docs portal
+echo ""
+echo "--- Backup, updates, and documentation ---"
+echo "Backup status:           lennert-backup-status"
+echo "Backup/restore drill:    lennert-backup-demo"
+echo "Update workflow:         docs/UPDATE_AND_MAINTENANCE.md"
+echo "                         make update-check / make update-build-vm / make update-test-vm"
+echo "Local docs portal:       make docs-portal  (http://127.0.0.1:8088)"
+echo "Testing:                 make test-vm-smoke / make test-vm-boot / make test-all"
+
 # Finish
 echo ""
 echo "--- First-run wizard complete ---"

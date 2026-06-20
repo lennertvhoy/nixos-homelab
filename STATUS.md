@@ -2,30 +2,30 @@
 
 **Updated At:** 2026-06-20
 **Execution Mode:** bootstrap
-**Project State:** shareable_nixos_edition_value_foundation
+**Project State:** backup_update_vm_reliability_foundation
 **Public URL:** https://github.com/lennertvhoy/nixos-homelab
 
 ## Snapshot
 
 - Flake-first NixOS 26.05 configuration at `/home/ff/Documents/Projects/nixos-homelab`.
-- BL-015 Value Foundation slice adds the full 17-item value backlog and implements command suite, guardrails, docs portal, profiles, and supporting docs.
-- New commands: `lennert-system-about`, `lennert-doctor`, `lennert-hw-scan`, `lennert-first-run`.
-- Makefile guardrails refuse `switch`, `install-baremetal`, and `format-disk` by default.
-- KVM demo host `ff-nixos-replica-vm` was rebuilt and smoke-tested in this slice.
+- BL-016 backup/restore drill foundation added: restic module, `lennert-backup-status`, `lennert-backup-demo`, updated `docs/BACKUP_AND_ROLLBACK.md`.
+- BL-017 safe update/maintenance workflow added: `make update-lock/check/build-vm/test-vm/promote`, `docs/UPDATE_AND_MAINTENANCE.md`.
+- BL-018 automated VM boot test added: `scripts/test-vm-boot.sh`, `make test-vm-boot`, `make test-all`.
+- Command suite integration updated: system-about, doctor, first-run reference backup/update/test commands.
+- BL-015 HEAD contradiction reconciled: local and origin `main` are both at `c09dfb2...`.
 - Bare-metal activation remains guarded and blocked until Lennert explicitly approves it.
 
 ## Immediate Priorities
 
-1. Verify BL-015 changes build, pass `nix flake check`, and boot the VM.
-2. Capture evidence and update the evidence ledger.
-3. Commit, push, and hand off.
-4. Next slice: choose and proof a backup tool (BL-016) or wire automated VM boot tests (BL-018).
+1. Commit the BL-016/017/018 slice and push to origin/main.
+2. Decide with the CTO lane whether to switch repo from `bootstrap` to `operating` mode.
+3. Pick up BL-019 role-based profiles or BL-022 try-it/release path next.
 
 ## Active Blockers
 
 - Bare-metal activation is guarded, not a migration blocker: `ff-baremetal` remains a placeholder.
 - Gaming/GPU, proprietary AI CLIs, and Tailscale require manual auth or bare-metal validation.
-- Backup target and rollback procedure are documented but not yet implemented.
+- Real backup target is not configured; only the local restore drill is proven.
 
 ## Notes
 

@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-backup-demo — non-destructive backup/restore rehearsal.
+# Creates a temporary sample directory, backs it up to a temporary local restic
+# repository, restores it elsewhere, compares content, and cleans up.
+# No personal files are touched. No secrets are committed.
+
+usage() {
+  cat <<'EOF'
+Usage: lennert-backup-demo [OPTIONS]
+
+Run a local backup/restore drill using restic. All data lives in /tmp and is
+removed at the end.
+
+Options:
+  --help    Show this help message.
+  --json    Output machine-readable JSON summary.
+
+Examples:
+  lennert-backup-demo
+  lennert-backup-demo --json
+EOF
+}
+
+json_output=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --json)
+      json_output=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
+}
+
+if ! command -v restic >/dev/null 2>&1; then
+  echo "ERROR: restic is not installed." >&2
+  exit 1
+fi
+
+restic_version="$(restic version 2>/dev/null | head -n1 || echo 'restic unknown version')"
+
+# Prepare temporary workspace.
+workdir="$(mktemp -d /tmp/lennert-backup-demo.XXXXXX)"
+# shellcheck disable=SC2064
+trap "rm -rf '$workdir'" EXIT
+
+sample_dir="$workdir/sample"
+restore_dir="$workdir/restored"
+repo_dir="$workdir/repo"
+password_file="$workdir/password"
+
+mkdir -p "$sample_dir" "$restore_dir" "$repo_dir"
+printf 'demo-password-%s' "$(date +%s)" > "$password_file"
+
+# Create representative sample content.
+cat > "$sample_dir/note.txt" <<'EOF'
+This is a sample file for the Lennert's NixOS Edition backup/restore drill.
+It contains no secrets and no personal data.
+EOF
+mkdir -p "$sample_dir/subdir"
+printf '42\n' > "$sample_dir/subdir/answer.txt"
+printf 'version=1\n' > "$sample_dir/meta.ini"
+
+export RESTIC_PASSWORD_FILE="$password_file"
+export RESTIC_REPOSITORY="$repo_dir"
+
+# Initialize repository.
+if ! restic init >/dev/null 2>&1; then
+  echo "ERROR: restic init failed." >&2
+  exit 1
+fi
+
+# Backup sample directory using a relative path so the restore layout is
+# predictable: restoring to $restore_dir creates $restore_dir/sample.
+cd "$(dirname "$sample_dir")"
+relative_sample="$(basename "$sample_dir")"
+if ! restic backup "$relative_sample" --tag demo >/dev/null 2>&1; then
+  echo "ERROR: restic backup failed." >&2
+  exit 1
+fi
+
+# Restore latest snapshot to restore directory.
+if ! restic restore latest --target "$restore_dir" >/dev/null 2>&1; then
+  echo "ERROR: restic restore failed." >&2
+  exit 1
+fi
+
+# Compare original and restored content.
+# restic versions differ in whether they restore a relative path as
+# $restore_dir/sample or the absolute path as $restore_dir/$sample_dir.
+# Try the common locations and fall back to a find search.
+restored_sample="$restore_dir/$relative_sample"
+if [[ ! -d "$restored_sample" ]]; then
+  restored_sample="$restore_dir$sample_dir"
+fi
+if [[ ! -d "$restored_sample" ]]; then
+  restored_sample="$(find "$restore_dir" -type d -name "$relative_sample" 2>/dev/null | head -n1)"
+fi
+if [[ ! -d "$restored_sample" ]]; then
+  # Last resort: compare against the whole restore tree.
+  restored_sample="$restore_dir"
+fi
+
+if diff -r "$sample_dir" "$restored_sample" >/dev/null 2>&1; then
+  compare_result="matched"
+else
+  compare_result="mismatch"
+fi
+
+# Collect snapshot summary.
+snapshot_summary="$(restic snapshots --tag demo 2>/dev/null | tail -n +3 | head -n -1 || echo 'unavailable')"
+
+if [[ "$json_output" == true ]]; then
+  cat <<EOF
+{
+  "tool": "restic",
+  "tool_version": "$(json_escape "$restic_version")",
+  "demo_status": "$(json_escape "$compare_result")",
+  "sample_dir": "$(json_escape "$sample_dir")",
+  "restore_dir": "$(json_escape "$restored_sample")",
+  "repository": "$(json_escape "$repo_dir")",
+  "snapshot_summary": "$(json_escape "$snapshot_summary")",
+  "note": "This was a temporary local drill. Real backups require a configured target."
+}
+EOF
+  exit 0
+fi
+
+cat <<EOF
+Backup/Restore Drill
+====================
+Tool:              ${restic_version}
+Sample source:     ${sample_dir}
+Restored to:       ${restored_sample}
+Repository:        ${repo_dir}
+Snapshot summary:
+${snapshot_summary}
+
+Result:            ${compare_result}
+
+The temporary repository and sample files are removed automatically when this
+script exits. No real backup target is configured yet — see
+docs/BACKUP_AND_ROLLBACK.md for next steps.
+EOF
+
+if [[ "$compare_result" != "matched" ]]; then
+  exit 1
+fi

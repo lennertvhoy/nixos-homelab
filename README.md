@@ -177,11 +177,25 @@ See [docs/SECRETS_AND_PERSONAL_STATE.md](docs/SECRETS_AND_PERSONAL_STATE.md) for
 | Proprietary AI CLIs | not installed by default | install and authenticate manually |
 | Steam | package installed | sign in to Steam manually |
 
-## 12. What is not yet finished
+## 12. Maintenance workflow
+
+Keep the system up to date safely:
+
+```bash
+make update-lock       # optional: update flake.lock, review the diff
+make update-check      # StateDD hygiene + nix flake check
+make update-build-vm   # build the KVM demo VM
+make update-test-vm    # boot the VM and run inside-VM checks
+make update-promote    # print the promotion checklist (does not push)
+```
+
+Rollback paths are documented in [docs/BACKUP_AND_ROLLBACK.md](docs/BACKUP_AND_ROLLBACK.md) and [docs/UPDATE_AND_MAINTENANCE.md](docs/UPDATE_AND_MAINTENANCE.md).
+
+## 13. What is not yet finished
 
 - Gaming/GPU validation is partial: packages are present but real Proton/controller performance needs bare-metal testing.
 - Flathub remote is not pre-configured.
-- Backup target, restore procedure, and NixOS installation media are not defined.
+- Real backup target is not configured; local restore drill is proven via `lennert-backup-demo`.
 - Bare-metal host `ff-baremetal` remains a placeholder.
 - Proprietary AI agent tooling requires manual install/auth.
 - Role profiles are a foundation: only `developer` and `homelab-admin` package groupings are implemented.

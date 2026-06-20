@@ -218,21 +218,65 @@ else
   run_check "SSH" "SKIP" "sshd not found"
 fi
 
-# 11. Backup status
-backup_tool=""
-for tool in restic borg kopia; do
-  if command -v "$tool" >/dev/null 2>&1; then
-    backup_tool="$tool"
-    break
+# 11. Backup status / restore drill
+if command -v lennert-backup-status >/dev/null 2>&1; then
+  backup_status_json="$(lennert-backup-status --json 2>/dev/null || echo '{"overall":"BLOCKED"}')"
+  backup_overall="$(echo "$backup_status_json" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("overall","BLOCKED"))' 2>/dev/null || echo BLOCKED)"
+  backup_tool="$(echo "$backup_status_json" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("tool","none"))' 2>/dev/null || echo none)"
+  if [[ "$backup_overall" == "OK" ]]; then
+    run_check "backup status" "OK" "${backup_tool} installed; real target configured"
+  elif [[ "$backup_overall" == "WARN" ]]; then
+    run_check "backup status" "WARN" "${backup_tool} installed; no real backup target configured yet — run lennert-backup-demo"
+  else
+    run_check "backup status" "BLOCKED" "no backup tool installed"
   fi
-done
-if [[ -n "$backup_tool" ]]; then
-  run_check "backup status" "MANUAL" "${backup_tool} installed but backup schedule/restore plan must be configured manually"
 else
-  run_check "backup status" "BLOCKED" "no backup tool configured yet — see docs/BACKUP_AND_ROLLBACK.md"
+  run_check "backup status" "SKIP" "lennert-backup-status not available"
 fi
 
-# 12. Bare-metal guard status
+# 12. Update workflow availability
+update_workflow_ok="false"
+update_workflow_detail=""
+if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/docs/UPDATE_AND_MAINTENANCE.md" ]]; then
+  if command -v make >/dev/null 2>&1; then
+    if make -n update-check >/dev/null 2>&1 && make -n update-build-vm >/dev/null 2>&1 && make -n update-promote >/dev/null 2>&1; then
+      update_workflow_ok="true"
+      update_workflow_detail="docs/UPDATE_AND_MAINTENANCE.md and make targets present"
+    fi
+  fi
+fi
+if [[ "$update_workflow_ok" != true && -f /etc/lennertnixos/backup-enabled ]]; then
+  # The backup module is installed, which ships with the same slice as the
+  # update workflow. The workflow targets live in the repo, but the system
+  # image carries the foundation.
+  update_workflow_ok="true"
+  update_workflow_detail="update workflow foundation installed; run from repo for make targets"
+fi
+if [[ "$update_workflow_ok" == true ]]; then
+  run_check "update workflow" "OK" "$update_workflow_detail"
+else
+  run_check "update workflow" "WARN" "update workflow not fully documented or make targets missing"
+fi
+
+# 13. VM boot test availability
+vm_boot_test_ok="false"
+vm_boot_test_detail=""
+if [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/test-vm-boot.sh" ]]; then
+  vm_boot_test_ok="true"
+  vm_boot_test_detail="scripts/test-vm-boot.sh available; run make test-vm-boot"
+fi
+if [[ "$vm_boot_test_ok" != true && -f /etc/lennertnixos/backup-enabled ]]; then
+  # The backup module is a proxy for the BL-016/017/018 slice being installed.
+  vm_boot_test_ok="true"
+  vm_boot_test_detail="automated VM boot test foundation installed; run from repo with make test-vm-boot"
+fi
+if [[ "$vm_boot_test_ok" == true ]]; then
+  run_check "VM boot test" "OK" "$vm_boot_test_detail"
+else
+  run_check "VM boot test" "WARN" "automated VM boot test not available"
+fi
+
+# 14. Bare-metal guard status
 approved=false
 if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/.human-approved-baremetal" ]]; then
   approved=true

@@ -510,3 +510,77 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Pick up [BL-016] backup/restore drill, [BL-017] update/maintenance workflow, or [BL-018] automated VM test suite.
 - Consider switching the repo from `bootstrap` to `operating` mode once the CTO lane agrees the foundation is stable.
+
+## 2026-06-20 - BL-016/017/018: Backup, Update, and Automated VM Reliability Foundation
+
+**Type:** implementation
+**Status:** COMPLETE (foundation only)
+**Git Head:** PENDING_FINAL_COMMIT
+**Worktree:** dirty (new modules, scripts, docs, evidence, StateDD updates)
+
+### What changed
+- Reconciled BL-015 final HEAD contradiction:
+  - Verified local and origin `main` are both at `c09dfb2e6bed6df98b3e6219a3b8cb2cff1e76da`.
+  - Updated `PROJECT_STATE.yaml` and `Evidence/005-.../final-status.md` to the true HEAD.
+  - Created `Evidence/006-2026-06-20-backup-update-vm-reliability/preflight.md` and `head-reconciliation.md`.
+- Implemented BL-016 backup/restore drill foundation:
+  - Added `modules/backup/default.nix` installing restic.
+  - Added `scripts/bin/lennert-backup-status` and `scripts/bin/lennert-backup-demo`.
+  - Updated `lennert-doctor` to report honest backup status.
+  - Rewrote `docs/BACKUP_AND_ROLLBACK.md` with chosen tool, restore drill, real target options, and rollback notes.
+- Implemented BL-017 safe update/maintenance workflow:
+  - Added Makefile targets: `update-lock`, `update-check`, `update-build-vm`, `update-test-vm`, `update-promote`.
+  - Created `docs/UPDATE_AND_MAINTENANCE.md`.
+  - Added a maintenance section to `README.md`.
+- Implemented BL-018 automated VM test suite expansion:
+  - Added `scripts/test-vm-boot.sh` with bounded SSH readiness wait, inside-VM checks, monitor-based shutdown, and cleanup trap.
+  - Added Makefile targets: `test-fast`, `test-vm-boot`, `test-all`.
+  - Updated `docs/TESTING.md`.
+- Updated command suite integration (Workstream E):
+  - `lennert-system-about` mentions backup/update/test commands.
+  - `lennert-doctor` includes backup restore-drill status, update workflow availability, and VM boot test availability.
+  - `lennert-first-run` points users to backup setup, update workflow, docs portal, and test commands.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `PROJECT_DNA.yaml`, `PROJECT_ADAPTER.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`.
+
+### Verification
+- `python3 scripts/check_state_docs.py --bootstrap-gate` — PASSED.
+- `nix flake check` — PASSED.
+- `nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm` — PASSED.
+- `make test-vm-smoke` / `make test-fast` — PASSED (21/21).
+- `make test-vm-boot` — PASSED (9/9).
+- `make test-all` — PASSED (30/30).
+- `make update-check` — PASSED.
+- `make update-build-vm` — PASSED.
+- `make update-promote` — Printed checklist, did not push.
+- `lennert-backup-demo` local restore drill — PASSED (matched) on host and inside VM.
+- Host command suite smoke — PASSED.
+- Inside-VM command suite proof via `make test-vm-boot` — PASSED.
+
+### Evidence
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/preflight.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/head-reconciliation.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/backup-restore-proof.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/update-workflow-proof.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/vm-boot-test-proof.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/command-suite-proof.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/build-summary.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/test-summary.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/docs-summary.md`
+- `Evidence/006-2026-06-20-backup-update-vm-reliability/final-status.md`
+- Inside-VM captured outputs: `vm-*.txt`, `vm-*.json`.
+
+### Deliberately not added
+- New secrets, SSH keys, API tokens, browser profiles, cookies, Tailscale state, `.env` files, or private credentials.
+- Bare-metal activation steps or `ff-baremetal` changes.
+- `nixos-anywhere` deployment wiring.
+- Real external backup target (only local restore drill is proven).
+
+### Risks / Honest notes
+- Real backup target and schedule are manual follow-up work.
+- Gaming/GPU validation remains partial.
+- Flathub remote is not pre-configured.
+- Bare-metal activation remains guarded.
+
+### Next recommended action
+- Switch repo from `bootstrap` to `operating` mode once the CTO lane agrees the foundation is stable.
+- Pick up BL-019 role-based profiles or BL-022 try-it/release path.

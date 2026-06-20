@@ -75,8 +75,16 @@ workflow_commands:
   health_check: lennert-doctor
   hardware_scan: lennert-hw-scan
   first_run_wizard: lennert-first-run
+  backup_status: lennert-backup-status
+  backup_demo: lennert-backup-demo
   docs_portal: make docs-portal
   vm_smoke_test: make test-vm-smoke
+  vm_boot_test: make test-vm-boot
+  all_tests: make test-all
+  update_check: make update-check
+  update_build_vm: make update-build-vm
+  update_test_vm: make update-test-vm
+  update_promote: make update-promote
   dangerous_targets_guarded:
     - make switch
     - make install-baremetal

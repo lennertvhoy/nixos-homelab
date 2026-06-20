@@ -1,0 +1,67 @@
+Lennert's NixOS Edition — First-Run Wizard
+==========================================
+Mode: DRY-RUN (no changes)
+
+This wizard helps you complete the setup that cannot be done declaratively:
+authentication, SSH keys, browser profiles, and personal preferences.
+No secrets are stored in the repository.
+
+--- Timezone, keyboard, and language ---
+Current timezone: Europe/Brussels
+Check with: timedatectl
+Current keyboard layout: unknown
+Check with: localectl
+Current locale: en_US.UTF-8
+Verify these match your location (default is Europe/Brussels + Belgian keyboard).
+
+--- Git identity ---
+Current user.name:  ff
+Current user.email: ff@localhost
+
+Step: Set Git user.name
+[dry-run] would prompt to run: git config --global user.name 'Your Name'
+
+Step: Set Git user.email
+[dry-run] would prompt to run: git config --global user.email 'you@example.com'
+
+--- GitHub CLI authentication ---
+
+Step: Authenticate with GitHub
+[dry-run] would prompt to run: gh auth login
+
+--- Tailscale authentication ---
+
+Step: Join your Tailscale tailnet
+[dry-run] would prompt to run: sudo tailscale up
+
+--- Flathub setup ---
+
+Step: Add the Flathub remote
+[dry-run] would prompt to run: flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+--- SSH key generation ---
+
+Step: Generate an SSH ed25519 key
+[dry-run] would prompt to run: ssh-keygen -t ed25519 -C 'your_email@example.com'
+Keep the private key in ~/.ssh/; add the public key to GitHub/services manually.
+
+--- Browser profiles ---
+Sign in to Chrome/Firefox sync manually.
+Do NOT copy browser profiles, cookies, or saved passwords into this repo.
+
+--- AI CLI authentication ---
+Proprietary AI CLIs (Kimi Code, OpenCode, Codex, Claude Code, Gemini CLI)
+must be installed and authenticated per vendor instructions.
+No AI service credentials belong in the repository.
+See docs/SECRET_ONBOARDING.md for a checklist.
+
+--- Backup, updates, and documentation ---
+Backup status:           lennert-backup-status
+Backup/restore drill:    lennert-backup-demo
+Update workflow:         docs/UPDATE_AND_MAINTENANCE.md
+                         make update-check / make update-build-vm / make update-test-vm
+Local docs portal:       make docs-portal  (http://127.0.0.1:8088)
+Testing:                 make test-vm-smoke / make test-vm-boot / make test-all
+
+--- First-run wizard complete ---
+This was a dry run. Re-run without --dry-run to execute the steps interactively.

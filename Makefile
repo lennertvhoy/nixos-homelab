@@ -2,7 +2,8 @@
 # These targets only build or run the KVM demo VM. They never activate bare metal.
 
 .PHONY: help check build-vm run-vm run-vm-nested run-vm-ssh run-vm-headless clean build-vm-check \
-        switch install-baremetal format-disk docs-portal test-vm-smoke update-lock
+        switch install-baremetal format-disk docs-portal test-vm-smoke test-fast test-vm-boot test-all \
+        update-lock update-check update-build-vm update-test-vm update-promote
 
 HOST := ff-nixos-replica-vm
 FLAKE := .\#$(HOST)
@@ -64,9 +65,51 @@ docs-portal:
 update-lock:
 	nix flake update
 
+# Run hygiene and flake checks before any build.
+update-check: check
+	nix flake check
+
+# Build the VM as part of the safe update workflow.
+update-build-vm: build-vm
+
+# Boot-test the VM as part of the safe update workflow.
+update-test-vm: test-vm-boot
+
+# Print the promotion checklist; does not push automatically.
+update-promote:
+	@echo ""
+	@echo "Promotion checklist for Lennert's NixOS Edition"
+	@echo "==============================================="
+	@echo "Review and check off each item before pushing:"
+	@echo ""
+	@echo "  [ ] make update-check passed"
+	@echo "  [ ] make update-build-vm passed"
+	@echo "  [ ] make update-test-vm passed (or manual VM boot succeeded)"
+	@echo "  [ ] flake.lock diff reviewed (if make update-lock was used)"
+	@echo "  [ ] StateDD files updated if truth changed"
+	@echo "  [ ] Evidence captured for user-facing claims"
+	@echo "  [ ] Worktree is clean"
+	@echo ""
+	@echo "When ready, commit and push manually:"
+	@echo ""
+	@echo "  git add -A"
+	@echo "  git commit -m \"feat(...): describe the change\""
+	@echo "  git push origin main"
+	@echo ""
+
 # Host-side smoke test foundation. Does not boot the VM by default.
 test-vm-smoke:
 	./scripts/test-vm-smoke.sh
+
+# Alias for the fast host-side test.
+test-fast: test-vm-smoke
+
+# Automated VM boot test: build, boot, SSH checks, shutdown, cleanup.
+test-vm-boot:
+	./scripts/test-vm-boot.sh
+
+# Run all available tests (fast host-side + VM boot).
+test-all: test-fast test-vm-boot
 
 # Internal helper: fail clearly if the VM runner does not exist.
 build-vm-check:

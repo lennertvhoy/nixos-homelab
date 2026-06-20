@@ -1,0 +1,20 @@
+{
+  "product": "Lennert's NixOS Edition",
+  "overall": "BLOCKED",
+  "checks": [
+    {"status": "SKIP", "name": "flake health", "detail": "flake.nix not found; run inside the repo or on NixOS"},
+    {"status": "OK", "name": "NixOS generation", "detail": "26.05.20260611.a037402 (Yarara)"},
+    {"status": "OK", "name": "internet", "detail": "reachable https://nixos.org"},
+    {"status": "OK", "name": "disk space", "detail": "/ is 27% full"},
+    {"status": "OK", "name": "Podman", "detail": "podman 5.8.2"},
+    {"status": "OK", "name": "Tailscale", "detail": "tailscale 1.98.2"},
+    {"status": "MANUAL", "name": "GitHub auth", "detail": "gh installed but not authenticated — run 'gh auth login'"},
+    {"status": "MANUAL", "name": "Flatpak/Flathub", "detail": "flatpak 1.16.6 — run 'flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo'"},
+    {"status": "OK", "name": "Steam/GPU/Vulkan", "detail": "Steam present; GPU/Vulkan validation may need bare metal"},
+    {"status": "OK", "name": "SSH", "detail": "sshd is active"},
+    {"status": "WARN", "name": "backup status", "detail": "restic installed; no real backup target configured yet — run lennert-backup-demo"},
+    {"status": "OK", "name": "update workflow", "detail": "update workflow foundation installed; run from repo for make targets"},
+    {"status": "OK", "name": "VM boot test", "detail": "automated VM boot test foundation installed; run from repo with make test-vm-boot"},
+    {"status": "BLOCKED", "name": "bare-metal guard", "detail": "no approval file; make switch/install-baremetal/format-disk are refused"}
+  ]
+}

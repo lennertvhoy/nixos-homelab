@@ -1,0 +1,10 @@
+{
+  "tool": "restic",
+  "tool_version": "restic 0.18.1 compiled with go1.26.3 on linux/amd64",
+  "demo_status": "matched",
+  "sample_dir": "/tmp/lennert-backup-demo.exF4zl/sample",
+  "restore_dir": "/tmp/lennert-backup-demo.exF4zl/restored/sample",
+  "repository": "/tmp/lennert-backup-demo.exF4zl/repo",
+  "snapshot_summary": "33b5f8bf  2026-06-20 23:01:22  ff-nixos-replica-vm  demo        /tmp/lennert-backup-demo.exF4zl/sample  134 B-------------------------------------------------------------------------------------------------------------",
+  "note": "This was a temporary local drill. Real backups require a configured target."
+}
