@@ -6,13 +6,8 @@
 
 ## Active Work
 
-### P1 [CLOSURE] Commit BL-016/017/018 slice and push to origin/main
-Owner: coding agent
-Next: `git add`, `git commit`, `git push`, then update final-status.md with the new HEAD.
-Exit: origin/main contains the BL-016/017/018 changes; worktree clean.
-
 ### P1 [BL-019] Role-based profiles
-Owner: CTO lane to prioritize
+Owner: CTO lane to prioritize; coding agent to implement the agreed slice.
 Next: Expand `modules/profiles/` with minimal, daily-desktop, developer, homelab-admin, gaming-media, ai-agent-workstation, trainer/classroom profiles.
 Exit: A profile can be selected at build time and the VM still boots and passes `make test-all`.
 
@@ -26,6 +21,7 @@ Exit: A profile can be selected at build time and the VM still boots and passes 
 - Added `scripts/test-vm-boot.sh` and Makefile test targets (`test-fast`, `test-vm-boot`, `test-all`).
 - Updated `docs/BACKUP_AND_ROLLBACK.md`, `docs/TESTING.md`, `docs/COMMANDS.md`, and `README.md`.
 - Verified: `make test-all` 30/30 passed; `make update-check` and `make update-build-vm` passed; host `lennert-backup-demo` matched.
+- Committed and pushed BL-016/017/018 slice to origin/main (HEAD `103defc`).
 
 ## Queue Rules
 

@@ -584,3 +584,25 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Switch repo from `bootstrap` to `operating` mode once the CTO lane agrees the foundation is stable.
 - Pick up BL-019 role-based profiles or BL-022 try-it/release path.
+
+## 2026-06-23 — State-hygiene closure for BL-016/017/018
+
+### What changed
+- Verified the BL-016/017/018 slice is already committed and pushed:
+  - Local `main` HEAD: `103defc7f7a002c5e2ba817dab5882bfc1cefd7b`
+  - `origin/main` HEAD: `103defc7f7a002c5e2ba817dab5882bfc1cefd7b`
+  - Worktree clean.
+- Updated `STATUS.md` to reflect closure completion and set next priority to BL-019.
+- Updated `NEXT_ACTIONS.md` to retire the closure item and activate BL-019.
+- Updated `PROJECT_STATE.yaml` HEAD and runtime identity to match the committed state.
+
+### What was directly verified
+- `git status --porcelain` returned empty.
+- `git rev-parse HEAD` == `git rev-parse origin/main`.
+
+### What remains partial or risky
+- No new code changes were introduced; this is a pure state-hygiene update.
+- BL-019 role-based profiles is the next active item and is non-trivial.
+
+### Next recommended action
+- Obtain CTO-lane guidance or an explicit go-ahead before starting BL-019.

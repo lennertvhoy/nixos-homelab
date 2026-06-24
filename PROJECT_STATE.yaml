@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-20T23:35:00+02:00
+  updated_at: 2026-06-23T14:27:43+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: ad532f51d72d3df3e12c6a4f96cda29ccfbdba11
+    head: 103defc7f7a002c5e2ba817dab5882bfc1cefd7b
 
   operating_mode:
     status: observed
@@ -74,18 +74,15 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: ad532f51d72d3df3e12c6a4f96cda29ccfbdba11
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (rebuilt for BL-016/017/018 verification)
-    port_or_base_url: localhost:2222 (SSH)
-    rebuilt_in_current_slice: true
+    head: 103defc7f7a002c5e2ba817dab5882bfc1cefd7b
+    process_or_container: none active in this session
+    port_or_base_url: none active in this session
+    rebuilt_in_current_slice: false
     duplicate_runtimes_checked: true
     notes: |
-      The VM was rebuilt from the flake in this slice after adding the
-      lennert-cli and profiles modules. It was launched with
-      ./scripts/run-vm-ssh.sh and reached on SSH localhost:2222. Inside-VM
-      checks passed for lennert-system-about, lennert-doctor --json,
-      lennert-hw-scan --json, and lennert-first-run --dry-run. The VM was then
-      powered off cleanly. No stray QEMU processes remain.
+      This session is a state-hygiene closure: the BL-016/017/018 slice was
+      already committed and pushed to origin/main at 103defc. The
+      worktree is clean and no VM was rebuilt in this session.
 
   environment:
     status: observed
