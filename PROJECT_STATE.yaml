@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-24T20:30:00+00:00
+  updated_at: 2026-06-24T21:00:00+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 4a537836f6905398bea2934e24e471a05360a60e
+    head: a6928df63f202f4fc8d647f24befceb0b61b72b5
 
   operating_mode:
     status: observed
@@ -74,7 +74,7 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 4a537836f6905398bea2934e24e471a05360a60e
+    head: a6928df63f202f4fc8d647f24befceb0b61b72b5
     process_or_container: QEMU KVM VM ff-nixos-replica-vm (built and boot-tested in this session)
     port_or_base_url: localhost:2222 during test-vm-boot
     rebuilt_in_current_slice: true
