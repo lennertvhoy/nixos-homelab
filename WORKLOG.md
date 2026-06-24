@@ -606,3 +606,56 @@ Use this file for dated session notes, verification summaries, and references to
 
 ### Next recommended action
 - Obtain CTO-lane guidance or an explicit go-ahead before starting BL-019.
+
+## 2026-06-24 — BL-019 role-based profiles and fresh host discovery
+
+### What changed
+- Refreshed the Fedora host inventory with read-only discovery:
+  - Captured OS, kernel, session, hardware, GPU, dev runtimes, containers, Tailscale,
+    Flatpak apps, gaming stack, shell ergonomics, and drift vs old assumptions.
+  - Evidence folder: `Evidence/007-2026-06-23-bl019-role-based-profiles/`.
+  - Updated `PROJECT_STATE.yaml` environment section with fresh data.
+- Implemented composable role-based profiles:
+  - `modules/profiles/default.nix` defines eight profile options.
+  - `modules/profiles/{base,desktop,developer,ai-workstation,trainer,homelab-admin,gaming-media,vm-kvm-parity}.nix`
+    implement the per-profile package and service additions.
+  - Capability modules (`modules/desktop/gnome.nix`, `modules/devtools/common.nix`,
+    `modules/devtools/agents.nix`, `modules/gaming/default.nix`,
+    `modules/virtualization/kvm.nix`) are now gated by profile options.
+  - `hosts/ff-nixos-replica-vm/default.nix` enables `base`, `desktop`, `developer`,
+    `gaming-media`, and `vm-kvm-parity`.
+- Added `scripts/bootstrap.sh` for cross-platform contributor onboarding with
+  `--help`, `--dry-run`, platform detection, explicit confirmation, and manual
+  prerequisite explanations.
+- Updated `docs/PROFILES.md` with the new profile matrix, usage, consent notes,
+  and KVM testing instructions.
+- Updated `STATUS.md`, `NEXT_ACTIONS.md`, `BACKLOG.md`, and `PROJECT_STATE.yaml`.
+
+### What was directly verified
+- `python3 scripts/check_state_docs.py --bootstrap-gate` — PASSED.
+- `nix flake check` — PASSED.
+- `make test-fast` — PASSED (21/21).
+- `make build-vm` — PASSED; VM runner built at `./result/bin/run-ff-nixos-replica-vm-vm`.
+- `make test-vm-boot` — PASSED (9/9); VM booted, SSH checks passed, shut down cleanly.
+- `git status --porcelain` empty after work.
+
+### Evidence
+- `Evidence/007-2026-06-23-bl019-role-based-profiles/`
+  - `discovery-summary.md`
+  - `discovery-transcript.txt`
+  - `check-state-docs.txt`
+  - `nix-flake-check.txt`
+  - `test-fast.txt`
+  - `test-vm-boot.txt`
+
+### What remains partial or risky
+- Gaming/GPU/Proton performance cannot be validated in KVM without passthrough.
+- Proprietary AI CLIs require manual install/auth and are not packaged.
+- Ollama service is enabled but model downloads are on-demand and large.
+- Real backup target and Tailscale tailnet membership remain manual follow-up.
+- `ai-workstation`, `trainer`, and `homelab-admin` profiles are implemented but
+  will benefit from future dedicated slices.
+
+### Next recommended action
+- Decide with the CTO lane whether to switch repo from `bootstrap` to `operating` mode.
+- Pick up BL-020 first-run setup wizard or BL-022 try-it/release path next.

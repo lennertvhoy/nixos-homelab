@@ -1,5 +1,8 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
+let
+  cfg = config.lennertnixos.profiles.developer;
+in
 {
   # Agent / AI-assisted development workflow parity.
   #
@@ -36,20 +39,22 @@
   #   - Claude Code and Gemini CLI are proprietary tools that require
   #     per-user authentication and are not declared here.
   #   - No proprietary auth tokens are embedded in this repository.
-  environment.systemPackages = with pkgs; [
-    # JavaScript / Node runtime (observed on Fedora host).
-    # npm ships with the nodejs package.
-    nodejs
+  config = lib.mkIf cfg.enable {
+    environment.systemPackages = with pkgs; [
+      # JavaScript / Node runtime (observed on Fedora host).
+      # npm ships with the nodejs package.
+      nodejs
 
-    # Python runtime.
-    python3
+      # Python runtime.
+      python3
 
-    # Version control and GitHub CLI.
-    git
-    gh
+      # Version control and GitHub CLI.
+      git
+      gh
 
-    # Rust toolchain.
-    rustc
-    cargo
-  ];
+      # Rust toolchain.
+      rustc
+      cargo
+    ];
+  };
 }

@@ -1,66 +1,29 @@
 { config, pkgs, lib, ... }:
 
-let
-  cfg = config.lennertnixos.profile;
-
-  profilePackages = {
-    minimal = with pkgs; [
-      # Minimal profile: rely on the base system only.
-    ];
-
-    daily-desktop = with pkgs; [
-      # Daily desktop profile: base GNOME/apps are already in modules/desktop.
-    ];
-
-    developer = with pkgs; [
-      # Extra developer tools beyond modules/devtools/common.nix.
-      # Kept small to avoid bloating the VM; language servers and formatters
-      # already live in the common devtools module.
-      nil
-      shellcheck
-      tldr
-    ];
-
-    "ai-agent-workstation" = with pkgs; [
-      # AI agent workstation placeholder.
-      # Ollama and Python ML tooling will be added in a future slice.
-    ];
-
-    trainer = with pkgs; [
-      # Trainer/classroom mode placeholder.
-      # OBS, annotation tools, and demo-reset scripts will be added later.
-    ];
-
-    "homelab-admin" = with pkgs; [
-      # Network, storage, and infrastructure admin tools.
-      nmap
-      bind # provides dig, nslookup
-      mtr
-      tcpdump
-      iperf3
-      sshfs
-      rclone
-      ansible
-      opentofu
-    ];
-
-    "gaming-media" = with pkgs; [
-      # Gaming/media placeholder.
-      # Steam, Flatpak, VLC already in modules/gaming.
-    ];
-  };
-
-  validProfiles = lib.attrNames profilePackages;
-in
 {
-  config = lib.mkIf config.lennertnixos.cli.enable {
-    assertions = [
-      {
-        assertion = lib.elem cfg validProfiles;
-        message = "lennertnixos.profile must be one of: ${lib.concatStringsSep ", " validProfiles}";
-      }
-    ];
+  imports = [
+    ./base.nix
+    ./desktop.nix
+    ./developer.nix
+    ./ai-workstation.nix
+    ./trainer.nix
+    ./homelab-admin.nix
+    ./gaming-media.nix
+    ./vm-kvm-parity.nix
+  ];
 
-    environment.systemPackages = profilePackages.${cfg};
+  options.lennertnixos = {
+    profiles = {
+      base.enable = lib.mkEnableOption "the common base profile (recommended for all installs)" // {
+        default = true;
+      };
+      desktop.enable = lib.mkEnableOption "the daily-desktop profile (GNOME, browsers, fonts, themes)";
+      developer.enable = lib.mkEnableOption "the developer profile (extra language tooling and diagnostics)";
+      ai-workstation.enable = lib.mkEnableOption "the local AI workstation profile (Ollama, Python ML basics, ROCm/CUDA detection)";
+      trainer.enable = lib.mkEnableOption "the trainer/classroom profile (OBS, annotation, demo tools)";
+      homelab-admin.enable = lib.mkEnableOption "the homelab-admin profile (network, storage, and infrastructure tools)";
+      gaming-media.enable = lib.mkEnableOption "the gaming/media profile (Steam, Flatpak, GPU diagnostics, media players)";
+      vm-kvm-parity.enable = lib.mkEnableOption "the VM/KVM parity profile (libvirt, QEMU, virt-manager)";
+    };
   };
 }

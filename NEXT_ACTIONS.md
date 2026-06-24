@@ -1,27 +1,25 @@
 # NEXT_ACTIONS - Active Execution Queue
 
-**Updated At:** 2026-06-20
+**Updated At:** 2026-06-24
 **Execution Mode:** bootstrap
 **Max Items:** 10
 
 ## Active Work
 
-### P1 [BL-019] Role-based profiles
+### P1 [BL-020] First-run setup wizard
 Owner: CTO lane to prioritize; coding agent to implement the agreed slice.
-Next: Expand `modules/profiles/` with minimal, daily-desktop, developer, homelab-admin, gaming-media, ai-agent-workstation, trainer/classroom profiles.
-Exit: A profile can be selected at build time and the VM still boots and passes `make test-all`.
+Next: Expand `lennert-first-run` to guide users through Git name/email, GitHub CLI auth, Tailscale auth, Flathub setup, SSH key generation, browser profile notes, AI CLI auth notes, timezone/keyboard/language checks.
+Exit: `lennert-first-run` runs without errors in the VM and covers the documented consent-based onboarding steps.
 
 ## Completed This Session
 
-- Reconciled BL-015 final HEAD contradiction and updated StateDD.
-- Added `modules/backup/default.nix` with restic.
-- Added `scripts/bin/lennert-backup-status` and `scripts/bin/lennert-backup-demo`.
-- Updated `lennert-doctor`, `lennert-system-about`, and `lennert-first-run` for backup/update/test integration.
-- Added `docs/UPDATE_AND_MAINTENANCE.md` and Makefile update workflow targets.
-- Added `scripts/test-vm-boot.sh` and Makefile test targets (`test-fast`, `test-vm-boot`, `test-all`).
-- Updated `docs/BACKUP_AND_ROLLBACK.md`, `docs/TESTING.md`, `docs/COMMANDS.md`, and `README.md`.
-- Verified: `make test-all` 30/30 passed; `make update-check` and `make update-build-vm` passed; host `lennert-backup-demo` matched.
-- Committed and pushed BL-016/017/018 slice to origin/main (HEAD `103defc`).
+- Refreshed the Fedora host inventory with read-only discovery and captured evidence.
+- Implemented composable role-based profiles: `base`, `desktop`, `developer`, `ai-workstation`, `trainer`, `homelab-admin`, `gaming-media`, `vm-kvm-parity`.
+- Gated capability modules by profile options in `modules/{desktop,devtools,gaming,virtualization}`.
+- Updated `hosts/ff-nixos-replica-vm/default.nix` to enable the new profile options.
+- Added cross-platform contributor bootstrap script `scripts/bootstrap.sh`.
+- Updated `docs/PROFILES.md` with profile matrix, usage, consent notes, and KVM testing instructions.
+- Verified: `make test-fast` 21/21 passed, `make test-vm-boot` 9/9 passed, `nix flake check` passed.
 
 ## Queue Rules
 

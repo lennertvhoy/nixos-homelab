@@ -16,8 +16,16 @@
     ../../modules/backup
   ];
 
-  # Select the shareable role profile for the KVM demo host.
-  lennertnixos.profile = "daily-desktop";
+  # Shareable role profiles for the KVM demo host.
+  # Profiles are composable; enable only the capabilities you need.
+  # The imported capability modules above are gated by these options.
+  lennertnixos.profiles = {
+    base.enable = true;
+    desktop.enable = true;
+    developer.enable = true;
+    gaming-media.enable = true;
+    vm-kvm-parity.enable = true;
+  };
 
   networking.hostName = "ff-nixos-replica-vm";
   networking.networkmanager.enable = true;

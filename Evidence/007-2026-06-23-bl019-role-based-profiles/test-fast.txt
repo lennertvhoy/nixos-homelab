@@ -1,0 +1,39 @@
+./scripts/test-vm-smoke.sh
+VM smoke test foundation
+=========================
+Repo: /home/ff/Documents/Projects/nixos-homelab
+
+Checking launch scripts...
+  PASS: scripts/run-vm-desktop.sh exists and is executable
+  PASS: scripts/run-vm-nested.sh exists and is executable
+  PASS: scripts/run-vm-ssh.sh exists and is executable
+  PASS: scripts/run-vm-headless.sh exists and is executable
+
+Checking Makefile guardrails...
+  PASS: make switch refuses by default
+  PASS: make install-baremetal refuses by default
+  PASS: make format-disk refuses by default
+  PASS: make switch only prints next steps even with approval file
+
+Checking command suite...
+  PASS: scripts/bin/lennert-system-about exists and is executable
+  PASS: scripts/bin/lennert-doctor exists and is executable
+  PASS: scripts/bin/lennert-hw-scan exists and is executable
+  PASS: scripts/bin/lennert-first-run exists and is executable
+  PASS: lennert-system-about --help works
+  PASS: lennert-system-about --json works
+  PASS: lennert-doctor --help works
+  PASS: lennert-doctor --json works
+  PASS: lennert-hw-scan --help works
+  PASS: lennert-hw-scan --json works
+  PASS: lennert-first-run --dry-run works
+
+Checking StateDD hygiene...
+  PASS: check_state_docs.py --bootstrap-gate
+
+Checking flake evaluation...
+  PASS: nix flake check --no-build
+
+==============================
+Passed: 21
+Failed: 0
