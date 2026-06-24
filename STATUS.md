@@ -2,13 +2,13 @@
 
 **Updated At:** 2026-06-23
 **Execution Mode:** bootstrap
-**Project State:** bl016_017_018_pushed
+**Project State:** bl016_017_018_closed
 **Public URL:** https://github.com/lennertvhoy/nixos-homelab
 
 ## Snapshot
 
 - Flake-first NixOS 26.05 configuration at `/home/ff/Documents/Projects/nixos-homelab`.
-- BL-016 backup/restore drill foundation, BL-017 update/maintenance workflow, and BL-018 automated VM boot test are committed and pushed to origin/main at `103defc`.
+- BL-016 backup/restore drill foundation, BL-017 update/maintenance workflow, and BL-018 automated VM boot test are committed and pushed to origin/main at `4a53783`.
 - Command suite integration updated: system-about, doctor, first-run reference backup/update/test commands.
 - Bare-metal activation remains guarded and blocked until Lennert explicitly approves it.
 

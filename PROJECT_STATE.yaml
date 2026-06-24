@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-23T14:27:43+00:00
+  updated_at: 2026-06-23T14:30:00+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 103defc7f7a002c5e2ba817dab5882bfc1cefd7b
+    head: 4a537836f6905398bea2934e24e471a05360a60e
 
   operating_mode:
     status: observed
@@ -74,15 +74,16 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 103defc7f7a002c5e2ba817dab5882bfc1cefd7b
+    head: 4a537836f6905398bea2934e24e471a05360a60e
     process_or_container: none active in this session
     port_or_base_url: none active in this session
     rebuilt_in_current_slice: false
     duplicate_runtimes_checked: true
     notes: |
       This session is a state-hygiene closure: the BL-016/017/018 slice was
-      already committed and pushed to origin/main at 103defc. The
-      worktree is clean and no VM was rebuilt in this session.
+      already committed and pushed to origin/main. The final state-hygiene
+      commit is 4a53783. The worktree is clean and no VM was rebuilt in
+      this session.
 
   environment:
     status: observed
