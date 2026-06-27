@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-27T17:25:00+00:00
+  updated_at: 2026-06-27T17:03:34+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 7c94fcf
+    head: 6c9be13ba44065160d8995535eb3f1562e3ba5ff
 
   operating_mode:
     status: observed
@@ -42,7 +42,8 @@ current_state:
       system, validated first in the KVM demo host ff-nixos-replica-vm.
       Bare-metal activation is guarded and blocked until explicit human
       approval. BL-023 added a hardware compatibility scanner that classifies
-      migration risk before any bare-metal attempt.
+      migration risk before any bare-metal attempt. BL-024 added install safety
+      guardrails, scoped approval files, and a migration readiness gate.
 
   architecture_lock:
     status: observed
@@ -75,7 +76,7 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 7c94fcf
+    head: 6c9be13ba44065160d8995535eb3f1562e3ba5ff
     process_or_container: |
       Persistent libvirt VM ff-nixos-replica-vm-persistent (running, SSH on
       localhost:2223, SPICE 127.0.0.1:5900) and ephemeral build-vm
@@ -84,27 +85,32 @@ current_state:
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      BL-023 hardware compatibility scanner hardening slice: rewrote
-      scripts/bin/lennert-hw-scan as a self-contained Python 3 script with
-      stable JSON schema (schema_version 1.0.0), default redaction of MACs,
-      serials, UUIDs, disk IDs, WWNs, by-id paths, and hostname, and migration
-      risk classification (scan_verdict PASS/WARN/BLOCKED with blockers,
-      warnings, risk_notes). Added scripts/test_hw_scan.py with parser and
-      redaction tests using fixtures/hw_scan_fake/. Updated
-      scripts/test-vm-smoke.sh to validate the scanner and accept exit code 1
-      as a warning. Integrated best-effort hardware scan into lennert-doctor
-      with a 15-second timeout; doctor reports hardware compatibility OK on the
-      host and SKIP inside the VM. Added python3 to modules/lennert-cli/default.nix
-      system packages. Created docs/HARDWARE_COMPATIBILITY.md; updated
-      docs/COMMANDS.md, docs/RELEASE.md, docs/TROUBLESHOOTING.md. Rebuilt the
-      persistent libvirt VM ff-nixos-replica-vm-persistent to pick up the new
-      scanner. Evidence captured under
-      Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/. Fresh
-      validation: make test-fast 38/38 passed, make test-vm-boot 9/9 passed,
+      BL-024 install safety guardrails and migration readiness gate slice:
+      added scripts/guard_action.py as the single source of truth for action
+      safety; Makefile dangerous targets (switch, switch-host, install,
+      install-baremetal, format-disk) now delegate to it and refuse by default.
+      Added scoped approval files under .local-approvals/ (gitignored) with
+      example template docs/assets/approval-template.yaml.example. Added
+      docs/INSTALL_SAFETY.md defining SAFE_VM, SAFE_INSPECT, DRY_RUN_ONLY,
+      HOST_SWITCH_GUARDED, and DISK_DESTRUCTIVE_BLOCKED levels. Added safe
+      Makefile targets: safety-check, migration-readiness, build-host-dry-run,
+      eval-host. Added lennert-migration-readiness command with text and --json
+      modes reporting PASS/WARN/BLOCKED verdict. Updated lennert-doctor to
+      report install safety policy status and bare-metal approval state; fixed
+      vm-mode detection for hosts where systemd-detect-virt exits 1. Corrected
+      lennert-hw-scan exit semantics so completed scans with warnings/blockers
+      return exit 1 and exit 2 is reserved for true scanner failure; VM guests
+      now report WARN instead of BLOCKED. Added scripts/test_guard_action.py
+      and scripts/test_migration_readiness.py. Updated docs/BACKUP_RESTORE.md
+      with migration preflight requirements. Updated README.md, docs/COMMANDS.md,
+      docs/RELEASE.md, and docs/TROUBLESHOOTING.md. Evidence captured under
+      Evidence/012-2026-06-27-bl024-install-safety-migration-readiness/.
+      Validation: make test-fast 41/41 passed, make test-vm-boot 9/9 passed,
       nix flake check --no-build passed, check_state_docs.py --bootstrap-gate
-      passed, scripts/test_hw_scan.py 14/14 passed. Host lennert-hw-scan
-      scan_verdict: PASS; persistent VM scan_verdict: BLOCKED (expected VM
-      limitations). lennert-doctor on the host reports release_readiness: PASS.
+      passed. lennert-migration-readiness reports BLOCKED (expected: no real
+      backup target, no bare-metal approval). Added make vm-virt-manager and
+      scripts/vm-virt-manager-show.sh so the persistent VM is visible in
+      virt-manager via qemu:///session; verified the console window opens.
 
   environment:
     status: observed
@@ -294,7 +300,7 @@ current_state:
     acceptance_freezes: docs/ACCEPTANCE_FREEZES.md
     artifact_root: Evidence
     standard: browser_verification_or_test_output_for_user_facing_claims
-    latest_evidence: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner
+    latest_evidence: Evidence/012-2026-06-27-bl024-install-safety-migration-readiness
 
   documentation:
     status: observed
@@ -386,6 +392,9 @@ current_state:
     - id: baremetal_guarded
       severity: blocker
       description: Bare-metal activation is guarded and blocked until Lennert explicitly approves it.
+    - id: migration_readiness_blocked
+      severity: blocker
+      description: lennert-migration-readiness reports BLOCKED because no real backup target is configured and bare-metal activation is not approved.
     - id: tailscale_manual_auth
       severity: medium
       description: Tailscale daemon is running but requires human authentication to join the tailnet.

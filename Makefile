@@ -6,6 +6,7 @@
         docs-portal test-vm-smoke test-fast test-vm-boot test-all \
         update-lock update-check update-build-vm update-test-vm update-promote \
         vm-persistent-create vm-persistent-start vm-persistent-stop vm-persistent-rebuild vm-persistent-delete vm-persistent-status \
+        vm-virt-manager \
         try-vm try-vm-start try-vm-status try-vm-stop try-vm-reset \
         build-host-dry-run eval-host safety-check migration-readiness
 
@@ -27,6 +28,7 @@ help:
 	@echo "  make run-vm-ssh           - launch the VM headless with SSH forwarding only"
 	@echo "  make run-vm-headless      - launch the VM headless with VNC and monitor socket"
 	@echo "  make try-vm               - create, start, and show status of the persistent VM"
+	@echo "  make vm-virt-manager      - open virt-manager on the persistent NixOS VM"
 	@echo "  make test-vm-smoke        - run the host-side VM smoke test foundation"
 	@echo "  make test-vm-boot         - build, boot, and shutdown the VM automatically"
 	@echo ""
@@ -123,6 +125,10 @@ vm-persistent-delete:
 
 vm-persistent-status:
 	./scripts/vm-persistent-status.sh
+
+# Open virt-manager focused on the persistent NixOS VM.
+vm-virt-manager:
+	./scripts/vm-virt-manager-show.sh
 
 # Try-it aliases for the persistent libvirt VM.
 # These are safe, repo-controlled wrappers around the existing scripts.

@@ -57,11 +57,13 @@ The first boot registers the NixOS closure onto the persistent disk. Subsequent 
 
 ## Open in virt-manager
 
+The persistent VM is defined on the unprivileged `qemu:///session` connection, while virt-manager defaults to `qemu:///system`. Use the repo helper to configure the session connection and open the VM console in one step:
+
 ```bash
-virt-manager
+make vm-virt-manager
 ```
 
-You will see `ff-nixos-replica-vm-persistent` in the VM list. Double-click it to open the SPICE console. Log in as user `ff` with the initial password `changeme`.
+Alternatively, open virt-manager manually, choose **File → Add Connection**, select **QEMU/KVM user session**, and then double-click `ff-nixos-replica-vm-persistent` to open the SPICE console. Log in as user `ff` with the initial password `changeme`.
 
 ## SSH access
 
