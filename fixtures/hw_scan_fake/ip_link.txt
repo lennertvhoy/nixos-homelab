@@ -1,0 +1,3 @@
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp0s31f6        UP             52:54:00:12:34:56 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wlp0s20f3        UP             aa:bb:cc:dd:ee:ff <BROADCAST,MULTICAST,UP,LOWER_UP> 

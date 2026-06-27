@@ -51,6 +51,7 @@ Inside the persistent VM, run:
 ssh -p 2223 ff@localhost lennert-doctor
 ssh -p 2223 ff@localhost lennert-doctor --json
 ssh -p 2223 ff@localhost lennert-first-run --dry-run
+ssh -p 2223 ff@localhost lennert-hw-scan --json
 ```
 
 On the host, the final release gate is:
@@ -63,6 +64,24 @@ Expected result:
 
 - `release_readiness.verdict` is `PASS` (or `WARN` with documented, acceptable warnings).
 - No blockers remain that are not explicitly accepted by Lennert.
+
+### Host hardware compatibility scan
+
+Before declaring a release candidate ready for broader sharing, run the hardware scanner on the host:
+
+```bash
+cd /home/ff/Documents/Projects/nixos-homelab
+lennert-hw-scan
+lennert-hw-scan --json
+```
+
+Acceptable outcomes:
+
+- `scan_verdict` is `PASS` — the host has no known blockers and few warnings.
+- `scan_verdict` is `WARN` — acceptable only if every warning is documented (e.g., Secure Boot, missing optional tools, encrypted disk) and explicitly accepted by Lennert.
+- `scan_verdict` is `BLOCKED` — not releasable until blockers are resolved or accepted as out-of-scope for the current release.
+
+The scan must be redacted by default. Do not commit `--no-redact` output.
 
 ---
 

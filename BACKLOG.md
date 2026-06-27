@@ -10,13 +10,13 @@ This backlog tracks the evolution of a shareable, flake-first NixOS configuratio
 
 ## NOW
 
-- [BL-023] **Hardware compatibility scanner** — CPU virtualization, GPU, Wi-Fi, Bluetooth, audio, webcam, disks, secure boot, battery/laptop state, monitors/refresh rate, input devices. *(foundation: lennert-hw-scan script)*
+- [BL-024] **Install safety guardrails** — make build-vm allowed, make run-vm allowed, make switch blocked by default, bare-metal install requires explicit approval file, disk formatting forbidden unless approved, dangerous commands documented and guarded. *(foundation: Makefile guardrails + approval-file policy)*
 
 ## NEXT
 
 The remaining value features identified for the shareable NixOS Edition.
 
-- [BL-024] **Install safety guardrails** — make build-vm allowed, make run-vm allowed, make switch blocked by default, bare-metal install requires explicit approval file, disk formatting forbidden unless approved, dangerous commands documented and guarded. *(foundation: Makefile guardrails + approval-file policy)*
+- [BL-025] **Local documentation portal** — local static docs server or generated site covering getting started, installed features, update instructions, containers, Tailscale, AI tools, recovery, known limitations, secrets boundary. *(foundation: scripts/serve-docs.py + make docs-portal)*
 - [BL-025] **Local documentation portal** — local static docs server or generated site covering getting started, installed features, update instructions, containers, Tailscale, AI tools, recovery, known limitations, secrets boundary. *(foundation: scripts/serve-docs.py + make docs-portal)*
 - [BL-026] **Secret onboarding framework** — SSH key setup, gh auth, Tailscale auth, Bitwarden/Vaultwarden notes, sops-nix or agenix placeholder, cloud CLI auth checklist, AI provider auth checklist, wipe credentials guide. *(foundation: docs/SECRET_ONBOARDING.md)*
 - [BL-027] **Classroom / trainer mode** — presentation tools, OBS/screen recording, annotation tools, packet/networking tools, terminal zoom/readability, demo reset scripts, student-safe sandbox, local Markdown notes, example labs. *(foundation: docs/TRAINER_MODE.md)*
@@ -38,6 +38,7 @@ The remaining value features identified for the shareable NixOS Edition.
 
 ## DONE
 
+- [BL-023] **Hardware compatibility scanner hardening** — self-contained Python 3 `lennert-hw-scan` with stable JSON schema, default redaction, migration risk classification, `--json`/`--no-redact` modes, parser/redaction tests with fake fixtures, doctor integration with timeout, `docs/HARDWARE_COMPATIBILITY.md`, and updated command/release/troubleshooting docs. Verified `make test-fast` 38/38, `make test-vm-boot` 9/9, `nix flake check --no-build`, `check_state_docs.py --bootstrap-gate`, and `scripts/test_hw_scan.py` 14/14.
 - [BL-022] **Try-it / release path** — clone/build/run guide (`docs/TRY_IT_IN_KVM.md`), GitHub release plan (`docs/RELEASE.md`), troubleshooting guide (`docs/TROUBLESHOOTING.md`), backup/restore foundation skeleton (`docs/BACKUP_RESTORE.md`), screenshot conventions (`docs/assets/README.md`), `make try-vm-*` aliases, `lennert-doctor` `release_readiness` verdict, persistent VM evidence with current GDM time. Verified `make test-fast` 35/35, `make test-vm-boot` 9/9, `nix flake check --no-build`, and `check_state_docs.py --bootstrap-gate`.
 - [BL-015] **Shareable NixOS Edition Value Foundation** — command suite, Makefile guardrails, local docs portal, role profile foundation, VM test suite foundation, supporting value docs.
 - [BL-016] **Backup / rollback / restore drill** — restic module, backup status command, local restore drill command, updated backup/rollback docs. Real external target not yet configured.

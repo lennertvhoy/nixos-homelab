@@ -1,0 +1,23 @@
+Redaction proof for lennert-hw-scan default output
+==================================================
+
+Host: ff-fedora
+Scan command: lennert-hw-scan --json (default, redacted)
+
+Checks performed:
+- No MAC address patterns found in JSON output.
+- No UUID patterns found in JSON output.
+- No /dev/disk/by-id paths found in JSON output.
+- No wwn-0x patterns found in JSON output.
+- Hostname replaced with <REDACTED:hostname>.
+
+Results:
+MAC addresses present: False
+UUIDs present: False
+/dev/disk/by-id paths present: False
+WWN patterns present: False
+Hostname field value: '<REDACTED:hostname>'
+redacted flag: True
+no_redact_requested flag: False
+
+Conclusion: PASS

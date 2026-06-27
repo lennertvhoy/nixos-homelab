@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "scan_time": "2026-06-27T15:21:39.989492+00:00",
+  "hostname": "<REDACTED:hostname>",
+  "redacted": true,
+  "no_redact_requested": false,
+  "host": {
+    "os": "NixOS 26.05 (Yarara)",
+    "kernel": "6.18.35",
+    "arch": "x86_64"
+  },
+  "cpu": {
+    "model": "AMD EPYC-Genoa Processor",
+    "architecture": "x86_64",
+    "virtualization": "no",
+    "flags": []
+  },
+  "memory": {
+    "total_human": "2 GiB",
+    "total_bytes": 3051945984
+  },
+  "gpu": [
+    {
+      "vendor": "unknown",
+      "model": "Red Hat, Inc. Virtio 1.0 GPU",
+      "driver_note": "virtio-pci"
+    }
+  ],
+  "storage": [
+    {
+      "name": "vda",
+      "size_human": "8G",
+      "type": "disk",
+      "rotational": "1",
+      "risk_signals": [
+        "review partitioning before bare-metal install"
+      ]
+    }
+  ],
+  "boot": {
+    "mode": "BIOS",
+    "secure_boot": "mokutil not available",
+    "tpm": "not detected"
+  },
+  "network": [
+    {
+      "type": "ethernet",
+      "name": "eth0",
+      "state": "UP"
+    },
+    {
+      "type": "ethernet",
+      "name": "tailscale0",
+      "state": "UNKNOWN"
+    }
+  ],
+  "audio": {
+    "status": "ALSA kernel devices present",
+    "devices": [
+      "0 [Intel          ]: HDA-Intel - HDA Intel"
+    ]
+  },
+  "display": {
+    "status": "display session: unknown",
+    "session_type": "unknown",
+    "devices": []
+  },
+  "power": {
+    "battery_present": false,
+    "batteries": []
+  },
+  "virtualization_readiness": {
+    "kvm": "/dev/kvm missing",
+    "libvirt": "virsh qemu:///session reachable",
+    "nested_virt_note": "running inside kvm; nested KVM details may be limited"
+  },
+  "nix": {
+    "available": true,
+    "version": "2.34.7"
+  },
+  "missing_tools": [],
+  "scan_verdict": "BLOCKED",
+  "blockers": [
+    "CPU lacks hardware virtualization (vmx/svm); KVM demo cannot run",
+    "Boot mode is BIOS; this NixOS profile expects UEFI for systemd-boot"
+  ],
+  "warnings": [
+    "Less than 8 GiB RAM; desktop experience may be constrained",
+    "/dev/kvm missing; the KVM demo will be slow or unavailable"
+  ],
+  "risk_notes": []
+}
+vm json exit: 2

@@ -1,0 +1,2 @@
+nvme0n1 1.8T disk 0
+zram0   8G  disk 0

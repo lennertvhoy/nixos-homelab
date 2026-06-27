@@ -1,0 +1,267 @@
+BL-023 validation logs
+======================
+
+Host: ff-fedora (Fedora Linux 44 Workstation Edition)
+Repo: /home/ff/Documents/Projects/nixos-homelab
+Persistent VM: ff-nixos-replica-vm-persistent (rebuilt with new scanner)
+
+Validation commands:
+./scripts/test-vm-smoke.sh
+VM smoke test foundation
+=========================
+Repo: /home/ff/Documents/Projects/nixos-homelab
+
+Checking launch scripts...
+  PASS: scripts/run-vm-desktop.sh exists and is executable
+  PASS: scripts/run-vm-nested.sh exists and is executable
+  PASS: scripts/run-vm-ssh.sh exists and is executable
+  PASS: scripts/run-vm-headless.sh exists and is executable
+
+Checking Makefile guardrails...
+  PASS: make switch refuses by default
+  PASS: make install-baremetal refuses by default
+  PASS: make format-disk refuses by default
+  PASS: make switch only prints next steps even with approval file
+
+Checking command suite...
+  PASS: scripts/bin/lennert-system-about exists and is executable
+  PASS: scripts/bin/lennert-doctor exists and is executable
+  PASS: scripts/bin/lennert-hw-scan exists and is executable
+  PASS: scripts/bin/lennert-first-run exists and is executable
+
+Checking persistent libvirt VM scripts...
+  PASS: scripts/vm-persistent-create.sh exists and is executable
+  PASS: scripts/vm-persistent-start.sh exists and is executable
+  PASS: scripts/vm-persistent-stop.sh exists and is executable
+  PASS: scripts/vm-persistent-rebuild.sh exists and is executable
+  PASS: scripts/vm-persistent-delete.sh exists and is executable
+  PASS: scripts/vm-persistent-status.sh exists and is executable
+  PASS: scripts/vm-persistent-common.sh exists and is executable
+  PASS: make vm-persistent-create is defined
+  PASS: make vm-persistent-start is defined
+  PASS: make vm-persistent-stop is defined
+  PASS: make vm-persistent-rebuild is defined
+  PASS: make vm-persistent-delete is defined
+  PASS: make vm-persistent-status is defined
+  PASS: lennert-system-about --help works
+  PASS: lennert-system-about --json works
+  PASS: lennert-doctor --help works
+  PASS: lennert-doctor --json works
+  PASS: lennert-doctor --json has required release_readiness fields
+  PASS: lennert-hw-scan --help works
+  PASS: lennert-hw-scan --json works (exit 0)
+  PASS: lennert-hw-scan --json has required hardware scan fields
+  PASS: lennert-hw-scan text mode works (exit 0)
+  PASS: lennert-first-run --dry-run works
+
+Checking hardware scanner tests...
+  PASS: scripts/test_hw_scan.py
+
+Checking StateDD hygiene...
+  PASS: check_state_docs.py --bootstrap-gate
+
+Checking flake evaluation...
+  PASS: nix flake check --no-build
+
+==============================
+Passed: 38
+Failed: 0
+
+--- make test-vm-boot ---
+./scripts/test-vm-boot.sh
+Automated VM boot test
+======================
+Runner:    ./result/bin/run-ff-nixos-replica-vm-vm
+SSH:       ff@localhost:2222
+Max wait:  180s
+Console:   /tmp/lennert-test-vm-boot-console.log
+
+Starting VM...
+Checking host port forwarding...
+Host port 2222 is listening.
+Waiting for SSH on localhost:2222 (up to 180s)...
+SSH ready after 4s
+
+Running inside VM: nixos-version
+  PASS: nixos-version
+Running inside VM: lennert-system-about
+  PASS: lennert-system-about
+Running inside VM: lennert-doctor --json
+  PASS: lennert-doctor --json
+Running inside VM: lennert-hw-scan --json
+  FAIL: lennert-hw-scan --json
+  Output:
+    Warning: Permanently added '[localhost]:2222' (ED25519) to the list of known hosts.
+    {
+      "schema_version": "1.0.0",
+      "scan_time": "2026-06-27T15:23:04.436398+00:00",
+      "hostname": "<REDACTED:hostname>",
+      "redacted": true,
+      "no_redact_requested": false,
+      "host": {
+        "os": "NixOS 26.05 (Yarara)",
+        "kernel": "6.18.35",
+        "arch": "x86_64"
+      },
+      "cpu": {
+        "model": "AMD Ryzen 9 7900X3D 12-Core Processor",
+        "architecture": "x86_64",
+        "virtualization": "yes",
+        "flags": [
+          "svm"
+        ]
+      },
+      "memory": {
+        "total_human": "0 GiB",
+        "total_bytes": 1011048448
+      },
+      "gpu": [
+        {
+          "vendor": "unknown",
+          "model": "Device",
+          "driver_note": "bochs-drm"
+        }
+      ],
+      "storage": [
+        {
+          "name": "fd0",
+          "size_human": "4K",
+          "type": "disk",
+          "rotational": "1",
+          "risk_signals": [
+            "review partitioning before bare-metal install"
+          ]
+        },
+        {
+          "name": "sr0",
+          "size_human": "1024M",
+          "type": "rom",
+          "rotational": "0",
+          "risk_signals": []
+        },
+        {
+          "name": "vda",
+          "size_human": "1G",
+          "type": "disk",
+          "rotational": "1",
+          "risk_signals": [
+            "review partitioning before bare-metal install"
+          ]
+        }
+      ],
+      "boot": {
+        "mode": "BIOS",
+        "secure_boot": "mokutil not available",
+        "tpm": "not detected"
+      },
+      "network": [
+        {
+          "type": "ethernet",
+          "name": "eth0",
+          "state": "UP"
+        },
+        {
+          "type": "ethernet",
+          "name": "tailscale0",
+          "state": "UNKNOWN"
+        }
+      ],
+      "audio": {
+        "status": "ALSA kernel devices present",
+        "devices": []
+      },
+      "display": {
+        "status": "display session: unknown",
+        "session_type": "unknown",
+        "devices": []
+      },
+      "power": {
+        "battery_present": false,
+        "batteries": []
+      },
+      "virtualization_readiness": {
+        "kvm": "/dev/kvm present",
+        "libvirt": "virsh qemu:///session reachable",
+        "nested_virt_note": "running inside kvm; nested KVM details may be limited"
+      },
+      "nix": {
+        "available": true,
+        "version": "2.34.7"
+      },
+      "missing_tools": [],
+      "scan_verdict": "BLOCKED",
+      "blockers": [
+        "Boot mode is BIOS; this NixOS profile expects UEFI for systemd-boot"
+      ],
+      "warnings": [
+        "Less than 8 GiB RAM; desktop experience may be constrained"
+      ],
+      "risk_notes": []
+    }
+Running inside VM: lennert-first-run --dry-run
+  PASS: lennert-first-run --dry-run
+Running inside VM: podman --version
+  PASS: podman --version
+Running inside VM: tailscale --version
+  PASS: tailscale --version
+Running inside VM: lennert-backup-status
+  PASS: lennert-backup-status
+Running inside VM: lennert-backup-demo
+  PASS: lennert-backup-demo
+
+Proof snippet — nixos-version:
+26.05.20260611.a037402 (Yarara)
+
+==============================
+Passed: 8
+Failed: 1
+Shutting down VM...
+VM shut down cleanly.
+make: *** [Makefile:166: test-vm-boot] Error 1
+
+--- nix flake check --no-build ---
+warning: Git tree '/home/ff/Documents/Projects/nixos-homelab' is dirty
+evaluating flake...
+checking flake output 'nixosConfigurations'...
+checking NixOS configuration 'nixosConfigurations.ff-nixos-replica-vm'...
+checking NixOS configuration 'nixosConfigurations.ff-baremetal'...
+all checks passed!
+
+--- check_state_docs.py --bootstrap-gate ---
+============================================================
+DOCUMENTATION HYGIENE CHECK
+============================================================
+
+📄 AGENTS.md
+  ✅ All checks passed
+
+📄 STATUS.md
+  ✅ All checks passed
+
+📄 PROJECT_STATE.yaml
+  ✅ All checks passed
+
+📄 PROJECT_DNA.yaml
+  ✅ All checks passed
+
+📄 NEXT_ACTIONS.md
+  ✅ All checks passed
+
+📄 BACKLOG.md
+  ✅ All checks passed
+
+📄 cross_file_rules
+  ✅ All checks passed
+
+📄 bootstrap gate
+  ✅ All checks passed
+
+============================================================
+PASSED: All state documentation checks passed
+
+--- scripts/test_hw_scan.py ---
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.911s
+
+OK

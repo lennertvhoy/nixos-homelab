@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0.0",
+  "scan_time": "2026-06-27T15:21:29.700818+00:00",
+  "hostname": "<REDACTED:hostname>",
+  "redacted": true,
+  "no_redact_requested": false,
+  "host": {
+    "os": "Fedora Linux 44 (Workstation Edition)",
+    "kernel": "7.0.12-201.fc44.x86_64",
+    "arch": "x86_64"
+  },
+  "cpu": {
+    "model": "AMD Ryzen 9 7900X3D 12-Core Processor",
+    "architecture": "x86_64",
+    "virtualization": "yes",
+    "flags": [
+      "svm"
+    ]
+  },
+  "memory": {
+    "total_human": "30 GiB",
+    "total_bytes": 32685211648
+  },
+  "gpu": [
+    {
+      "vendor": "AMD",
+      "model": "Radeon RX 7700 XT / 7800 XT",
+      "driver_note": "amdgpu"
+    },
+    {
+      "vendor": "AMD",
+      "model": "Raphael",
+      "driver_note": "amdgpu"
+    }
+  ],
+  "storage": [
+    {
+      "name": "zram0",
+      "size_human": "8G",
+      "type": "disk",
+      "rotational": "0",
+      "risk_signals": [
+        "zram block device; not a physical install target"
+      ]
+    },
+    {
+      "name": "nvme0n1",
+      "size_human": "1.8T",
+      "type": "disk",
+      "rotational": "0",
+      "risk_signals": [
+        "review partitioning before bare-metal install"
+      ]
+    }
+  ],
+  "boot": {
+    "mode": "UEFI",
+    "secure_boot": "disabled",
+    "tpm": "device present"
+  },
+  "network": [
+    {
+      "type": "ethernet",
+      "name": "enp14s0",
+      "state": "UP"
+    },
+    {
+      "type": "wifi",
+      "name": "wlp15s0",
+      "state": "UP"
+    },
+    {
+      "type": "ethernet",
+      "name": "tailscale0",
+      "state": "UNKNOWN"
+    },
+    {
+      "type": "ethernet",
+      "name": "podman0",
+      "state": "UP"
+    },
+    {
+      "type": "ethernet",
+      "name": "veth0@if2",
+      "state": "UP"
+    },
+    {
+      "type": "ethernet",
+      "name": "veth1@if2",
+      "state": "UP"
+    },
+    {
+      "type": "ethernet",
+      "name": "veth2@if2",
+      "state": "UP"
+    },
+    {
+      "type": "ethernet",
+      "name": "virbr2",
+      "state": "DOWN"
+    },
+    {
+      "type": "ethernet",
+      "name": "virbr1",
+      "state": "DOWN"
+    },
+    {
+      "type": "ethernet",
+      "name": "virbr0",
+      "state": "DOWN"
+    }
+  ],
+  "audio": {
+    "status": "pipewire/pulseaudio (pactl available)",
+    "devices": [
+      "0 [C615           ]: USB-Audio - HD Webcam C615",
+      "1 [HDMI           ]: HDA-Intel - HDA ATI HDMI",
+      "2 [Generic        ]: HDA-Intel - HD-Audio Generic",
+      "3 [Generic_1      ]: HDA-Intel - HD-Audio Generic"
+    ]
+  },
+  "display": {
+    "status": "xrandr available (wayland)",
+    "session_type": "wayland",
+    "devices": [
+      "DP-1"
+    ]
+  },
+  "power": {
+    "battery_present": false,
+    "batteries": []
+  },
+  "virtualization_readiness": {
+    "kvm": "/dev/kvm present",
+    "libvirt": "virsh qemu:///session reachable",
+    "nested_virt_note": "host is bare metal or unknown hypervisor"
+  },
+  "nix": {
+    "available": true,
+    "version": "2.34.7"
+  },
+  "missing_tools": [],
+  "scan_verdict": "PASS",
+  "blockers": [],
+  "warnings": [],
+  "risk_notes": [
+    "AMD GPU detected; mesa drivers usually work out of the box",
+    "Wi-Fi detected; confirm firmware is available in NixOS (e.g., linux-firmware)"
+  ]
+}
+host json exit: 0

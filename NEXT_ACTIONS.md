@@ -6,25 +6,28 @@
 
 ## Active Work
 
-### P1 [BL-023] Hardware compatibility scanner hardening
+### P1 [BL-024] Install safety guardrails
 Owner: CTO lane to prioritize; coding agent to implement.
-Next: Extend `lennert-hw-scan` so it produces a stable, documented JSON report and verifies the host can run the KVM demo (CPU virt, KVM, RAM, disk). Capture evidence on the Fedora host.
-Exit: A contributor can run `lennert-hw-scan` on their host and understand whether the repo's VM demo is likely to work there.
+Next: Add Makefile guardrails and approval-file policy so `make switch`/`install-baremetal`/`format-disk` remain blocked by default, disk formatting is forbidden unless explicitly approved, and dangerous commands are documented and guarded.
+Exit: A contributor cannot accidentally activate bare metal or format a disk; explicit human approval is required and audited in StateDD.
 
 ## Completed This Session
 
-- [BL-022] **Try-it / release path**:
-  - Added `make try-vm`, `make try-vm-start`, `make try-vm-status`, `make try-vm-stop`, and `make try-vm-reset` aliases wrapping the persistent VM scripts.
-  - Hardened `lennert-doctor` with a `release_readiness` verdict (`PASS/WARN/BLOCKED/SKIP`), host/profile identity check, libvirt/KVM host readiness check, and a fixed Tailscale logged-out detection bug.
-  - Added `lennert-doctor --json` structure validation to `scripts/test-vm-smoke.sh`.
-  - Rebuilt the persistent VM `ff-nixos-replica-vm-persistent` to pick up the new `lennert-doctor`.
-  - Verified live GDM time is current (Jun 27 15:19); the earlier `Jun 20 00:09` screenshot is stale evidence.
-  - Created docs: `docs/TRY_IT_IN_KVM.md`, `docs/RELEASE.md`, `docs/TROUBLESHOOTING.md`, `docs/BACKUP_RESTORE.md`, `docs/assets/README.md`.
-  - Updated docs: `README.md`, `docs/PERSISTENT_VM.md`, `docs/COMMANDS.md`.
-  - Performed a clean-clone-like smoke test from `/tmp/nixos-homelab-smoke`.
-  - Captured evidence under `Evidence/010-2026-06-27-bl022-try-it-release-path/`.
+- [BL-023] **Hardware compatibility scanner hardening**:
+  - Rewrote `scripts/bin/lennert-hw-scan` as a self-contained Python 3 script using only the stdlib.
+  - Added stable JSON schema with `schema_version`, `scan_verdict` (`PASS`/`WARN`/`BLOCKED`), `blockers`, `warnings`, `risk_notes`.
+  - Added default redaction of MACs, serials, UUIDs, disk IDs, WWNs, by-id paths, and hostname; added `--no-redact` with warning.
+  - Added exit codes 0 (OK), 1 (warnings), 2 (true failure / unsupported environment).
+  - Added coverage for CPU/virtualization, RAM, GPU/driver notes, storage risk signals, boot mode, Secure Boot, TPM, network, audio, display/session, battery, kernel/OS, KVM/libvirt readiness, Nix availability, missing tools.
+  - Added `scripts/test_hw_scan.py` with parser and redaction tests using `fixtures/hw_scan_fake/`.
+  - Updated `scripts/test-vm-smoke.sh` to validate the scanner and accept exit code 1 as a warning.
+  - Integrated best-effort hardware scan into `lennert-doctor` with a 15-second timeout; keeps doctor fast and non-fragile.
+  - Added `python3` to `modules/lennert-cli/default.nix` system packages.
+  - Created `docs/HARDWARE_COMPATIBILITY.md`; updated `docs/COMMANDS.md`, `docs/RELEASE.md`, `docs/TROUBLESHOOTING.md`.
+  - Rebuilt persistent VM `ff-nixos-replica-vm-persistent` to pick up the new scanner.
+  - Captured evidence under `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/`.
   - Updated StateDD files.
-  - Verified (fresh): `make test-fast` 35/35 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed, `check_state_docs.py --bootstrap-gate` passed.
+  - Verified (fresh): `make test-fast` 38/38 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed, `check_state_docs.py --bootstrap-gate` passed, `scripts/test_hw_scan.py` 14/14 passed.
 
 ## Queue Rules
 

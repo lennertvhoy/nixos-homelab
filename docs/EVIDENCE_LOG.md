@@ -397,3 +397,37 @@
     The persistent VM was rebuilt to pick up the new lennert-doctor. The Jun 20 screenshot was stale;
     the guest reads time from the host RTC at boot and current boots show the correct time. A real
     backup target is still not configured; docs/BACKUP_RESTORE.md documents this as a blocker.
+
+## EV-2026-06-27-006: BL-023 hardware compatibility scanner hardening
+
+- ID: EV-2026-06-27-006
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/baseline-validation-summary.md
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/host-scan-redacted.txt
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/host-scan-redacted.json
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/vm-scan-redacted.txt
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/vm-scan-redacted.json
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/redaction-proof.txt
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/doctor-integration-proof.txt
+- File: Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/validation-logs.txt
+- Title: BL-023 hardware compatibility scanner with stable JSON, redaction, and migration risk classification
+- Source/System: shell / ssh / python unittest
+- Action: Rewrote lennert-hw-scan in Python 3, added tests and fixtures, integrated with lennert-doctor, updated docs, and ran validation on host and persistent VM
+- Shows:
+  - Host `lennert-hw-scan` reports `scan_verdict: PASS` with no blockers and redacted output
+  - Host `lennert-hw-scan --json` is valid JSON with `schema_version: 1.0.0`
+  - Redaction proof confirms no MACs, UUIDs, disk IDs, WWNs, or raw hostname in default output
+  - Persistent VM `lennert-hw-scan` reports `scan_verdict: BLOCKED` with expected VM-limited findings
+  - `lennert-doctor` on the host reports `hardware compatibility: OK` and `release_readiness: PASS`
+  - `scripts/test_hw_scan.py` passes 14/14 parser and redaction tests
+- Proves:
+  - BL-023 hardware compatibility scanner is implemented, tested, and documented
+  - Default output is privacy-safe and redaction is verifiable
+  - JSON schema is stable enough for future automation
+  - Doctor integration is best-effort and does not make doctor fragile
+- Type: integration / tests / docs-render-verification
+- as_of: 2026-06-27T17:25:00+00:00
+- Notes: |
+    The persistent VM was rebuilt to pick up the new Python scanner. The VM-limited BLOCKED verdict is
+    expected because the demo VM uses BIOS boot and does not expose nested virtualization flags.
+    All validation commands passed fresh in this slice: make test-fast (38/38), make test-vm-boot (9/9),
+    nix flake check --no-build, check_state_docs.py --bootstrap-gate, and scripts/test_hw_scan.py (14/14).

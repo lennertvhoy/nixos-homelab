@@ -1,0 +1,6 @@
+Disk /dev/nvme0n1: 1.8 TiB, model SAMSUNG MZVLB1T0HBLR, serial=S5HNX0WNB00000
+UUID=550e8400-e29b-41d4-a716-446655440000
+MAC aa:bb:cc:dd:ee:ff on eth0
+Path: /dev/disk/by-id/nvme-SAMSUNG_MZVLB1T0HBLR_S5HNX0WNB00000
+WWN: wwn-0x5002538e40123456
+Hostname: my-secret-laptop

@@ -1,0 +1,12 @@
+OK         hardware compatibility hardware scan passed
+
+Release readiness: PASS
+
+
+Notes
+-----
+- MANUAL items require you to run a command or make a choice.
+- BLOCKED items are guarded by design (bare metal, backups) or not yet configured.
+- SKIP items mean the check could not run on this host; that is normal on non-NixOS hosts.
+- Run with --json for machine-readable output.
+doctor exit: 0

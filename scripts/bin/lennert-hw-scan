@@ -1,246 +1,930 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""
+lennert-hw-scan — hardware compatibility scanner for Lennert's NixOS Edition.
 
-# lennert-hw-scan — collect non-secret hardware facts.
-# No data is uploaded. Serial numbers are avoided where possible.
+Collects non-secret hardware facts and classifies migration risk for the
+shareable NixOS profile. Stays local; nothing is uploaded.
 
-usage() {
-  cat <<EOF
-Usage: lennert-hw-scan [OPTIONS]
+Default output redacts machine-identifying strings. Use --no-redact only when
+you intentionally need identifiers for your own debugging.
+"""
 
-Print a non-secret hardware compatibility report.
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
 
-Options:
-  --help    Show this help message.
-  --json    Output machine-readable JSON (basic fields only).
+SCHEMA_VERSION = "1.0.0"
 
-Examples:
-  lennert-hw-scan
-  lennert-hw-scan --json
-EOF
+# ---------------------------------------------------------------------------
+# Exit codes
+# ---------------------------------------------------------------------------
+EXIT_OK = 0
+EXIT_WARN = 1
+EXIT_FAIL = 2
+
+# ---------------------------------------------------------------------------
+# Redaction tokens
+# ---------------------------------------------------------------------------
+REDACT_TOKENS = {
+    "mac": "<REDACTED:mac>",
+    "serial": "<REDACTED:serial>",
+    "uuid": "<REDACTED:uuid>",
+    "disk_id": "<REDACTED:disk-id>",
+    "hostname": "<REDACTED:hostname>",
+    "identifier": "<REDACTED:identifier>",
 }
 
-json_output=false
-for arg in "$@"; do
-  case "$arg" in
-    --help)
-      usage
-      exit 0
-      ;;
-    --json)
-      json_output=true
-      ;;
-    *)
-      echo "Unknown option: $arg" >&2
-      usage >&2
-      exit 1
-      ;;
-  esac
-done
 
-hostname="$(hostname 2>/dev/null || echo unknown)"
+def redact_text(text: str, hostname: str | None = None) -> str:
+    """Replace machine-identifying strings with redaction tokens."""
+    if not isinstance(text, str):
+        return text
 
-json_escape() {
-  # Minimal JSON string escaping for command output that should not contain newlines.
-  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
-}
+    # MAC addresses
+    text = re.sub(
+        r"([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}",
+        REDACT_TOKENS["mac"],
+        text,
+    )
 
-# CPU
-cpu_model="unknown"
-cpu_virtualization="unknown"
-if [[ -f /proc/cpuinfo ]]; then
-  cpu_model="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//')"
-  if grep -qE 'vmx|svm' /proc/cpuinfo; then
-    cpu_virtualization="yes"
-  else
-    cpu_virtualization="no"
-  fi
-fi
-if command -v lscpu >/dev/null 2>&1; then
-  cpu_arch="$(lscpu 2>/dev/null | awk '/Architecture:/{print $2}')"
-else
-  cpu_arch="$(uname -m 2>/dev/null || echo unknown)"
-fi
+    # UUIDs
+    text = re.sub(
+        r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+        REDACT_TOKENS["uuid"],
+        text,
+    )
 
-# Memory
-memory="unknown"
-if command -v free >/dev/null 2>&1; then
-  memory="$(free -h 2>/dev/null | awk 'NR==2 {print $2}')"
-fi
+    # WWNs and raw disk IDs in by-id paths
+    text = re.sub(
+        r"/dev/disk/by-id/\S+",
+        REDACT_TOKENS["disk_id"],
+        text,
+    )
+    text = re.sub(
+        r"wwn-0x[0-9a-fA-F]+",
+        REDACT_TOKENS["disk_id"],
+        text,
+    )
 
-# GPU
-_gpu="unknown"
-if command -v lspci >/dev/null 2>&1; then
-  _gpu="$(lspci 2>/dev/null | grep -i 'vga\|3d\|display' | sed 's/^[^:]*: //' | paste -sd '; ' - || true)"
-fi
+    # Hostname (exact word match)
+    if hostname:
+        text = re.sub(
+            re.escape(hostname),
+            REDACT_TOKENS["hostname"],
+            text,
+        )
 
-# Disks
-disks="unknown"
-if command -v lsblk >/dev/null 2>&1; then
-  disks="$(lsblk -dn -o NAME,SIZE,TYPE 2>/dev/null | awk '{print $1":"$2}' | paste -sd ', ' - || true)"
-fi
+    # Serial numbers and other identifiers following common labels.
+    # We only redact the *value* after the label, not the label itself,
+    # and we avoid matching obvious non-serial values like "None" or "No".
+    text = re.sub(
+        r"(?i)(serial\s*[:=]\s*)(?!\s*<REDACTED)(?!\s*(?:none|no|n/a|unknown)\b)([^,\n]{3,})",
+        r"\1" + REDACT_TOKENS["serial"],
+        text,
+    )
+    text = re.sub(
+        r"(?i)(serial number\s*[:=]?\s*)(?!\s*<REDACTED)(?!\s*(?:none|no|n/a|unknown)\b)([^,\n]{3,})",
+        r"\1" + REDACT_TOKENS["serial"],
+        text,
+    )
 
-# Network
-network="unknown"
-if command -v ip >/dev/null 2>&1; then
-  network="$(ip -brief link show 2>/dev/null | awk 'NR>1 {print $1":"$2}' | paste -sd ', ' - || true)"
-fi
+    return text
 
-# Wi-Fi
-wifi="not detected"
-if command -v ip >/dev/null 2>&1; then
-  if ip link show 2>/dev/null | grep -qi 'wlan\|wifi\|wl'; then
-    wifi="detected"
-  fi
-fi
 
-# Bluetooth
-bluetooth="unknown"
-if command -v bluetoothctl >/dev/null 2>&1; then
-  bluetooth="bluetoothctl available"
-elif [[ -d /sys/class/bluetooth ]]; then
-  if ls /sys/class/bluetooth/ 2>/dev/null | grep -q .; then
-    bluetooth="kernel devices present"
-  else
-    bluetooth="no kernel devices"
-  fi
-fi
+def redact_value(value, hostname: str | None = None):
+    """Redact a scalar or list/dict of strings recursively."""
+    if isinstance(value, str):
+        return redact_text(value, hostname)
+    if isinstance(value, list):
+        return [redact_value(v, hostname) for v in value]
+    if isinstance(value, dict):
+        return {k: redact_value(v, hostname) for k, v in value.items()}
+    return value
 
-# Audio
-audio="unknown"
-if command -v pactl >/dev/null 2>&1; then
-  audio="pipewire/pulseaudio (pactl available)"
-elif command -v aplay >/dev/null 2>&1; then
-  audio="ALSA (aplay available)"
-elif [[ -d /proc/asound ]]; then
-  audio="ALSA kernel devices present"
-fi
 
-# Webcam
-webcam="not detected"
-if command -v lsusb >/dev/null 2>&1; then
-  if lsusb 2>/dev/null | grep -qiE 'camera|webcam|video|logitech'; then
-    webcam="detected"
-  fi
-fi
+# ---------------------------------------------------------------------------
+# Shell helpers
+# ---------------------------------------------------------------------------
+def run(cmd: list[str], shell: bool = False, timeout: int = 10) -> tuple[int, str]:
+    """Run a command and return (returncode, stdout)."""
+    try:
+        result = subprocess.run(
+            cmd,
+            shell=shell,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+        return result.returncode, result.stdout.strip()
+    except FileNotFoundError:
+        return 127, ""
+    except subprocess.TimeoutExpired:
+        return -1, ""
+    except Exception as exc:  # noqa: BLE001
+        return -2, str(exc)
 
-# Displays
-displays="unknown"
-if command -v xrandr >/dev/null 2>&1 && [[ -n "${DISPLAY:-}" ]]; then
-  displays="$(xrandr 2>/dev/null | grep ' connected ' | awk '{print $1}' | paste -sd ', ' - || true)"
-elif command -v wayland-info >/dev/null 2>&1; then
-  displays="wayland-info available"
-fi
 
-# Battery / laptop
-battery="unknown"
-if [[ -d /sys/class/power_supply ]]; then
-  bats="$(ls /sys/class/power_supply/ 2>/dev/null | grep -i '^BAT' | paste -sd ', ' - || true)"
-  if [[ -n "$bats" ]]; then
-    battery="present: ${bats}"
-  else
-    battery="none detected (likely desktop)"
-  fi
-fi
+def read_file(path: str) -> str | None:
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return f.read().strip()
+    except (FileNotFoundError, PermissionError, OSError):
+        return None
 
-# Secure boot
-secure_boot="unknown"
-if command -v mokutil >/dev/null 2>&1; then
-  secure_boot="$(mokutil --sb-state 2>/dev/null | tr -d '\n')"
-else
-  secure_boot="mokutil not available"
-fi
 
-# Input devices
-input_devices="unknown"
-if [[ -f /proc/bus/input/devices ]]; then
-  input_devices="$(grep -E '^N: Name=' /proc/bus/input/devices 2>/dev/null | sed 's/N: Name=//' | paste -sd ', ' - || true)"
-fi
+def path_exists(path: str) -> bool:
+    try:
+        return os.path.exists(path)
+    except OSError:
+        return False
 
-if [[ "$json_output" == true ]]; then
-  cat <<EOF
-{
-  "hostname": "$(json_escape "$hostname")",
-  "cpu": {
-    "model": "$(json_escape "$cpu_model")",
-    "architecture": "$(json_escape "$cpu_arch")",
-    "virtualization_extensions": "$(json_escape "$cpu_virtualization")"
-  },
-  "memory": "$(json_escape "$memory")",
-  "gpu": "$(json_escape "$_gpu")",
-  "disks": "$(json_escape "$disks")",
-  "network": "$(json_escape "$network")",
-  "wifi": "$(json_escape "$wifi")",
-  "bluetooth": "$(json_escape "$bluetooth")",
-  "audio": "$(json_escape "$audio")",
-  "webcam": "$(json_escape "$webcam")",
-  "displays": "$(json_escape "$displays")",
-  "battery": "$(json_escape "$battery")",
-  "secure_boot": "$(json_escape "$secure_boot")",
-  "input_devices": "$(json_escape "$input_devices")"
-}
-EOF
-  exit 0
-fi
 
-cat <<EOF
-Hardware Compatibility Scan — ${hostname}
-============================================
+def list_dir(path: str) -> list[str]:
+    try:
+        return sorted(os.listdir(path))
+    except (FileNotFoundError, PermissionError, OSError):
+        return []
 
-CPU
----
-Model:                ${cpu_model}
-Architecture:         ${cpu_arch}
-Virtualization (HW):  ${cpu_virtualization}
 
-Memory
-------
-Total RAM:            ${memory}
+# ---------------------------------------------------------------------------
+# Collectors
+# ---------------------------------------------------------------------------
+def collect_host() -> dict:
+    """Host OS, kernel, architecture."""
+    _, kernel = run(["uname", "-r"])
+    _, arch = run(["uname", "-m"])
+    os_release = read_file("/etc/os-release") or ""
+    os_name = "unknown"
+    for line in os_release.splitlines():
+        if line.startswith("PRETTY_NAME="):
+            os_name = line.split("=", 1)[1].strip('"')
+            break
+        if line.startswith("NAME=") and os_name == "unknown":
+            os_name = line.split("=", 1)[1].strip('"')
 
-GPU
----
-${_gpu}
+    return {
+        "os": os_name or "unknown",
+        "kernel": kernel or "unknown",
+        "arch": arch or "unknown",
+    }
 
-Storage
--------
-${disks}
 
-Network
--------
-Interfaces:           ${network}
-Wi-Fi:                ${wifi}
+def parse_cpuinfo(text: str, lscpu_text: str = "", fallback_arch: str = "unknown") -> dict:
+    """Parse /proc/cpuinfo (and optional lscpu) into CPU facts."""
+    model = "unknown"
+    flags: list[str] = []
+    virt = "no"
+    architecture = fallback_arch
 
-Bluetooth
----------
-${bluetooth}
+    for line in text.splitlines():
+        if line.startswith("model name"):
+            model = line.split(":", 1)[1].strip()
+        if line.startswith("flags"):
+            flags = line.split(":", 1)[1].strip().split()
 
-Audio
------
-${audio}
+    if "vmx" in flags or "svm" in flags:
+        virt = "yes"
 
-Webcam
-------
-${webcam}
+    for line in (lscpu_text or "").splitlines():
+        if line.startswith("Architecture:"):
+            architecture = line.split(":", 1)[1].strip()
+        if line.startswith("Virtualization:") and virt == "no":
+            # lscpu can report VT-x/AMD-V even when flags parsing missed it.
+            val = line.split(":", 1)[1].strip().lower()
+            if val and val not in ("none", "unknown"):
+                virt = "yes"
 
-Displays
---------
-${displays}
+    return {
+        "model": model,
+        "architecture": architecture,
+        "virtualization": virt,
+        "flags": [f for f in ("vmx", "svm") if f in flags],
+    }
 
-Battery / laptop
-----------------
-${battery}
 
-Secure boot
------------
-${secure_boot}
+def collect_cpu() -> dict:
+    """CPU model, architecture, and virtualization support."""
+    cpuinfo = read_file("/proc/cpuinfo") or ""
+    _, lscpu_out = run(["lscpu"])
+    _, arch = run(["uname", "-m"])
+    return parse_cpuinfo(cpuinfo, lscpu_out or "", arch or "unknown")
 
-Input devices
--------------
-${input_devices}
 
-Notes
------
-- No serial numbers or MAC addresses are included.
-- This scan stays local; nothing is uploaded.
-- GPU, display, and battery details may be limited inside a VM.
-EOF
+def collect_memory() -> dict:
+    """Total RAM in human-readable and byte forms."""
+    total_bytes: int | None = None
+    total_human = "unknown"
+
+    meminfo = read_file("/proc/meminfo") or ""
+    for line in meminfo.splitlines():
+        if line.startswith("MemTotal:"):
+            parts = line.split()
+            try:
+                total_bytes = int(parts[1]) * 1024
+                total_human = f"{total_bytes // (1024 ** 3)} GiB"
+            except (IndexError, ValueError):
+                pass
+            break
+
+    if total_bytes is None:
+        _, free_out = run(["free", "-b"])
+        for line in (free_out or "").splitlines():
+            if line.startswith("Mem:"):
+                parts = line.split()
+                if len(parts) >= 2:
+                    try:
+                        total_bytes = int(parts[1])
+                        total_human = f"{total_bytes // (1024 ** 3)} GiB"
+                    except ValueError:
+                        pass
+                break
+
+    return {
+        "total_human": total_human,
+        "total_bytes": total_bytes,
+    }
+
+
+def parse_lspci_gpu(text: str) -> list[dict]:
+    """Parse lspci -nnk output and return GPU entries."""
+    gpus: list[dict] = []
+    if not text:
+        return gpus
+
+    # lspci -nnk does not separate devices with blank lines; each device starts
+    # with a bus address line like "00:00.0 VGA compatible controller ...".
+    bus_re = re.compile(r"^[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F] ")
+    blocks: list[list[str]] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if bus_re.match(line):
+            if current:
+                blocks.append(current)
+            current = [line]
+        elif current:
+            current.append(line)
+    if current:
+        blocks.append(current)
+
+    for lines in blocks:
+        first = lines[0].lower()
+        if "vga" not in first and "3d" not in first and "display" not in first:
+            continue
+
+        # Drop the bus address prefix, leaving the device description.
+        device = re.sub(r"^[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-9a-fA-F] ", "", lines[0]).strip()
+        if ":" in device:
+            device = device.split(":", 1)[1].strip()
+
+        vendor = "unknown"
+        model = device
+        driver_note = "unknown"
+
+        low_device = device.lower()
+        if "nvidia" in low_device:
+            vendor = "NVIDIA"
+            driver_note = "proprietary drivers likely required; check NixOS config"
+        elif "amd" in low_device or "ati" in low_device or "radeon" in low_device:
+            vendor = "AMD"
+            driver_note = "mesa drivers usually sufficient"
+        elif "intel" in low_device:
+            vendor = "Intel"
+            driver_note = "mesa drivers usually sufficient"
+
+        # Extract driver in use from the block.
+        for line in lines:
+            if "Kernel driver in use:" in line:
+                driver_note = line.split(":", 1)[1].strip()
+                break
+            if "Kernel modules:" in line and driver_note == "unknown":
+                driver_note = f"modules: {line.split(':', 1)[1].strip()}"
+
+        # Extract a friendly model name from bracketed content if available.
+        # Skip pure PCI ID brackets like [10de:2503] and vendor tags like [AMD/ATI].
+        bracket_candidates = re.findall(r"\[(.*?)\]", device)
+        friendly = None
+        for candidate in bracket_candidates:
+            if re.fullmatch(r"[0-9a-fA-F]{4}:[0-9a-fA-F]{4}", candidate):
+                continue
+            if candidate in ("AMD/ATI",):
+                continue
+            if len(candidate.split()) >= 2:
+                friendly = candidate
+                break
+        if friendly:
+            model = friendly
+        else:
+            # Fall back to the device line with brackets and rev suffix removed.
+            model = re.sub(r"\[.*?\]", "", model).strip()
+
+        # Clean up the model string: drop vendor prefixes and revision suffixes.
+        model = re.sub(r"Advanced Micro Devices, Inc\. \[AMD/ATI\]\s*", "", model)
+        model = re.sub(r"Advanced Micro Devices, Inc\.\s*", "", model)
+        model = re.sub(r"NVIDIA Corporation\s*", "", model)
+        model = re.sub(r"Intel Corporation\s*", "", model)
+        model = re.sub(r"\(rev [0-9a-fA-F]+\)", "", model)
+        model = re.sub(r"\s+", " ", model).strip()
+
+        gpus.append({
+            "vendor": vendor,
+            "model": model,
+            "driver_note": driver_note,
+        })
+
+    return gpus
+
+
+def collect_gpu() -> list[dict]:
+    """GPU vendor/model and driver implications."""
+    _, lspci_out = run(["lspci", "-nnk"])
+    return parse_lspci_gpu(lspci_out)
+
+
+def parse_lsblk_storage(text: str) -> list[dict]:
+    """Parse lsblk -dn -o NAME,SIZE,TYPE,ROTA output."""
+    devices: list[dict] = []
+    if not text:
+        return devices
+
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) < 3:
+            continue
+        name = parts[0]
+        size = parts[1] if len(parts) >= 2 else "unknown"
+        dtype = parts[2] if len(parts) >= 3 else "unknown"
+        rot = parts[3] if len(parts) >= 4 else "?"
+
+        risk_signals: list[str] = []
+        if name.startswith("zram"):
+            # zram is a compressed RAM block device, not a physical install target.
+            risk_signals.append("zram block device; not a physical install target")
+        elif dtype == "disk":
+            risk_signals.append("review partitioning before bare-metal install")
+            # Detect encryption signatures only for this specific device.
+            if path_exists(f"/sys/block/{name}/dm/uuid"):
+                risk_signals.append("device-mapper target (possible LUKS/LVM)")
+
+        devices.append({
+            "name": name,
+            "size_human": size,
+            "type": dtype,
+            "rotational": rot,
+            "risk_signals": risk_signals,
+        })
+
+    return devices
+
+
+def collect_storage() -> list[dict]:
+    """Storage devices, sizes, types, and risk signals."""
+    _, lsblk_out = run(["lsblk", "-dn", "-o", "NAME,SIZE,TYPE,ROTA"])
+    return parse_lsblk_storage(lsblk_out)
+
+
+def collect_boot() -> dict:
+    """Boot mode, Secure Boot, TPM."""
+    mode = "BIOS"
+    if path_exists("/sys/firmware/efi"):
+        mode = "UEFI"
+
+    secure_boot = "unknown"
+    ret, mokutil_out = run(["mokutil", "--sb-state"])
+    if ret == 0:
+        low = mokutil_out.lower()
+        if "enabled" in low:
+            secure_boot = "enabled"
+        elif "disabled" in low:
+            secure_boot = "disabled"
+        else:
+            secure_boot = mokutil_out
+    else:
+        secure_boot = "mokutil not available"
+
+    tpm = "not detected"
+    if path_exists("/dev/tpm0") or path_exists("/dev/tpmrm0"):
+        tpm = "device present"
+    elif path_exists("/sys/class/tpm"):
+        entries = list_dir("/sys/class/tpm")
+        if entries:
+            tpm = "device present"
+
+    return {
+        "mode": mode,
+        "secure_boot": secure_boot,
+        "tpm": tpm,
+    }
+
+
+def parse_ip_link(text: str) -> list[dict]:
+    """Parse 'ip -brief link show' output."""
+    devices: list[dict] = []
+    if not text:
+        return devices
+
+    for line in text.splitlines()[1:]:
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        name = parts[0]
+        state = parts[1] if len(parts) >= 2 else "unknown"
+        dtype = "ethernet"
+        if name.startswith("wl") or name.startswith("wifi") or name.startswith("wlan"):
+            dtype = "wifi"
+        elif name.startswith("bt") or name.startswith("bluetooth"):
+            dtype = "bluetooth"
+        elif name.startswith("lo"):
+            dtype = "loopback"
+
+        devices.append({
+            "type": dtype,
+            "name": name,
+            "state": state,
+        })
+
+    return devices
+
+
+def collect_network() -> list[dict]:
+    """Network devices; names and MACs are redacted by default."""
+    _, ip_out = run(["ip", "-brief", "link", "show"])
+    return parse_ip_link(ip_out)
+
+
+def collect_audio() -> dict:
+    """Audio subsystem status."""
+    status = "unknown"
+    devices: list[str] = []
+
+    ret, _ = run(["pactl", "info"])
+    if ret == 0:
+        status = "pipewire/pulseaudio (pactl available)"
+    else:
+        ret2, _ = run(["aplay", "-l"])
+        if ret2 == 0:
+            status = "ALSA (aplay available)"
+        elif path_exists("/proc/asound"):
+            status = "ALSA kernel devices present"
+
+    if path_exists("/proc/asound/cards"):
+        cards = read_file("/proc/asound/cards") or ""
+        for line in cards.splitlines():
+            line = line.strip()
+            if line and line[0].isdigit():
+                devices.append(line)
+
+    return {
+        "status": status,
+        "devices": devices,
+    }
+
+
+def collect_display() -> dict:
+    """Display/session-relevant hardware where feasible."""
+    status = "unknown"
+    devices: list[str] = []
+
+    session_type = "unknown"
+    if os.environ.get("WAYLAND_DISPLAY"):
+        session_type = "wayland"
+    elif os.environ.get("DISPLAY"):
+        session_type = "x11"
+
+    ret, xrandr_out = run(["xrandr"])
+    if ret == 0 and xrandr_out:
+        status = f"xrandr available ({session_type})"
+        for line in xrandr_out.splitlines():
+            if " connected " in line:
+                devices.append(line.split()[0])
+    else:
+        ret2, _ = run(["wayland-info"])
+        if ret2 == 0:
+            status = f"wayland-info available ({session_type})"
+        else:
+            status = f"display session: {session_type}"
+
+    return {
+        "status": status,
+        "session_type": session_type,
+        "devices": devices,
+    }
+
+
+def collect_power() -> dict:
+    """Battery / laptop power profile signals."""
+    batteries: list[dict] = []
+    supply_dir = "/sys/class/power_supply"
+    for name in list_dir(supply_dir):
+        if not name.startswith("BAT"):
+            continue
+        bat_path = os.path.join(supply_dir, name)
+        capacity = read_file(os.path.join(bat_path, "capacity")) or "unknown"
+        status = read_file(os.path.join(bat_path, "status")) or "unknown"
+        bat_type = read_file(os.path.join(bat_path, "type")) or "unknown"
+        batteries.append({
+            "name": name,
+            "type": bat_type,
+            "capacity": capacity,
+            "status": status,
+        })
+
+    return {
+        "battery_present": len(batteries) > 0,
+        "batteries": batteries,
+    }
+
+
+def collect_virtualization_readiness() -> dict:
+    """KVM / libvirt host readiness."""
+    kvm = "unknown"
+    libvirt = "unknown"
+    nested_virt_note = "unknown"
+
+    if path_exists("/dev/kvm"):
+        kvm = "/dev/kvm present"
+    else:
+        kvm = "/dev/kvm missing"
+
+    ret, _ = run(["virsh", "--connect", "qemu:///session", "list", "--all"])
+    if ret == 0:
+        libvirt = "virsh qemu:///session reachable"
+    else:
+        ret2, _ = run(["virsh", "--version"])
+        if ret2 == 0:
+            libvirt = "virsh installed but qemu:///session not reachable"
+        else:
+            libvirt = "virsh not available"
+
+    _, virt_out = run(["systemd-detect-virt"])
+    if virt_out and virt_out != "none":
+        nested_virt_note = f"running inside {virt_out}; nested KVM details may be limited"
+    else:
+        nested_virt_note = "host is bare metal or unknown hypervisor"
+
+    return {
+        "kvm": kvm,
+        "libvirt": libvirt,
+        "nested_virt_note": nested_virt_note,
+    }
+
+
+def collect_nix() -> dict:
+    """Nix availability and version."""
+    ret, version = run(["nix", "--version"])
+    if ret == 0 and version:
+        # "nix (Nix) 2.34.7" -> "2.34.7"
+        parts = version.split()
+        version = parts[-1] if parts else version
+        return {"available": True, "version": version}
+    return {"available": False, "version": "not installed"}
+
+
+def collect_missing_tools() -> list[str]:
+    """List optional tools that are missing and would improve the scan."""
+    optional_tools = [
+        ("lscpu", "CPU details"),
+        ("lspci", "GPU and PCI devices"),
+        ("lsblk", "storage layout"),
+        ("ip", "network devices"),
+        ("pactl", "PipeWire/PulseAudio status"),
+        ("mokutil", "Secure Boot status"),
+        ("virsh", "libvirt readiness"),
+        ("nix", "Nix availability"),
+    ]
+    missing: list[str] = []
+    for cmd, purpose in optional_tools:
+        ret, _ = run(["command", "-v", cmd], shell=True)
+        if ret != 0:
+            missing.append(f"{cmd} ({purpose})")
+    return missing
+
+
+# ---------------------------------------------------------------------------
+# Risk classification
+# ---------------------------------------------------------------------------
+def classify_risks(data: dict) -> tuple[str, list[str], list[str], list[str]]:
+    """Return (scan_verdict, blockers, warnings, risk_notes)."""
+    blockers: list[str] = []
+    warnings: list[str] = []
+    notes: list[str] = []
+    seen_notes: set[str] = set()
+
+    def add_note(note: str) -> None:
+        if note not in seen_notes:
+            seen_notes.add(note)
+            notes.append(note)
+
+    cpu = data.get("cpu", {})
+    if cpu.get("virtualization") != "yes":
+        blockers.append("CPU lacks hardware virtualization (vmx/svm); KVM demo cannot run")
+
+    boot = data.get("boot", {})
+    if boot.get("mode") == "BIOS":
+        blockers.append("Boot mode is BIOS; this NixOS profile expects UEFI for systemd-boot")
+    elif boot.get("mode") == "unknown":
+        warnings.append("Could not determine boot mode; verify UEFI before bare-metal install")
+
+    if boot.get("secure_boot") == "enabled":
+        warnings.append("Secure Boot is enabled; may need key enrollment or disable before NixOS install")
+
+    memory = data.get("memory", {})
+    total_bytes = memory.get("total_bytes")
+    if total_bytes is not None and total_bytes < 8 * 1024 ** 3:
+        warnings.append("Less than 8 GiB RAM; desktop experience may be constrained")
+
+    storage = data.get("storage", [])
+    if not storage:
+        warnings.append("No storage devices detected; scan may be incomplete")
+    for dev in storage:
+        for signal in dev.get("risk_signals", []):
+            if "LUKS" in signal or "device-mapper" in signal:
+                warnings.append(f"Possible encryption on {dev.get('name')}; plan LUKS handling before migration")
+
+    gpu = data.get("gpu", [])
+    for g in gpu:
+        vendor = g.get("vendor", "").lower()
+        if vendor == "nvidia":
+            warnings.append("NVIDIA GPU detected; verify proprietary driver configuration for NixOS")
+        elif vendor == "amd":
+            add_note("AMD GPU detected; mesa drivers usually work out of the box")
+        elif vendor == "intel":
+            add_note("Intel GPU detected; mesa drivers usually work out of the box")
+
+    network = data.get("network", [])
+    for dev in network:
+        dtype = dev.get("type", "")
+        if dtype == "wifi":
+            add_note("Wi-Fi detected; confirm firmware is available in NixOS (e.g., linux-firmware)")
+        elif dtype == "bluetooth":
+            add_note("Bluetooth detected; may need extra firmware or kernel config")
+
+    power = data.get("power", {})
+    if power.get("battery_present"):
+        add_note("Laptop battery detected; review power management profiles after install")
+
+    nix = data.get("nix", {})
+    if not nix.get("available"):
+        warnings.append("Nix is not installed; required to build or deploy this NixOS profile")
+
+    virt = data.get("virtualization_readiness", {})
+    if "/dev/kvm missing" in virt.get("kvm", ""):
+        warnings.append("/dev/kvm missing; the KVM demo will be slow or unavailable")
+    if "not available" in virt.get("libvirt", ""):
+        warnings.append("libvirt/virsh not available; cannot manage the persistent VM demo")
+
+    missing = data.get("missing_tools", [])
+    if missing:
+        warnings.append(f"Missing optional tools: {', '.join(missing)}")
+
+    if blockers:
+        return "BLOCKED", blockers, warnings, notes
+    if warnings:
+        return "WARN", blockers, warnings, notes
+    return "PASS", blockers, warnings, notes
+
+
+# ---------------------------------------------------------------------------
+# Output formatting
+# ---------------------------------------------------------------------------
+def build_report(redact: bool = True, no_redact_requested: bool = False) -> dict:
+    hostname = "unknown"
+    try:
+        hostname = os.uname().nodename
+    except AttributeError:
+        pass
+
+    data = {
+        "schema_version": SCHEMA_VERSION,
+        "scan_time": datetime.now(timezone.utc).isoformat(),
+        "hostname": hostname,
+        "redacted": redact,
+        "no_redact_requested": no_redact_requested,
+        "host": collect_host(),
+        "cpu": collect_cpu(),
+        "memory": collect_memory(),
+        "gpu": collect_gpu(),
+        "storage": collect_storage(),
+        "boot": collect_boot(),
+        "network": collect_network(),
+        "audio": collect_audio(),
+        "display": collect_display(),
+        "power": collect_power(),
+        "virtualization_readiness": collect_virtualization_readiness(),
+        "nix": collect_nix(),
+        "missing_tools": collect_missing_tools(),
+    }
+
+    verdict, blockers, warnings, notes = classify_risks(data)
+    data["scan_verdict"] = verdict
+    data["blockers"] = blockers
+    data["warnings"] = warnings
+    data["risk_notes"] = notes
+
+    if redact:
+        data = redact_value(data, hostname=hostname)
+
+    return data
+
+
+def format_text(data: dict) -> str:
+    lines: list[str] = []
+    lines.append("Hardware Compatibility Scan")
+    lines.append("===========================")
+    lines.append(f"Schema version:       {data['schema_version']}")
+    lines.append(f"Scan time:            {data['scan_time']}")
+    lines.append(f"Hostname:             {data.get('hostname', data.get('hostname_redacted', 'unknown'))}")
+    if data.get("no_redact_requested"):
+        lines.append("")
+        lines.append("WARNING: --no-redact was requested. This output contains machine identifiers.")
+        lines.append("         Do not share it without reviewing first.")
+    lines.append("")
+    lines.append(f"Scan verdict:         {data['scan_verdict']}")
+    if data["blockers"]:
+        lines.append("Blockers:")
+        for b in data["blockers"]:
+            lines.append(f"  - {b}")
+    if data["warnings"]:
+        lines.append("Warnings:")
+        for w in data["warnings"]:
+            lines.append(f"  - {w}")
+    if data["risk_notes"]:
+        lines.append("Risk notes:")
+        for n in data["risk_notes"]:
+            lines.append(f"  - {n}")
+
+    host = data["host"]
+    lines.append("")
+    lines.append("Host")
+    lines.append("----")
+    lines.append(f"OS:                   {host['os']}")
+    lines.append(f"Kernel:               {host['kernel']}")
+    lines.append(f"Architecture:         {host['arch']}")
+
+    cpu = data["cpu"]
+    lines.append("")
+    lines.append("CPU")
+    lines.append("---")
+    lines.append(f"Model:                {cpu['model']}")
+    lines.append(f"Architecture:         {cpu['architecture']}")
+    lines.append(f"Virtualization:       {cpu['virtualization']}")
+    if cpu["flags"]:
+        lines.append(f"Virt flags:           {', '.join(cpu['flags'])}")
+
+    mem = data["memory"]
+    lines.append("")
+    lines.append("Memory")
+    lines.append("------")
+    lines.append(f"Total RAM:            {mem['total_human']}")
+
+    lines.append("")
+    lines.append("GPU")
+    lines.append("---")
+    if data["gpu"]:
+        for g in data["gpu"]:
+            lines.append(f"Vendor:               {g['vendor']}")
+            lines.append(f"Model:                {g['model']}")
+            lines.append(f"Driver note:          {g['driver_note']}")
+    else:
+        lines.append("No GPU detected")
+
+    lines.append("")
+    lines.append("Storage")
+    lines.append("-------")
+    if data["storage"]:
+        for d in data["storage"]:
+            lines.append(f"{d['name']:20s} {d['size_human']:10s} {d['type']}  rot={d['rotational']}")
+            for signal in d.get("risk_signals", []):
+                lines.append(f"                     risk: {signal}")
+    else:
+        lines.append("No storage devices detected")
+
+    boot = data["boot"]
+    lines.append("")
+    lines.append("Boot")
+    lines.append("----")
+    lines.append(f"Mode:                 {boot['mode']}")
+    lines.append(f"Secure Boot:          {boot['secure_boot']}")
+    lines.append(f"TPM:                  {boot['tpm']}")
+
+    lines.append("")
+    lines.append("Network")
+    lines.append("-------")
+    if data["network"]:
+        for n in data["network"]:
+            lines.append(f"{n['type']:10s} {n['name']:16s} state={n['state']}")
+    else:
+        lines.append("No network devices detected")
+
+    audio = data["audio"]
+    lines.append("")
+    lines.append("Audio")
+    lines.append("-----")
+    lines.append(f"Status:               {audio['status']}")
+    for dev in audio.get("devices", []):
+        lines.append(f"  {dev}")
+
+    display = data["display"]
+    lines.append("")
+    lines.append("Display")
+    lines.append("-------")
+    lines.append(f"Status:               {display['status']}")
+    lines.append(f"Session type:         {display['session_type']}")
+    for dev in display.get("devices", []):
+        lines.append(f"  {dev}")
+
+    power = data["power"]
+    lines.append("")
+    lines.append("Power")
+    lines.append("-----")
+    lines.append(f"Battery present:      {power['battery_present']}")
+    for bat in power.get("batteries", []):
+        lines.append(f"  {bat['name']} {bat['type']} capacity={bat['capacity']} status={bat['status']}")
+
+    virt = data["virtualization_readiness"]
+    lines.append("")
+    lines.append("Virtualization readiness")
+    lines.append("------------------------")
+    lines.append(f"KVM:                  {virt['kvm']}")
+    lines.append(f"libvirt:              {virt['libvirt']}")
+    lines.append(f"Note:                 {virt['nested_virt_note']}")
+
+    nix = data["nix"]
+    lines.append("")
+    lines.append("Nix")
+    lines.append("---")
+    lines.append(f"Available:            {nix['available']}")
+    lines.append(f"Version:              {nix['version']}")
+
+    if data["missing_tools"]:
+        lines.append("")
+        lines.append("Missing optional tools")
+        lines.append("----------------------")
+        for tool in data["missing_tools"]:
+            lines.append(f"  - {tool}")
+
+    lines.append("")
+    lines.append("Privacy")
+    lines.append("-------")
+    if data["redacted"]:
+        lines.append("Machine-identifying strings have been redacted by default.")
+        lines.append("Run with --no-redact only if you need identifiers for your own debugging.")
+    else:
+        lines.append("WARNING: output is NOT redacted.")
+
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Collect non-secret hardware facts and classify NixOS migration risk.",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output machine-readable JSON (default is human-readable text).",
+    )
+    parser.add_argument(
+        "--no-redact",
+        action="store_true",
+        help="Include machine-identifying strings. A warning is added to the output.",
+    )
+    args = parser.parse_args(argv)
+
+    if sys.platform != "linux":
+        msg = {
+            "schema_version": SCHEMA_VERSION,
+            "scan_verdict": "BLOCKED",
+            "blockers": [f"Unsupported platform: {sys.platform}"],
+            "warnings": [],
+            "risk_notes": [],
+        }
+        if args.json:
+            print(json.dumps(msg, indent=2))
+        else:
+            print("ERROR: lennert-hw-scan only supports Linux.", file=sys.stderr)
+            print(json.dumps(msg, indent=2), file=sys.stderr)
+        return EXIT_FAIL
+
+    data = build_report(redact=not args.no_redact, no_redact_requested=args.no_redact)
+
+    if args.json:
+        print(json.dumps(data, indent=2))
+    else:
+        print(format_text(data), end="")
+
+    if data["scan_verdict"] == "BLOCKED":
+        return EXIT_FAIL
+    if data["scan_verdict"] == "WARN":
+        return EXIT_WARN
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

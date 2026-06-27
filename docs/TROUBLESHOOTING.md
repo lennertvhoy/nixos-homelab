@@ -320,7 +320,95 @@ This is expected. To verify the local restore drill works:
 lennert-backup-demo
 ```
 
-To silence the warning, configure a real backup target (tracked as backlog item BL-023). See [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md).
+To silence the warning, configure a real backup target (tracked as backlog item BL-028). See [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md).
+
+---
+
+## `lennert-hw-scan` reports missing optional tools
+
+**Symptom:** The scanner output lists tools under `Missing optional tools` and may show `scan_verdict: WARN`.
+
+**Cause:** The scanner uses common Linux utilities, but not every distro installs them by default. Missing tools reduce detail; they do not make the scan fail.
+
+**Fix:**
+
+On Fedora:
+
+```bash
+sudo dnf install pciutils usbutils util-linux iproute2 mokutil
+```
+
+On NixOS, `modules/lennert-cli/default.nix` installs these declaratively. If you run the script outside the NixOS configuration, use:
+
+```bash
+nix shell nixpkgs#pciutils nixpkgs#usbutils nixpkgs#util-linux nixpkgs#iproute2 nixpkgs#mokutil
+```
+
+---
+
+## `lennert-hw-scan` exits with code 1
+
+**Symptom:** Running `lennert-hw-scan` returns exit code `1`.
+
+**Cause:** Exit code `1` means the scan completed but found warnings or migration risk signals. This is intentional and common on real hardware. It is not a crash.
+
+**Fix:**
+
+Read the `Warnings:` and `Risk notes:` sections. Address blockers before any bare-metal attempt. Scripts that call the scanner should explicitly accept exit codes `0` and `1` as successful completion.
+
+---
+
+## `lennert-hw-scan` exits with code 2
+
+**Symptom:** Running `lennert-hw-scan` returns exit code `2`.
+
+**Cause:** Exit code `2` means the scan could not complete. Common causes:
+
+- Running on a non-Linux platform.
+- Missing required tooling to the point that no meaningful report can be produced.
+- Permission errors reading `/proc/cpuinfo` or other basic system files.
+
+**Fix:**
+
+Run on Linux. Verify basic commands work:
+
+```bash
+uname -m
+cat /proc/cpuinfo
+```
+
+If the problem persists, run with `--json` and inspect the `blockers` field.
+
+---
+
+## `lennert-hw-scan` shows `--no-redact` warning
+
+**Symptom:** Output contains a `WARNING: --no-redact was requested` banner.
+
+**Cause:** You passed `--no-redact`. This is intentional.
+
+**Fix:**
+
+If you did not mean to expose identifiers, remove `--no-redact`. If you do need unredacted output, review it before sharing and do not commit it.
+
+---
+
+## `lennert-doctor` reports `hardware compatibility` SKIP
+
+**Symptom:** `lennert-doctor` shows `hardware compatibility: SKIP`.
+
+**Cause:** `lennert-doctor` only runs the hardware scan on bare-metal or unknown-VM hosts. Inside the KVM demo VM, the check is intentionally skipped. On the host, SKIP means `lennert-hw-scan` is not on PATH and not found in the repo root, or the scan timed out after 15 seconds.
+
+**Fix:**
+
+On the host with the repo:
+
+```bash
+cd /home/ff/Documents/Projects/nixos-homelab
+scripts/bin/lennert-hw-scan --json
+```
+
+If the scanner is slow, check whether `lspci`, `ip`, or other probes hang. `lennert-doctor` uses a 15-second timeout to stay fast.
 
 ---
 

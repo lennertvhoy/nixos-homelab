@@ -4,6 +4,59 @@
 
 Use this file for dated session notes, verification summaries, and references to evidence artifacts.
 
+## 2026-06-27 - BL-023: Hardware compatibility scanner hardening
+
+**Type:** implementation / tests / docs
+**Status:** COMPLETE
+**Git Head:** 88e2adef3ffba82b159c55562221aa161d8f7864 (before this slice's commit)
+**Worktree:** dirty (scripts, fixtures, modules, docs, evidence, state files)
+
+### What changed
+- Rewrote `scripts/bin/lennert-hw-scan` as a self-contained Python 3 script using only the stdlib.
+  - CLI modes: default text, `--json`, `--no-redact` (with warning), `--help`.
+  - Exit codes: `0` = OK, `1` = warnings, `2` = true failure / unsupported environment.
+  - Stable JSON schema with `schema_version` field and migration risk classification:
+    `scan_verdict` (`PASS`/`WARN`/`BLOCKED`) plus `blockers`, `warnings`, `risk_notes`.
+  - Default redaction of MACs, serials, UUIDs, disk IDs, WWNs, by-id paths, and hostname.
+  - Coverage: CPU/virtualization, RAM, GPU/driver notes, storage risk signals, boot mode,
+    Secure Boot, TPM, redacted network, audio, display/session, battery, kernel/OS,
+    KVM/libvirt readiness, Nix availability, missing tools.
+- Added `scripts/test_hw_scan.py` with parser and redaction unit tests using `fixtures/hw_scan_fake/`.
+- Updated `scripts/test-vm-smoke.sh` to validate the scanner and accept exit code `1` as a warning.
+- Integrated best-effort hardware scan into `scripts/bin/lennert-doctor` with a 15-second timeout;
+  doctor stays fast and non-fragile.
+- Added `python3` to `modules/lennert-cli/default.nix` system packages so the script works inside
+  the NixOS VM from declarative packages.
+- Created `docs/HARDWARE_COMPATIBILITY.md` documenting the JSON schema, risk classification,
+  privacy behavior, VM-limited output, and troubleshooting.
+- Updated `docs/COMMANDS.md`, `docs/RELEASE.md`, and `docs/TROUBLESHOOTING.md` with scanner details.
+- Rebuilt persistent libvirt VM `ff-nixos-replica-vm-persistent` to pick up the new scanner.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`,
+  `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `make test-fast` passed 38/38.
+- `make test-vm-boot` passed 9/9 (includes `lennert-hw-scan --json` inside the ephemeral VM).
+- `nix flake check --no-build` passed.
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `python3 scripts/test_hw_scan.py` passed 14/14.
+- Host `lennert-hw-scan`: `scan_verdict` PASS, exit 0.
+- Host `lennert-hw-scan --json`: valid JSON, redacted, exit 0.
+- Persistent VM `lennert-hw-scan`: `scan_verdict` BLOCKED, exit 2 (expected VM limitations:
+  no nested virt flags, BIOS boot mode, < 8 GiB RAM, /dev/kvm missing).
+- Host `lennert-doctor`: `release_readiness` PASS, `hardware compatibility` OK.
+- Persistent VM `lennert-doctor`: `hardware compatibility` SKIP (not applicable inside demo VM).
+
+### Evidence
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/baseline-validation-summary.md`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/host-scan-redacted.txt`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/host-scan-redacted.json`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/vm-scan-redacted.txt`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/vm-scan-redacted.json`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/redaction-proof.txt`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/doctor-integration-proof.txt`
+- `Evidence/011-2026-06-27-bl023-hardware-compatibility-scanner/validation-logs.txt`
+
 ## 2026-06-27 - BL-022: Try-it / release path
 
 **Type:** implementation / docs / release foundation

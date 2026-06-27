@@ -2,23 +2,23 @@
 
 **Updated At:** 2026-06-27
 **Execution Mode:** bootstrap
-**Project State:** bl022_try_it_release_path_complete
+**Project State:** bl023_hardware_scanner_hardened
 **Public URL:** https://github.com/lennertvhoy/nixos-homelab
 
 ## Snapshot
 
-- BL-022 try-it / release path is complete: external contributors can clone, run `make test-fast`, `make build-vm`, and `make try-vm` to reach the persistent libvirt VM.
-- New docs: `docs/TRY_IT_IN_KVM.md`, `docs/RELEASE.md`, `docs/TROUBLESHOOTING.md`, `docs/BACKUP_RESTORE.md`, `docs/assets/README.md`; updated `README.md`, `docs/PERSISTENT_VM.md`, `docs/COMMANDS.md`.
-- New make targets: `try-vm`, `try-vm-start`, `try-vm-status`, `try-vm-stop`, `try-vm-reset` wrap the existing persistent VM scripts safely.
-- `lennert-doctor` now reports `release_readiness: PASS/WARN/BLOCKED/SKIP` plus blockers/warnings, and includes host/profile identity and libvirt/KVM host readiness checks.
-- Persistent VM `ff-nixos-replica-vm-persistent` was rebuilt with the new doctor; live GDM shows the current date/time (Jun 27 15:19). The earlier `Jun 20 00:09` screenshot is stale evidence.
-- Validation (fresh): `make test-fast` 35/35 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed, `check_state_docs.py --bootstrap-gate` passed.
-- Bare-metal activation remains guarded and blocked until Lennert explicitly approves it.
+- BL-023 hardware compatibility scanner is hardened: `lennert-hw-scan` is now a Python 3 script with stable JSON schema, redaction, and migration risk classification.
+- Scanner covers CPU/virt, RAM, GPU, storage, boot/Secure Boot/TPM, network, audio, display, battery, kernel/OS, KVM/libvirt, Nix, and missing tools.
+- Modes: default text, `--json`, `--no-redact` (with warning). Exit codes 0/1/2 mean OK/warnings/true failure.
+- `lennert-doctor` calls the scanner best-effort with a 15-second timeout; added `scripts/test_hw_scan.py`, fixtures, and smoke-test updates.
+- Added `docs/HARDWARE_COMPATIBILITY.md`; updated `docs/COMMANDS.md`, `docs/RELEASE.md`, `docs/TROUBLESHOOTING.md`.
+- Persistent VM was rebuilt with the new scanner; host scan verdict PASS, VM scan verdict BLOCKED (expected VM limits).
+- Validation (fresh): `make test-fast` 38/38, `make test-vm-boot` 9/9, `nix flake check --no-build`, `check_state_docs.py --bootstrap-gate`, `test_hw_scan.py` 14/14 all passed.
 
 ## Immediate Priorities
 
-1. Decide with the CTO lane whether the project is ready to switch from `bootstrap` to `operating` mode.
-2. Pick up BL-023 hardware compatibility scanner next.
+1. Review BL-023 evidence and StateDD updates.
+2. Pick up BL-024 install safety guardrails next.
 
 ## Active Blockers
 

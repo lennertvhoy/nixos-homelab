@@ -99,10 +99,35 @@ for cmd in lennert-system-about lennert-doctor lennert-hw-scan; do
   else
     fail "$cmd --help failed"
   fi
-  if "scripts/bin/$cmd" --json >/dev/null 2>&1; then
-    pass "$cmd --json works"
+
+  # lennert-hw-scan may exit 1 when it finds warnings; that is intentional.
+  if [[ "$cmd" == "lennert-hw-scan" ]]; then
+    hw_json_exit=0
+    hw_json_output=$("scripts/bin/$cmd" --json 2>/dev/null) || hw_json_exit=$?
+    if [[ "$hw_json_exit" -eq 0 || "$hw_json_exit" -eq 1 ]]; then
+      pass "$cmd --json works (exit $hw_json_exit)"
+    else
+      fail "$cmd --json failed unexpectedly (exit $hw_json_exit)"
+    fi
+    if echo "$hw_json_output" | python3 -c 'import sys,json; d=json.load(sys.stdin); assert "schema_version" in d; assert "scan_verdict" in d; assert "blockers" in d; assert "warnings" in d; assert "risk_notes" in d; assert "cpu" in d; assert "host" in d; print("structure ok")' >/dev/null 2>&1; then
+      pass "$cmd --json has required hardware scan fields"
+    else
+      fail "$cmd --json missing required hardware scan fields"
+    fi
+
+    hw_text_exit=0
+    "scripts/bin/$cmd" >/dev/null 2>&1 || hw_text_exit=$?
+    if [[ "$hw_text_exit" -eq 0 || "$hw_text_exit" -eq 1 ]]; then
+      pass "$cmd text mode works (exit $hw_text_exit)"
+    else
+      fail "$cmd text mode failed unexpectedly (exit $hw_text_exit)"
+    fi
   else
-    fail "$cmd --json failed"
+    if "scripts/bin/$cmd" --json >/dev/null 2>&1; then
+      pass "$cmd --json works"
+    else
+      fail "$cmd --json failed"
+    fi
   fi
 
   # Validate JSON structure for doctor.
@@ -119,6 +144,15 @@ if scripts/bin/lennert-first-run --dry-run >/dev/null 2>&1; then
   pass "lennert-first-run --dry-run works"
 else
   fail "lennert-first-run --dry-run failed"
+fi
+
+# Hardware scanner unit tests.
+echo ""
+echo "Checking hardware scanner tests..."
+if python3 scripts/test_hw_scan.py >/dev/null 2>&1; then
+  pass "scripts/test_hw_scan.py"
+else
+  fail "scripts/test_hw_scan.py"
 fi
 
 # StateDD hygiene check.

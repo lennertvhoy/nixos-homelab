@@ -1,0 +1,82 @@
+Hardware Compatibility Scan
+===========================
+Schema version:       1.0.0
+Scan time:            2026-06-27T15:21:34.364963+00:00
+Hostname:             <REDACTED:hostname>
+
+Scan verdict:         BLOCKED
+Blockers:
+  - CPU lacks hardware virtualization (vmx/svm); KVM demo cannot run
+  - Boot mode is BIOS; this NixOS profile expects UEFI for systemd-boot
+Warnings:
+  - Less than 8 GiB RAM; desktop experience may be constrained
+  - /dev/kvm missing; the KVM demo will be slow or unavailable
+
+Host
+----
+OS:                   NixOS 26.05 (Yarara)
+Kernel:               6.18.35
+Architecture:         x86_64
+
+CPU
+---
+Model:                AMD EPYC-Genoa Processor
+Architecture:         x86_64
+Virtualization:       no
+
+Memory
+------
+Total RAM:            2 GiB
+
+GPU
+---
+Vendor:               unknown
+Model:                Red Hat, Inc. Virtio 1.0 GPU
+Driver note:          virtio-pci
+
+Storage
+-------
+vda                  8G         disk  rot=1
+                     risk: review partitioning before bare-metal install
+
+Boot
+----
+Mode:                 BIOS
+Secure Boot:          mokutil not available
+TPM:                  not detected
+
+Network
+-------
+ethernet   eth0             state=UP
+ethernet   tailscale0       state=UNKNOWN
+
+Audio
+-----
+Status:               ALSA kernel devices present
+  0 [Intel          ]: HDA-Intel - HDA Intel
+
+Display
+-------
+Status:               display session: unknown
+Session type:         unknown
+
+Power
+-----
+Battery present:      False
+
+Virtualization readiness
+------------------------
+KVM:                  /dev/kvm missing
+libvirt:              virsh qemu:///session reachable
+Note:                 running inside kvm; nested KVM details may be limited
+
+Nix
+---
+Available:            True
+Version:              2.34.7
+
+Privacy
+-------
+Machine-identifying strings have been redacted by default.
+Run with --no-redact only if you need identifiers for your own debugging.
+vm text exit: 2

@@ -519,6 +519,59 @@ else
   run_check "StateDD consistency" "SKIP" "repo root not found; run inside the project"
 fi
 
+# 21. Hardware compatibility scan (best-effort; host/VM-other only)
+hw_scan_status="SKIP"
+hw_scan_detail=""
+hw_scan_verdict="SKIP"
+hw_scan_blockers=()
+hw_scan_warnings=()
+if [[ "$VM_MODE" == "bare-metal" || "$VM_MODE" == "vm-other" ]]; then
+  hw_scan_cmd=""
+  if command -v lennert-hw-scan >/dev/null 2>&1; then
+    hw_scan_cmd="lennert-hw-scan"
+  elif [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/bin/lennert-hw-scan" ]]; then
+    hw_scan_cmd="$REPO_ROOT/scripts/bin/lennert-hw-scan"
+  fi
+
+  if [[ -n "$hw_scan_cmd" ]]; then
+    hw_scan_json=""
+    hw_scan_exit=0
+    # Use timeout to keep doctor fast even if a hardware probe hangs.
+    hw_scan_json=$(timeout 15s "$hw_scan_cmd" --json 2>/dev/null) || hw_scan_exit=$?
+    if [[ "$hw_scan_exit" -eq 124 ]]; then
+      hw_scan_status="SKIP"
+      hw_scan_detail="hardware scanner timed out after 15s"
+    elif [[ -n "$hw_scan_json" ]]; then
+      hw_scan_verdict=$(echo "$hw_scan_json" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("scan_verdict","SKIP"))' 2>/dev/null || echo SKIP)
+      mapfile -t hw_scan_blockers < <(echo "$hw_scan_json" | python3 -c 'import sys,json; print("\n".join(json.load(sys.stdin).get("blockers",[])))' 2>/dev/null)
+      mapfile -t hw_scan_warnings < <(echo "$hw_scan_json" | python3 -c 'import sys,json; print("\n".join(json.load(sys.stdin).get("warnings",[])))' 2>/dev/null)
+      if [[ "$hw_scan_verdict" == "PASS" ]]; then
+        hw_scan_status="OK"
+        hw_scan_detail="hardware scan passed"
+      elif [[ "$hw_scan_verdict" == "WARN" ]]; then
+        hw_scan_status="WARN"
+        hw_scan_detail="hardware scan reported warnings"
+      elif [[ "$hw_scan_verdict" == "BLOCKED" ]]; then
+        hw_scan_status="WARN"
+        hw_scan_detail="hardware scan reported blockers for bare-metal migration"
+      else
+        hw_scan_status="SKIP"
+        hw_scan_detail="hardware scan returned unknown verdict"
+      fi
+    else
+      hw_scan_status="SKIP"
+      hw_scan_detail="hardware scanner produced no output"
+    fi
+  else
+    hw_scan_status="SKIP"
+    hw_scan_detail="lennert-hw-scan not available"
+  fi
+else
+  hw_scan_status="SKIP"
+  hw_scan_detail="hardware scan not applicable inside the KVM demo VM"
+fi
+run_check "hardware compatibility" "$hw_scan_status" "$hw_scan_detail"
+
 # ------------------------------------------------------------------------------
 # Release readiness assessment
 # ------------------------------------------------------------------------------
@@ -560,6 +613,17 @@ else
   if [[ "$(get_check_status "disk space")" == "WARN" ]]; then
     release_blockers+=("disk space critically low")
   fi
+
+  # Hardware scan blockers/warnings affect future bare-metal safety, not the
+  # current VM demo. Treat them as release warnings so they stay visible.
+  if [[ "$hw_scan_status" == "WARN" ]]; then
+    release_warnings+=("hardware compatibility: ${hw_scan_detail}")
+  fi
+  for b in "${hw_scan_blockers[@]}"; do
+    if [[ -n "$b" ]]; then
+      release_warnings+=("hardware blocker: ${b}")
+    fi
+  done
 
   # Warnings: important but not release-blocking on their own.
   if [[ "$(get_check_status "backup status")" == "WARN" ]]; then

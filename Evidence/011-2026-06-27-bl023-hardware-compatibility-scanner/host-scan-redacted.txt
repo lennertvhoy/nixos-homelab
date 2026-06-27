@@ -1,0 +1,97 @@
+Hardware Compatibility Scan
+===========================
+Schema version:       1.0.0
+Scan time:            2026-06-27T15:21:23.982638+00:00
+Hostname:             <REDACTED:hostname>
+
+Scan verdict:         PASS
+Risk notes:
+  - AMD GPU detected; mesa drivers usually work out of the box
+  - Wi-Fi detected; confirm firmware is available in NixOS (e.g., linux-firmware)
+
+Host
+----
+OS:                   Fedora Linux 44 (Workstation Edition)
+Kernel:               7.0.12-201.fc44.x86_64
+Architecture:         x86_64
+
+CPU
+---
+Model:                AMD Ryzen 9 7900X3D 12-Core Processor
+Architecture:         x86_64
+Virtualization:       yes
+Virt flags:           svm
+
+Memory
+------
+Total RAM:            30 GiB
+
+GPU
+---
+Vendor:               AMD
+Model:                Radeon RX 7700 XT / 7800 XT
+Driver note:          amdgpu
+Vendor:               AMD
+Model:                Raphael
+Driver note:          amdgpu
+
+Storage
+-------
+zram0                8G         disk  rot=0
+                     risk: zram block device; not a physical install target
+nvme0n1              1.8T       disk  rot=0
+                     risk: review partitioning before bare-metal install
+
+Boot
+----
+Mode:                 UEFI
+Secure Boot:          disabled
+TPM:                  device present
+
+Network
+-------
+ethernet   enp14s0          state=UP
+wifi       wlp15s0          state=UP
+ethernet   tailscale0       state=UNKNOWN
+ethernet   podman0          state=UP
+ethernet   veth0@if2        state=UP
+ethernet   veth1@if2        state=UP
+ethernet   veth2@if2        state=UP
+ethernet   virbr2           state=DOWN
+ethernet   virbr1           state=DOWN
+ethernet   virbr0           state=DOWN
+
+Audio
+-----
+Status:               pipewire/pulseaudio (pactl available)
+  0 [C615           ]: USB-Audio - HD Webcam C615
+  1 [HDMI           ]: HDA-Intel - HDA ATI HDMI
+  2 [Generic        ]: HDA-Intel - HD-Audio Generic
+  3 [Generic_1      ]: HDA-Intel - HD-Audio Generic
+
+Display
+-------
+Status:               xrandr available (wayland)
+Session type:         wayland
+  DP-1
+
+Power
+-----
+Battery present:      False
+
+Virtualization readiness
+------------------------
+KVM:                  /dev/kvm present
+libvirt:              virsh qemu:///session reachable
+Note:                 host is bare metal or unknown hypervisor
+
+Nix
+---
+Available:            True
+Version:              2.34.7
+
+Privacy
+-------
+Machine-identifying strings have been redacted by default.
+Run with --no-redact only if you need identifiers for your own debugging.
+host text exit: 0

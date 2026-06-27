@@ -88,28 +88,39 @@ Inside the persistent VM, `release_readiness` is `SKIP` because the repository r
 
 ### `lennert-hw-scan`
 
-Collect non-secret hardware facts. Stays local; no uploads.
+Collect non-secret hardware facts and classify migration risk for the NixOS profile. Stays local; no uploads. Redacts MAC addresses, serial numbers, UUIDs, disk IDs, WWNs, by-id paths, and the hostname by default.
 
 ```bash
-lennert-hw-scan
-lennert-hw-scan --json
+lennert-hw-scan              # human-readable report, redacted
+lennert-hw-scan --json       # machine-readable JSON, redacted
+lennert-hw-scan --no-redact  # include identifiers; prints a warning
 lennert-hw-scan --help
 ```
 
+Exit codes:
+
+- `0` — scan completed, no major blockers.
+- `1` — scan completed with warnings or migration risk signals (expected on many real machines).
+- `2` — scan failed due to missing required tooling or unsupported environment.
+
 Reports:
 
-- CPU model, architecture, and virtualization support
-- memory
-- GPU
-- disks
-- network interfaces and Wi-Fi
-- Bluetooth
-- audio
-- webcam
-- displays
-- battery / laptop state
-- secure boot state
-- input devices
+- CPU model/family, architecture, and virtualization support
+- RAM
+- GPU vendor/model and driver implications
+- storage devices, sizes, types, and encryption/partitioning risk signals
+- boot mode (UEFI/BIOS), Secure Boot status, TPM presence
+- network devices (Ethernet/Wi-Fi/Bluetooth), redacted
+- audio devices
+- display/session-relevant hardware
+- laptop battery/power profile signals
+- kernel version and host OS
+- KVM/libvirt readiness
+- Nix availability/version
+- missing tool diagnostics
+- migration risk verdict (`PASS`/`WARN`/`BLOCKED`) with blockers, warnings, and risk notes
+
+See [docs/HARDWARE_COMPATIBILITY.md](HARDWARE_COMPATIBILITY.md) for the JSON schema, risk classification, and privacy notes.
 
 ### `lennert-first-run`
 

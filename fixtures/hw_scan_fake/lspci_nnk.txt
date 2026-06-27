@@ -1,0 +1,13 @@
+00:00.0 Host bridge [0600]: FakeChip Host Bridge [1234:5678]
+00:02.0 VGA compatible controller [0300]: NVIDIA Corporation GA106 [GeForce RTX 3060] [10de:2503] (rev a1)
+	Subsystem: NVIDIA Corporation Device [10de:2503]
+	Kernel driver in use: nvidia
+	Kernel modules: nvidia_drm, nvidia
+00:14.0 Network controller [0280]: Intel Corporation Wi-Fi 6 AX200 [8086:2723] (rev 1a)
+	Subsystem: Intel Corporation Wi-Fi 6 AX200 [8086:0024]
+	Kernel driver in use: iwlwifi
+	Kernel modules: iwlwifi
+01:00.0 Non-Volatile memory controller [0108]: Samsung Electronics Co Ltd NVMe SSD Controller SM981/PM981/PM983 [144d:a808]
+	Subsystem: Samsung Electronics Co Ltd Device [144d:a801]
+	Kernel driver in use: nvme
+	Kernel modules: nvme

@@ -35,6 +35,7 @@ in
       util-linux
       iproute2
       lshw
+      python3
     ];
 
     environment.etc."lennertnixos/profile".text = config.lennertnixos.profile;
