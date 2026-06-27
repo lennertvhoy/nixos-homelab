@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: 5270e3433a1949bd53b53ea3d63090fe4a1f750d
+    head: be1fac6f963532504c97dc47bf81c98cbeece6d7
 
   operating_mode:
     status: observed
@@ -74,7 +74,7 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: 5270e3433a1949bd53b53ea3d63090fe4a1f750d
+    head: be1fac6f963532504c97dc47bf81c98cbeece6d7
     process_or_container: |
       Persistent libvirt VM ff-nixos-replica-vm-persistent (running, SSH on
       localhost:2223, SPICE 127.0.0.1:5900) and ephemeral build-vm
