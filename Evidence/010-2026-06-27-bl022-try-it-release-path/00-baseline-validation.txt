@@ -1,0 +1,28 @@
+=== Baseline validation summary ===
+Repo: /home/ff/Documents/Projects/nixos-homelab
+Date: 2026-06-27T15:37:36+02:00
+
+git status --porcelain:
+ M Makefile
+ M README.md
+ M STATUS.md
+ M docs/COMMANDS.md
+ M docs/PERSISTENT_VM.md
+ M docs/TRY_IT_IN_KVM.md
+ M scripts/bin/lennert-doctor
+ M scripts/test-vm-smoke.sh
+?? Evidence/010-2026-06-27-bl022-try-it-release-path/
+?? docs/BACKUP_RESTORE.md
+?? docs/RELEASE.md
+?? docs/TROUBLESHOOTING.md
+?? docs/assets/
+
+HEAD: 3ef454c7fda6e0d82b5282a4e2511fcc0e55e1ea
+origin/main: 3ef454c7fda6e0d82b5282a4e2511fcc0e55e1ea
+
+make test-fast: PASS 35/35
+make test-vm-boot: PASS 9/9
+nix flake check --no-build: PASS
+check_state_docs.py --bootstrap-gate: PASS
+make vm-persistent-status: works
+virsh list --all: shows ff-nixos-replica-vm-persistent running

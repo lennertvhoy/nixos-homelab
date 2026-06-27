@@ -1,0 +1,41 @@
+=== Host doctor release-readiness ===
+Lennert's NixOS Edition — Doctor Report
+==============================
+Overall:  BLOCKED
+VM mode:  vm-other (virtualized (vm-other))
+
+Status     Check                  Detail
+OK         flake health           nix flake check --no-build passed in /home/ff/Documents/Projects/nixos-homelab
+SKIP       NixOS generation       nixos-version not available (not NixOS or not in PATH)
+WARN       host identity          hostname is ff-fedora; expected ff-nixos-replica-vm
+SKIP       host/profile identity  no /etc/lennertnixos/profile (test VM)
+OK         VM mode                virtualized (vm-other)
+OK         internet               reachable https://nixos.org
+OK         disk space             / is 40% full
+OK         clock/time sync        timezone Europe/Brussels; time 2026-06-27T15:38:01+02:00; NTP daemon active
+OK         required commands      git, gh, podman, flatpak, tailscale, ssh, sshd available
+OK         container stack        podman 5.8.2 rootless ready
+SKIP       VM/KVM readiness       could not determine virtualization state
+OK         libvirt/KVM host readiness virsh can connect to qemu:///session
+OK         Tailscale              tailscale 1.98.4 installed and authenticated
+OK         GitHub auth            gh auth status succeeded
+OK         Flatpak/Flathub        flatpak 1.18.0, flathub remote present
+OK         Steam/GPU/Vulkan       Steam present; GPU/Vulkan validation may need bare metal
+OK         SSH                    sshd is active
+OK         first-run onboarding   git identity set ssh key present gh authed tailscale up flathub ready
+SKIP       backup status          lennert-backup-status not available
+OK         update workflow        docs/UPDATE_AND_MAINTENANCE.md and make targets present
+OK         VM boot test           scripts/test-vm-boot.sh available; run make test-vm-boot
+OK         persistent VM          make vm-persistent-start to open the manual test VM
+BLOCKED    safety guardrails      no approval file; make switch/install-baremetal/format-disk are refused
+OK         StateDD consistency    StateDD files present in /home/ff/Documents/Projects/nixos-homelab
+
+Release readiness: PASS
+
+
+Notes
+-----
+- MANUAL items require you to run a command or make a choice.
+- BLOCKED items are guarded by design (bare metal, backups) or not yet configured.
+- SKIP items mean the check could not run on this host; that is normal on non-NixOS hosts.
+- Run with --json for machine-readable output.

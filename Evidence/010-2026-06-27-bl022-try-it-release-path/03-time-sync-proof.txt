@@ -1,0 +1,13 @@
+=== Live time-sync proof ===
+GDM screenshot: gdm-time.png shows Jun 27 15:19
+
+SSH/timedatectl inside VM:
+2026-06-27T15:37:53+02:00
+---
+               Local time: Sat 2026-06-27 15:37:53 CEST
+           Universal time: Sat 2026-06-27 13:37:53 UTC
+                 RTC time: Sat 2026-06-27 13:37:53
+                Time zone: Europe/Brussels (CEST, +0200)
+System clock synchronized: no
+              NTP service: n/a
+          RTC in local TZ: no

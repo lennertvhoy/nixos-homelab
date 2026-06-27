@@ -39,36 +39,54 @@ It is not a turn-key Linux distribution for beginners, and it is not a generic N
 - **Rollback:** every `nixos-rebuild` keeps the previous generation as a boot entry.
 - **Shareable:** the flake input pins are locked in `flake.lock`, so others can evaluate the same configuration without guessing channels.
 
-## 4. What can someone try today?
+## 4. Quick start: try it in KVM
+
+The fastest way to see the system:
+
+```bash
+git clone https://github.com/lennertvhoy/nixos-homelab.git /home/ff/Documents/Projects/nixos-homelab
+cd /home/ff/Documents/Projects/nixos-homelab
+make test-fast       # fast host-side validation
+make build-vm        # build the KVM demo VM
+make try-vm          # create, start, and show status of the persistent VM
+```
+
+Then open `virt-manager`, double-click `ff-nixos-replica-vm-persistent`, and log in as user `ff` with the initial password `changeme`. SSH is also available on port `2223`:
+
+```bash
+ssh -p 2223 ff@localhost
+```
+
+For the full walkthrough, prerequisites, and troubleshooting, see [docs/TRY_IT_IN_KVM.md](docs/TRY_IT_IN_KVM.md).
+
+## 5. What can someone try today?
 
 Build and run the KVM demo in a few commands:
 
 ```bash
 make build-vm   # or: nixos-rebuild build-vm --flake .#ff-nixos-replica-vm
-make run-vm     # or: ./scripts/run-vm-desktop.sh
+make try-vm     # create, start, and status of the persistent VM
 ```
 
-Then log in as user `ff` with the initial password `changeme` and open a terminal.
+The persistent VM keeps your changes across reboots, so it is the best place to run `lennert-doctor`, `lennert-first-run --dry-run`, and manual desktop checks.
 
-For nested-virtualization passthrough:
-
-```bash
-make run-vm-nested   # or: ./scripts/run-vm-nested.sh
-```
-
-For SSH-only access:
+The original ephemeral runner scripts are still available for quick scripted tests:
 
 ```bash
-make run-vm-ssh      # or: ./scripts/run-vm-ssh.sh
+make run-vm          # launch the VM with desktop/VNC mode
+make run-vm-nested   # launch the VM with nested-virt CPU passthrough
+make run-vm-ssh      # launch the VM headless with SSH forwarding only
 ssh -p 2222 ff@localhost
 ```
 
-## 5. How to build the VM
+## 6. How to build the VM
 
 Requires the Nix package manager with flakes enabled:
 
 ```bash
 nix --version                     # needs 2.34+ with flakes
+make build-vm
+# or explicitly:
 nixos-rebuild build-vm --flake .#ff-nixos-replica-vm
 ```
 
@@ -80,7 +98,32 @@ nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm
 
 The build produces a `./result` symlink that contains the VM runner.
 
-## 6. How to run the VM
+## 7. How to run the VM
+
+### Persistent virt-manager VM (recommended for manual testing)
+
+```bash
+make try-vm
+```
+
+This builds the VM, creates the persistent libvirt domain `ff-nixos-replica-vm-persistent`, starts it, and prints status. See [docs/PERSISTENT_VM.md](docs/PERSISTENT_VM.md) for the full manual test checklist.
+
+Access paths:
+
+- Graphical desktop: open `virt-manager` and double-click `ff-nixos-replica-vm-persistent` (SPICE display)
+- SSH: `ssh -p 2223 ff@localhost` (password: `changeme`)
+- SPICE direct: `spice://127.0.0.1:5900`
+
+Lifecycle aliases:
+
+| Command | Purpose |
+|---|---|
+| `make try-vm-start` | Start the persistent VM and wait for SSH |
+| `make try-vm-status` | Show VM state and access paths |
+| `make try-vm-stop` | Gracefully shut down the VM |
+| `make try-vm-reset` | Stop, delete, recreate, and start the VM (asks for `reset` confirmation) |
+
+### Ephemeral build-vm runner
 
 ```bash
 ./scripts/run-vm-desktop.sh
@@ -97,7 +140,7 @@ Other launch modes:
 | `scripts/run-vm-ssh.sh` | Headless with SSH only |
 | `scripts/run-vm-headless.sh` | Headless with VNC and monitor socket |
 
-## 7. How to run nested-virt mode
+## 8. How to run nested-virt mode
 
 ```bash
 make run-vm-nested
@@ -115,18 +158,18 @@ qemu-system-x86_64 --version
 
 See [Evidence/002-2026-06-20-bl006-nested-virtualization-parity/](Evidence/002-2026-06-20-bl006-nested-virtualization-parity/) for the original nested-virt proof.
 
-## 8. Command suite and local docs portal
+## 9. Command suite and local docs portal
 
 After booting the VM (or on a NixOS host with the `lennert-cli` module enabled), these commands are available:
 
 ```bash
 lennert-system-about      # system summary
-lennert-doctor            # health check report
+lennert-doctor            # health check report, including release_readiness verdict
 lennert-hw-scan           # hardware compatibility scan
 lennert-first-run         # first-run setup wizard
 ```
 
-Run with `--help` for usage and `--json` for machine-readable output where supported.
+Run with `--help` for usage and `--json` for machine-readable output where supported. `lennert-doctor` reports a `release_readiness` verdict of `PASS`, `WARN`, `BLOCKED`, or `SKIP` plus blockers and warnings.
 
 Serve the documentation locally:
 
@@ -136,7 +179,7 @@ make docs-portal
 
 Then open <http://127.0.0.1:8088>.
 
-## 9. What is included
+## 10. What is included
 
 - **modules/desktop/** — GNOME, fonts, themes, browsers, terminal
 - **modules/devtools/** — common dev CLI tools and agent runtimes
@@ -150,7 +193,7 @@ Then open <http://127.0.0.1:8088>.
 - **hosts/ff-baremetal/** — guarded future bare-metal host (placeholder)
 - **scripts/** — reproducible VM launch scripts
 
-## 10. What is deliberately excluded
+## 11. What is deliberately excluded
 
 Nothing private is copied into the shareable flake:
 
@@ -165,7 +208,7 @@ Nothing private is copied into the shareable flake:
 
 See [docs/SECRETS_AND_PERSONAL_STATE.md](docs/SECRETS_AND_PERSONAL_STATE.md) for the boundary between shareable configuration and private setup.
 
-## 11. What requires manual authentication
+## 12. What requires manual authentication
 
 | Service | State in flake | Manual step required |
 | --- | --- | --- |
@@ -173,11 +216,12 @@ See [docs/SECRETS_AND_PERSONAL_STATE.md](docs/SECRETS_AND_PERSONAL_STATE.md) for
 | GitHub CLI | package installed | `gh auth login` |
 | Git credentials | git config present | user provides credentials or SSH key |
 | Browser sync | package installed | sign in to Chrome/Firefox sync |
+| Flatpak / Flathub | package installed | `flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo` |
 | Cloud SDKs | not installed by default | install and authenticate manually |
 | Proprietary AI CLIs | not installed by default | install and authenticate manually |
 | Steam | package installed | sign in to Steam manually |
 
-## 12. Maintenance workflow
+## 13. Maintenance workflow
 
 Keep the system up to date safely:
 
@@ -189,9 +233,9 @@ make update-test-vm    # boot the VM and run inside-VM checks
 make update-promote    # print the promotion checklist (does not push)
 ```
 
-Rollback paths are documented in [docs/BACKUP_AND_ROLLBACK.md](docs/BACKUP_AND_ROLLBACK.md) and [docs/UPDATE_AND_MAINTENANCE.md](docs/UPDATE_AND_MAINTENANCE.md).
+Backup/restore foundations and rollback paths are documented in [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md), [docs/BACKUP_AND_ROLLBACK.md](docs/BACKUP_AND_ROLLBACK.md), and [docs/UPDATE_AND_MAINTENANCE.md](docs/UPDATE_AND_MAINTENANCE.md).
 
-## 13. What is not yet finished
+## 14. What is not yet finished
 
 - Gaming/GPU validation is partial: packages are present but real Proton/controller performance needs bare-metal testing.
 - Flathub remote is not pre-configured.
@@ -204,7 +248,7 @@ Rollback paths are documented in [docs/BACKUP_AND_ROLLBACK.md](docs/BACKUP_AND_R
 
 See [BACKLOG.md](BACKLOG.md) and [NEXT_ACTIONS.md](NEXT_ACTIONS.md) for active work.
 
-## 13. Why bare-metal activation is guarded
+## 15. Why bare-metal activation is guarded
 
 The `ff-baremetal` host exists only as a placeholder. Activating this configuration on a physical machine means disk partitioning, bootloader installation, and potential data loss. That path is blocked until:
 

@@ -10,15 +10,22 @@ This backlog tracks the evolution of a shareable, flake-first NixOS configuratio
 
 ## NOW
 
-- [BL-022] **Try-it / release path** — clone/build/run guide, GitHub release plan, future QCOW2 or ISO plan, screenshots/demo assets, troubleshooting. *(foundation: docs updated; release artifacts not yet built)*
+- [BL-023] **Hardware compatibility scanner** — CPU virtualization, GPU, Wi-Fi, Bluetooth, audio, webcam, disks, secure boot, battery/laptop state, monitors/refresh rate, input devices. *(foundation: lennert-hw-scan script)*
 
 ## NEXT
 
 The remaining value features identified for the shareable NixOS Edition.
 
-- [BL-021] **Doctor / health-check command** — flake health, NixOS generation, internet, disk space, Podman, Tailscale, GitHub auth, Flatpak/Flathub, Steam/GPU/Vulkan, SSH, backup status, bare-metal guard status. *(foundation: lennert-doctor script)*
-- [BL-022] **Try-it / release path** — clone/build/run guide, GitHub release plan, future QCOW2 or ISO plan, screenshots/demo assets, troubleshooting. *(foundation: docs updated; release artifacts not yet built)*
-- [BL-023] **Hardware compatibility scanner** — CPU virtualization, GPU, Wi-Fi, Bluetooth, audio, webcam, disks, secure boot, battery/laptop state, monitors/refresh rate, input devices. *(foundation: lennert-hw-scan script)*
+- [BL-024] **Install safety guardrails** — make build-vm allowed, make run-vm allowed, make switch blocked by default, bare-metal install requires explicit approval file, disk formatting forbidden unless approved, dangerous commands documented and guarded. *(foundation: Makefile guardrails + approval-file policy)*
+- [BL-025] **Local documentation portal** — local static docs server or generated site covering getting started, installed features, update instructions, containers, Tailscale, AI tools, recovery, known limitations, secrets boundary. *(foundation: scripts/serve-docs.py + make docs-portal)*
+- [BL-026] **Secret onboarding framework** — SSH key setup, gh auth, Tailscale auth, Bitwarden/Vaultwarden notes, sops-nix or agenix placeholder, cloud CLI auth checklist, AI provider auth checklist, wipe credentials guide. *(foundation: docs/SECRET_ONBOARDING.md)*
+- [BL-027] **Classroom / trainer mode** — presentation tools, OBS/screen recording, annotation tools, packet/networking tools, terminal zoom/readability, demo reset scripts, student-safe sandbox, local Markdown notes, example labs. *(foundation: docs/TRAINER_MODE.md)*
+- [BL-028] **Homelab admin mode** — nmap, dig/bind tools, mtr, tcpdump, iperf3, sshfs, rclone, restic/kopia/borg candidate, ansible, opentofu/terraform, kubectl/helm optional, Tailscale-first admin docs. *(foundation: docs/HOMELAB_ADMIN_MODE.md + homelab-admin profile packages)*
+- [BL-029] **Local AI workstation mode** — Ollama or llama.cpp path, Python ML/dev basics, ROCm/CUDA detection docs, Jupyter or VSCode notebooks, OpenAI/Anthropic/Gemini/Kimi manual-auth docs, agent CLI install notes, local model storage policy, GPU capability checker. *(foundation: docs/AI_WORKSTATION_MODE.md)*
+- [BL-030] **Data sync and personal files strategy** — Syncthing, rclone, Nextcloud, Google Drive notes, backup folder conventions, Documents/Projects layout, Downloads cleanup, dotfiles separation, large media exclusion. *(foundation: docs/DATA_SYNC_AND_FILES.md)*
+- [BL-031] **Accessibility / readability defaults** — larger terminal font option, high contrast option, reduced animations, read-aloud/TTS tools, screen magnifier, keyboard-only usability, Belgian keyboard defaults, Dutch/English language choices. *(foundation: docs/ACCESSIBILITY.md)*
+- [BL-032] **system-about / explain-my-system command** — system name/version, NixOS version, enabled profile, installed modules, update instructions, docs portal link, doctor command, manual/private status, support/debug info. *(foundation: lennert-system-about script)*
+- **Real backup target** — choose and configure an external restic target, integrate it into the NixOS configuration, and complete a real restore drill. *(tracked as follow-up work after BL-022; may become BL-024 or a sub-item of BL-028)*
 - [BL-024] **Install safety guardrails** — make build-vm allowed, make run-vm allowed, make switch blocked by default, bare-metal install requires explicit approval file, disk formatting forbidden unless approved, dangerous commands documented and guarded. *(foundation: Makefile guardrails + approval-file policy)*
 - [BL-025] **Local documentation portal** — local static docs server or generated site covering getting started, installed features, update instructions, containers, Tailscale, AI tools, recovery, known limitations, secrets boundary. *(foundation: scripts/serve-docs.py + make docs-portal)*
 - [BL-026] **Secret onboarding framework** — SSH key setup, gh auth, Tailscale auth, Bitwarden/Vaultwarden notes, sops-nix or agenix placeholder, cloud CLI auth checklist, AI provider auth checklist, wipe credentials guide. *(foundation: docs/SECRET_ONBOARDING.md)*
@@ -31,6 +38,7 @@ The remaining value features identified for the shareable NixOS Edition.
 
 ## DONE
 
+- [BL-022] **Try-it / release path** — clone/build/run guide (`docs/TRY_IT_IN_KVM.md`), GitHub release plan (`docs/RELEASE.md`), troubleshooting guide (`docs/TROUBLESHOOTING.md`), backup/restore foundation skeleton (`docs/BACKUP_RESTORE.md`), screenshot conventions (`docs/assets/README.md`), `make try-vm-*` aliases, `lennert-doctor` `release_readiness` verdict, persistent VM evidence with current GDM time. Verified `make test-fast` 35/35, `make test-vm-boot` 9/9, `nix flake check --no-build`, and `check_state_docs.py --bootstrap-gate`.
 - [BL-015] **Shareable NixOS Edition Value Foundation** — command suite, Makefile guardrails, local docs portal, role profile foundation, VM test suite foundation, supporting value docs.
 - [BL-016] **Backup / rollback / restore drill** — restic module, backup status command, local restore drill command, updated backup/rollback docs. Real external target not yet configured.
 - [BL-017] **Update and maintenance workflow** — Makefile update targets and promotion checklist, `docs/UPDATE_AND_MAINTENANCE.md`, README maintenance section.

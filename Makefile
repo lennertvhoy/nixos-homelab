@@ -4,7 +4,8 @@
 .PHONY: help check build-vm run-vm run-vm-nested run-vm-ssh run-vm-headless clean build-vm-check \
         switch install-baremetal format-disk docs-portal test-vm-smoke test-fast test-vm-boot test-all \
         update-lock update-check update-build-vm update-test-vm update-promote \
-        vm-persistent-create vm-persistent-start vm-persistent-stop vm-persistent-rebuild vm-persistent-delete vm-persistent-status
+        vm-persistent-create vm-persistent-start vm-persistent-stop vm-persistent-rebuild vm-persistent-delete vm-persistent-status \
+        try-vm try-vm-start try-vm-status try-vm-stop try-vm-reset
 
 HOST := ff-nixos-replica-vm
 FLAKE := .\#$(HOST)
@@ -27,6 +28,13 @@ help:
 	@echo "  make docs-portal     - serve local documentation on 127.0.0.1:8088"
 	@echo "  make update-lock     - update flake.lock (review diff before committing)"
 	@echo "  make clean           - remove ./result symlink (does not delete the Nix store)"
+	@echo ""
+	@echo "Try-it targets (persistent libvirt VM):"
+	@echo "  make try-vm          - create, start, and show status of the persistent VM"
+	@echo "  make try-vm-start    - start the persistent VM and wait for SSH"
+	@echo "  make try-vm-status   - show persistent VM state and access paths"
+	@echo "  make try-vm-stop     - gracefully shut down the persistent VM"
+	@echo "  make try-vm-reset    - stop, delete, recreate, and start the persistent VM"
 	@echo ""
 	@echo "Guarded targets (refused by default):"
 	@echo "  make switch"
@@ -80,6 +88,35 @@ vm-persistent-delete:
 
 vm-persistent-status:
 	./scripts/vm-persistent-status.sh
+
+# Try-it aliases for the persistent libvirt VM.
+# These are safe, repo-controlled wrappers around the existing scripts.
+try-vm: build-vm
+	./scripts/vm-persistent-create.sh
+	./scripts/vm-persistent-start.sh
+	./scripts/vm-persistent-status.sh
+
+try-vm-start:
+	./scripts/vm-persistent-start.sh
+
+try-vm-status:
+	./scripts/vm-persistent-status.sh
+
+try-vm-stop:
+	./scripts/vm-persistent-stop.sh
+
+try-vm-reset:
+	@echo "This will stop, delete, recreate, and start the persistent VM."
+	@echo "The disk at ~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2 will be removed."
+	@read -p "Type 'reset' to continue: " confirm; \
+	if [[ "$$confirm" != "reset" ]]; then \
+		echo "Aborted."; \
+		exit 1; \
+	fi
+	./scripts/vm-persistent-stop.sh || true
+	./scripts/vm-persistent-delete.sh --yes
+	./scripts/vm-persistent-create.sh
+	./scripts/vm-persistent-start.sh
 
 # Update the lockfile. The diff should be reviewed before committing.
 update-lock:

@@ -368,3 +368,32 @@
     The persistent VM has no NTP daemon; time sync is set from host RTC at boot and reported as WARN.
     All validation commands passed fresh in this slice: make test-fast (34/34), make test-vm-boot (9/9),
     nix flake check --no-build, and check_state_docs.py --bootstrap-gate.
+
+## EV-2026-06-27-005: BL-022 try-it / release path and current GDM time verification
+
+- ID: EV-2026-06-27-005
+- File: Evidence/010-2026-06-27-bl022-try-it-release-path/gdm-time.png
+- File: Evidence/010-2026-06-27-bl022-try-it-release-path/03-time-sync-proof.txt
+- File: Evidence/010-2026-06-27-bl022-try-it-release-path/04-doctor-text.txt
+- File: Evidence/010-2026-06-27-bl022-try-it-release-path/05-doctor-json.json
+- File: Evidence/010-2026-06-27-bl022-try-it-release-path/07-host-release-readiness.txt
+- File: Evidence/010-2026-06-27-bl022-try-it-release-path/01-clean-clone-smoke.txt
+- Title: BL-022 try-it/release docs, make aliases, doctor release_readiness, and live time-sync proof
+- Source/System: libvirt / qemu screendump / ssh / shell
+- Action: Added make try-vm-* aliases, hardened lennert-doctor with release_readiness, created release/troubleshooting/backup docs, and verified the persistent VM GDM clock shows the current date/time
+- Shows:
+  - GDM login screen for user `ff` with current date/time `Jun 27 15:19`
+  - `timedatectl status` inside the VM shows correct local time and `NTP service: n/a`
+  - `lennert-doctor` inside the VM reports `clock/time sync` WARN with expected detail and `release_readiness: SKIP`
+  - `lennert-doctor` on the host reports `release_readiness: PASS`
+  - Clean-clone-like smoke test from `/tmp/nixos-homelab-smoke` passes `make test-fast`
+- Proves:
+  - BL-022 try-it / release path is implemented and documented
+  - The earlier `Jun 20 00:09` GDM screenshot is stale evidence, not an active bug
+  - An external contributor can follow the README and `docs/TRY_IT_IN_KVM.md` to build and run the VM
+- Type: integration / docs-render-verification
+- as_of: 2026-06-27T15:40:00+00:00
+- Notes: |
+    The persistent VM was rebuilt to pick up the new lennert-doctor. The Jun 20 screenshot was stale;
+    the guest reads time from the host RTC at boot and current boots show the correct time. A real
+    backup target is still not configured; docs/BACKUP_RESTORE.md documents this as a blocker.

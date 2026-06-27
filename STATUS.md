@@ -2,24 +2,23 @@
 
 **Updated At:** 2026-06-27
 **Execution Mode:** bootstrap
-**Project State:** bl021b_doctor_clock_sync_verified
+**Project State:** bl022_try_it_release_path_complete
 **Public URL:** https://github.com/lennertvhoy/nixos-homelab
 
 ## Snapshot
 
-- Flake-first NixOS 26.05 configuration at `/home/ff/Documents/Projects/nixos-homelab`.
-- BL-021B follow-up complete: `lennert-doctor` now includes a `clock/time sync` check (timezone, current time, NTP daemon status) and reports WARN when the VM has no active NTP daemon.
-- BL-020.6 manual graphical UX smoke test complete inside `ff-nixos-replica-vm-persistent`: GDM login, GNOME desktop, Ghostty terminal, command suite, reboot persistence, and correct time verified; screenshots captured.
-- The stale time observed by the CTO (`Jun 20 00:09`) was not reproduced; the guest reads time from the host RTC at boot.
-- BL-020 first-run wizard verified and BL-019 role-based profiles implemented; capability modules are gated by profile options.
-- Cross-platform contributor bootstrap script added at `scripts/bootstrap.sh` with `--dry-run` and explicit confirmation.
-- Validation (fresh): `make test-fast` 34/34 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed, `check_state_docs.py --bootstrap-gate` passed.
+- BL-022 try-it / release path is complete: external contributors can clone, run `make test-fast`, `make build-vm`, and `make try-vm` to reach the persistent libvirt VM.
+- New docs: `docs/TRY_IT_IN_KVM.md`, `docs/RELEASE.md`, `docs/TROUBLESHOOTING.md`, `docs/BACKUP_RESTORE.md`, `docs/assets/README.md`; updated `README.md`, `docs/PERSISTENT_VM.md`, `docs/COMMANDS.md`.
+- New make targets: `try-vm`, `try-vm-start`, `try-vm-status`, `try-vm-stop`, `try-vm-reset` wrap the existing persistent VM scripts safely.
+- `lennert-doctor` now reports `release_readiness: PASS/WARN/BLOCKED/SKIP` plus blockers/warnings, and includes host/profile identity and libvirt/KVM host readiness checks.
+- Persistent VM `ff-nixos-replica-vm-persistent` was rebuilt with the new doctor; live GDM shows the current date/time (Jun 27 15:19). The earlier `Jun 20 00:09` screenshot is stale evidence.
+- Validation (fresh): `make test-fast` 35/35 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed, `check_state_docs.py --bootstrap-gate` passed.
 - Bare-metal activation remains guarded and blocked until Lennert explicitly approves it.
 
 ## Immediate Priorities
 
-1. Decide with the CTO lane whether to switch repo from `bootstrap` to `operating` mode.
-2. Pick up BL-022 try-it / release path next.
+1. Decide with the CTO lane whether the project is ready to switch from `bootstrap` to `operating` mode.
+2. Pick up BL-023 hardware compatibility scanner next.
 
 ## Active Blockers
 

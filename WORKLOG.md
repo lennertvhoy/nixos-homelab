@@ -4,6 +4,76 @@
 
 Use this file for dated session notes, verification summaries, and references to evidence artifacts.
 
+## 2026-06-27 - BL-022: Try-it / release path
+
+**Type:** implementation / docs / release foundation
+**Status:** COMPLETE
+**Git Head:** 3ef454c7fda6e0d82b5282a4e2511fcc0e55e1ea (before this slice's commit)
+**Worktree:** dirty (Makefile, scripts, docs, evidence, state files)
+
+### What changed
+- Added try-it make targets in `Makefile`:
+  - `make try-vm` — build, create, start, and show status of the persistent VM.
+  - `make try-vm-start`, `make try-vm-status`, `make try-vm-stop` — safe aliases.
+  - `make try-vm-reset` — stop, delete, recreate, and start the persistent VM with `reset` confirmation.
+- Hardened `scripts/bin/lennert-doctor`:
+  - Added `release_readiness` verdict (`PASS/WARN/BLOCKED/SKIP`) with `blockers` and `warnings` arrays.
+  - Added `host/profile identity` check reading `/etc/lennertnixos/profile`.
+  - Added `libvirt/KVM host readiness` check verifying `virsh qemu:///session` connectivity.
+  - Fixed Tailscale logged-out detection bug caused by `set -o pipefail` and `tailscale status` exiting 1 when logged out.
+  - Fixed the same pipefail issue in the first-run onboarding tailscale check.
+- Added `lennert-doctor --json` structure validation to `scripts/test-vm-smoke.sh`.
+- Rebuilt the persistent libvirt VM `ff-nixos-replica-vm-persistent` so it runs the new `lennert-doctor`.
+- Created documentation:
+  - `docs/TRY_IT_IN_KVM.md` — complete clone/build/run guide for external contributors.
+  - `docs/RELEASE.md` — release-ready definition, validation commands, evidence list, GitHub checklist, tag naming, rollback plan, known unsupported areas.
+  - `docs/TROUBLESHOOTING.md` — common VM/build/SSH/time-sync issues and safe reset procedure.
+  - `docs/BACKUP_RESTORE.md` — backup/restore skeleton, current blockers, next backlog item.
+  - `docs/assets/README.md` — screenshot conventions and expected release assets.
+- Updated documentation:
+  - `README.md` — polished quick-start, try-it aliases, manual-auth table, link to `docs/BACKUP_RESTORE.md`.
+  - `docs/PERSISTENT_VM.md` — alias table, safe reset section, updated time-sync note.
+  - `docs/COMMANDS.md` — `release_readiness` documentation and try-it make targets.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `make test-fast` passed 35/35.
+- `make test-vm-boot` passed 9/9.
+- `nix flake check --no-build` passed.
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- `make vm-persistent-status` works and `virsh list --all` shows `ff-nixos-replica-vm-persistent` running.
+- Inside the persistent VM:
+  - `timedatectl status` shows correct local time and `NTP service: n/a`.
+  - `lennert-doctor` reports `clock/time sync` as WARN with the expected detail.
+  - `lennert-doctor --json` is valid and includes `release_readiness` with `verdict: SKIP` (expected inside VM).
+  - `lennert-first-run --dry-run` prints all onboarding steps.
+- On the host with the repository:
+  - `lennert-doctor` reports `release_readiness: PASS`.
+- GDM screenshot `Evidence/010-2026-06-27-bl022-try-it-release-path/gdm-time.png` shows `Jun 27 15:19`, proving the earlier `Jun 20 00:09` screenshot was stale evidence.
+- Clean-clone-like smoke test from `/tmp/nixos-homelab-smoke` passed `make test-fast` 35/35.
+
+### Evidence
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/00-baseline-validation.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/01-clean-clone-smoke.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/02-vm-persistent-status.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/03-time-sync-proof.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/04-doctor-text.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/05-doctor-json.json`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/06-try-it-path.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/07-host-release-readiness.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/08-first-run-dry-run.txt`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/gdm-time.png`
+- `Evidence/010-2026-06-27-bl022-try-it-release-path/gnome-desktop.png`
+
+### Risks / Honest notes
+- The NixOS test VM image still has no NTP daemon installed. Time is set from the host RTC at boot and is reported as WARN by `lennert-doctor`. Current evidence shows the host RTC is correct, but this remains a warning for long-running or offline VMs.
+- The GNOME desktop screenshot after login was captured automatically but did not show a fully loaded desktop because GDM automated login via desktop input injection did not complete. The GDM screenshot and SSH-based command evidence are sufficient to prove the VM is functional.
+- A real backup target is not configured; `docs/BACKUP_RESTORE.md` documents this as a blocker for bare-metal readiness.
+- Bare-metal activation remains guarded; the repo is release-ready only for KVM demo use.
+
+### Next recommended action
+- Execute [BL-023] hardware compatibility scanner hardening.
+
 ## 2026-06-27 - BL-021B / BL-020.6: Doctor clock/time-sync check and persistent VM manual UX smoke test
 
 **Type:** follow-up / verification

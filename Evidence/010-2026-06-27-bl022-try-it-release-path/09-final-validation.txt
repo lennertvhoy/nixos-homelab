@@ -1,0 +1,30 @@
+=== Final validation summary ===
+Date: 2026-06-27
+All commands run from /home/ff/Documents/Projects/nixos-homelab
+
+[make test-fast]
+PASS 35/35
+
+[make test-vm-boot]
+PASS 9/9
+VM shut down cleanly.
+
+[nix flake check --no-build]
+all checks passed!
+
+[python3 scripts/check_state_docs.py --bootstrap-gate]
+PASSED: All state documentation checks passed
+
+[make vm-persistent-status]
+Name: ff-nixos-replica-vm-persistent
+State: running
+SSH: ssh -p 2223 ff@localhost
+SPICE: spice://127.0.0.1:5900
+
+[virsh list --all]
+Id 17 ff-nixos-replica-vm-persistent running
+
+[SSH localhost:2223 inside-VM checks]
+- lennert-doctor: OK (Overall BLOCKED expected due to bare-metal guard)
+- lennert-doctor --json: valid JSON, vm_mode persistent-libvirt, release_readiness SKIP
+- lennert-first-run --dry-run: OK

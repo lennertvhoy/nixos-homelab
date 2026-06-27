@@ -36,6 +36,16 @@ The repository provides a **persistent libvirt test VM** so you can manually cli
 | `make vm-persistent-delete` | Delete the domain and disk (asks for confirmation) |
 | `make vm-persistent-status` | Show the VM state and access paths |
 
+Try-it aliases wrap the commands above:
+
+| Command | Purpose |
+|---|---|
+| `make try-vm` | Create, start, and show status of the persistent VM |
+| `make try-vm-start` | Start the persistent VM and wait for SSH |
+| `make try-vm-status` | Show the persistent VM state and access paths |
+| `make try-vm-stop` | Gracefully shut down the persistent VM |
+| `make try-vm-reset` | Stop, delete, recreate, and start the persistent VM (asks for `reset` confirmation) |
+
 ## Create and start
 
 ```bash
@@ -66,8 +76,8 @@ Password: `changeme`
 Run this checklist inside the persistent VM before declaring a release-ready state. Evidence screenshots and command output should be captured under `Evidence/YYYYMMDD-persistent-virt-manager-vm/`.
 
 1. **Boot and log in**
-   - Create the VM if needed: `make vm-persistent-create`
-   - Start the VM: `make vm-persistent-start`
+   - Create the VM if needed: `make vm-persistent-create` (or `make try-vm` to create and start in one step)
+   - Start the VM: `make vm-persistent-start` (or `make try-vm-start`)
    - Open virt-manager and double-click `ff-nixos-replica-vm-persistent`.
    - Confirm the GDM login screen appears with user `ff` and the **top-bar clock shows the current date/time**.
    - Log in as `ff` with password `changeme`.
@@ -79,7 +89,7 @@ Run this checklist inside the persistent VM before declaring a release-ready sta
 
 3. **Run the command suite**
    - `lennert-doctor` — expect Overall `BLOCKED` (no bare-metal approval file) with OK/WARN/MANUAL/SKIP items.
-   - `lennert-doctor --json` — expect valid JSON including `vm_mode: persistent-libvirt` and a `clock/time sync` check.
+   - `lennert-doctor --json` — expect valid JSON including `vm_mode: persistent-libvirt`, a `clock/time sync` check, and a `release_readiness` section.
    - `lennert-first-run --dry-run` — expect all onboarding steps printed.
 
 4. **Check time sync**
@@ -87,7 +97,8 @@ Run this checklist inside the persistent VM before declaring a release-ready sta
    - Expected: timezone `Europe/Brussels`, local time correct.
    - Expected VM-specific status: `System clock synchronized: no`, `NTP service: n/a` (no NTP daemon is installed in the test image).
    - `lennert-doctor` will report `clock/time sync` as WARN with detail: "no active NTP daemon — time is set from host RTC only".
-   - If the clock is stale by more than a few minutes, shut down the VM, verify the host clock, then start the VM again. The guest reads time from the host RTC at boot.
+   - The GDM login screen should show the current date and time. An older screenshot dated `Jun 20 00:09` was stale; current boots show the correct time because the guest reads the host RTC at boot.
+   - If the clock is stale by more than a few minutes, shut down the VM, verify the host clock, then start the VM again.
 
 5. **Reboot persistence**
    - Create a marker file: `echo "test" > ~/persistent-vm-marker.txt`
@@ -111,6 +122,32 @@ make vm-persistent-rebuild
 ```
 
 This rebuilds the flake VM runner, redefines the libvirt domain with the new kernel/initrd/cmdline, and keeps your persistent disk. The VM will boot into the new generation while preserving `/etc`, `/var`, `/home`, and installed packages.
+
+## Reset the persistent VM safely
+
+To return the VM to a clean state while keeping the same flake configuration, run:
+
+```bash
+make try-vm-reset
+```
+
+This command:
+
+1. Stops the domain if it is running.
+2. Deletes the domain and its disk at `~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2`.
+3. Recreates the disk and domain from the current flake build.
+4. Starts the VM and waits for SSH.
+
+It asks you to type `reset` before deleting anything. Normal `make try-vm-stop` does **not** delete the disk.
+
+If you prefer the underlying steps:
+
+```bash
+make vm-persistent-stop
+make vm-persistent-delete   # asks for confirmation
+make vm-persistent-create
+make vm-persistent-start
+```
 
 ## Safety notes
 

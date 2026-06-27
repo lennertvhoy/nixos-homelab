@@ -1,113 +1,244 @@
-# Try It in KVM
+# Try it in KVM
 
-This guide shows a technical user how to build and run the NixOS Edition in a KVM virtual machine on their own machine.
+This guide walks you through cloning the repository, building the NixOS demo VM, and running it as a persistent libvirt guest on your own Linux host. No bare-metal activation, private credentials, or NixOS installation media are required.
 
-## Prerequisites
+- Repository: `https://github.com/lennertvhoy/nixos-homelab`
+- Local clone path used in examples: `/home/ff/Documents/Projects/nixos-homelab`
+- Demo host: `ff-nixos-replica-vm`
+- Persistent VM name: `ff-nixos-replica-vm-persistent`
+- Persistent disk: `~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2`
 
-- A Linux host with KVM enabled (`/dev/kvm` exists and your user can access it).
-- The Nix package manager installed with flakes enabled:
+---
 
-  ```bash
-  nix --version
-  cat ~/.config/nix/nix.conf | grep experimental-features
-  ```
+## 1. Host prerequisites
 
-  If flakes are not enabled, add to `~/.config/nix/nix.conf`:
+You need a Linux host with:
 
-  ```
-  experimental-features = nix-command flakes
-  ```
+- **Nix** installed with flakes enabled (`nix --version` should report 2.34 or newer).
+- **libvirtd** running and your user in the `libvirt` group.
+- **KVM** support available (`/dev/kvm` exists and your user can access it).
+- **virt-manager** installed if you want a graphical console (optional but recommended).
+- At least **~30 GB free disk space** for the Nix store, VM runner, and persistent qcow2 disk.
+- At least **~8 GB RAM** for the host plus the VM (the VM is configured with several GB).
+- Internet access for the initial flake evaluation and package fetch.
 
-- At least 8 GB RAM and ~30 GB free disk space for the VM image.
-
-## Quick start
+Verify the basics:
 
 ```bash
-git clone https://github.com/lennertvhoy/nixos-homelab.git
-cd nixos-homelab
-make build-vm
-make run-vm
+nix --version
+systemctl is-active libvirtd
+groups | grep libvirt
+ls -la /dev/kvm
+virt-manager --version
 ```
 
-Then connect with a VNC client to `localhost:5901` and log in as user `ff` with initial password `changeme`.
+If `libvirtd` is not running, start and enable it. If your user is not in the `libvirt` group, add it, log out, and log back in.
 
-## Step-by-step
+---
 
-### 1. Build the VM
+## 2. Clone the repository
+
+```bash
+git clone https://github.com/lennertvhoy/nixos-homelab.git /home/ff/Documents/Projects/nixos-homelab
+cd /home/ff/Documents/Projects/nixos-homelab
+```
+
+All later commands assume you are in `/home/ff/Documents/Projects/nixos-homelab`.
+
+---
+
+## 3. Fast validation
+
+Run the host-side smoke tests before building the VM:
+
+```bash
+make test-fast
+```
+
+This runs `scripts/test-vm-smoke.sh`, which checks that the repo structure, StateDD files, and basic tooling are in place. It does not boot the VM.
+
+---
+
+## 4. Build the VM
+
+```bash
+make build-vm
+```
+
+This is equivalent to:
 
 ```bash
 nixos-rebuild build-vm --flake .#ff-nixos-replica-vm
 ```
 
-This creates a `./result` symlink with the VM runner script.
+The first build downloads a NixOS closure and produces `./result/bin/run-ff-nixos-replica-vm-vm`. Depending on cache warmth and bandwidth, this can take from a few minutes to over an hour. Subsequent builds are incremental.
 
-### 2. Run the VM with desktop mode
+The build only touches files inside the repo and the Nix store. It does not create libvirt domains or disks yet.
 
-```bash
-./scripts/run-vm-desktop.sh
-```
+---
 
-Forwarded services:
+## 5. Create and start the persistent VM
 
-- VNC display on `localhost:5901`
-- SSH on `localhost:2222`
-
-### 3. Run nested-virtualization mode
-
-If you want to prove nested KVM inside the guest:
+The recommended way to explore the system is the persistent libvirt VM:
 
 ```bash
-./scripts/run-vm-nested.sh
+make try-vm
 ```
 
-Inside the VM:
+`make try-vm` runs:
+
+1. `make build-vm`
+2. `make vm-persistent-create` — defines the libvirt domain and allocates the qcow2 disk
+3. `make vm-persistent-start` — starts the VM and waits for SSH on port `2223`
+4. `make vm-persistent-status` — prints access paths and current state
+
+The first boot registers the NixOS closure onto the persistent disk. Subsequent boots reuse the disk, so changes you make inside `/home/ff`, `/etc`, and `/var` survive reboots.
+
+---
+
+## 6. Start, stop, status, and reset
+
+After the VM is created, you can manage it with the `try-vm-*` aliases:
+
+| Command | Purpose |
+|---|---|
+| `make try-vm-start` | Start the VM and wait for SSH on `localhost:2223` |
+| `make try-vm-status` | Show domain state, SSH port, and SPICE display URI |
+| `make try-vm-stop` | Gracefully shut down the VM |
+| `make try-vm-reset` | Stop, delete, recreate, and start the VM (asks for `reset` confirmation) |
+
+`make try-vm-stop` does **not** delete the disk. `make try-vm-reset` removes the disk at `~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2` and rebuilds it from the current flake, so save any data you want to keep before resetting.
+
+If you prefer the underlying commands:
 
 ```bash
-ls -la /dev/kvm
-virsh --version
-qemu-system-x86_64 --version
+make vm-persistent-stop
+make vm-persistent-delete   # interactive confirmation
+make vm-persistent-create
+make vm-persistent-start
 ```
 
-### 4. Connect via SSH
+---
+
+## 7. Open the VM in virt-manager
 
 ```bash
-ssh -p 2222 ff@localhost
+virt-manager
 ```
 
-The initial password is `changeme`. Change it after first login if you keep the VM around.
+Make sure virt-manager is using `qemu:///session` (user session), because the domain is created in your user's libvirt session. You will see `ff-nixos-replica-vm-persistent` in the VM list. Double-click it to open the SPICE console.
 
-## What to check inside the VM
+Log in as user `ff` with the initial password `changeme`.
+
+---
+
+## 8. SSH and SPICE access
+
+From the host:
 
 ```bash
-nixos-version
-podman --version
-docker --version   # alias to podman
-tailscale --version
-flatpak --version
-steam --version    # may print version to stderr
-node --version
-python3 --version
-rustc --version
+ssh -p 2223 ff@localhost
 ```
 
-## Stopping the VM
+Password: `changeme`
 
-From inside the VM:
+The SPICE display is available at:
+
+```
+spice://127.0.0.1:5900
+```
+
+You can open this directly from virt-manager or from a SPICE client such as `remote-viewer`:
 
 ```bash
-poweroff
+remote-viewer spice://127.0.0.1:5900
 ```
 
-Or from the QEMU monitor (if you started with a monitor socket):
+---
+
+## 9. Run the command suite
+
+Inside the persistent VM (or on the host with the repo available), run:
 
 ```bash
-socat - UNIX-CONNECT:/tmp/vm-monitor-nested.sock
-(qemu) system_powerdown
+lennert-doctor
 ```
 
-## Troubleshooting
+Expect:
 
-- **Build fails with disk-space errors:** the VM image is created in the Nix store; ensure `/nix` has enough space or configure a separate Nix store volume.
-- **SSH connection refused:** wait for GDM to appear first; the SSH service starts during boot.
-- **VNC shows a black screen:** the VM may still be booting; give it 30–60 seconds.
-- **Nested virt not working:** make sure the replica VM was launched with `./scripts/run-vm-nested.sh` and your physical host has nested KVM enabled in BIOS/kernel.
+- Overall status `BLOCKED` because the bare-metal approval file is absent by design.
+- A mix of `OK`, `WARN`, `MANUAL`, and `SKIP` checks.
+- `vm_mode: persistent-libvirt`.
+- `clock/time sync` reported as `WARN` because the test VM has no NTP daemon; time is set from the host RTC at boot.
+
+For machine-readable output:
+
+```bash
+lennert-doctor --json
+```
+
+The JSON includes a top-level `release_readiness` object. Inside the VM it is `SKIP` because the repository root is not mounted there:
+
+```json
+{
+  "verdict": "SKIP",
+  "blockers": ["repo root not found; run inside the project"],
+  "warnings": []
+}
+```
+
+On the host with the repository, when the flake, StateDD files, and libvirt/KVM host readiness are all healthy, the verdict is `PASS`. It becomes `WARN` if warnings such as "no real backup target configured" or "clock/time sync not verified" are active.
+
+Preview the first-run wizard without making changes:
+
+```bash
+lennert-first-run --dry-run
+```
+
+---
+
+## 10. What you may safely test
+
+These actions are safe inside the persistent VM:
+
+- Log in, open the GNOME desktop, and change GNOME settings.
+- Open a terminal (`Super+Return`) and run the `lennert-*` commands.
+- Run `podman run --rm hello` to verify rootless containers.
+- Run `lennert-backup-demo` to rehearse a local backup/restore cycle.
+- Create files in `/home/ff` and reboot to confirm persistence.
+- Run `make vm-persistent-rebuild` on the host to apply flake changes while keeping the disk.
+- Run `make try-vm-reset` to wipe the VM and start fresh.
+
+None of these actions affect the host's disks, bootloader, or bare-metal NixOS installation.
+
+---
+
+## 11. What is intentionally not ready
+
+Some parts of the system require manual authentication or are not yet configured:
+
+- **Tailscale:** the daemon is installed but not authenticated. Run `sudo tailscale up` inside the VM.
+- **GitHub CLI:** installed but not logged in. Run `gh auth login`.
+- **Flatpak / Flathub:** Flatpak is installed, but the Flathub remote is not pre-configured. Run `flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo`.
+- **Real backup target:** `restic` is installed and the local restore drill works, but an external backup destination is not configured.
+- **Steam / GPU / Vulkan:** packages are present, but real performance validation needs bare metal.
+- **Bare-metal host:** `ff-baremetal` is a placeholder. `make switch`, `make install-baremetal`, and `make format-disk` are guarded and refuse by default.
+
+---
+
+## 12. Safety notes
+
+- The Makefile targets in this guide only operate on the KVM demo host `ff-nixos-replica-vm`.
+- Dangerous targets (`switch`, `install-baremetal`, `format-disk`) are guarded and require a human-created `.human-approved-baremetal` file. They still only print next steps and do not perform destructive actions automatically.
+- `make try-vm-stop` does not delete the persistent disk.
+- `make try-vm-reset` asks you to type `reset` before it stops, deletes, recreates, and starts the VM.
+- The persistent VM uses `--security type=none` so QEMU can access `/nix/store`. This is acceptable for a local test bench but would not be appropriate for a production server.
+
+---
+
+## 13. Next steps
+
+- Read the full manual test checklist in [docs/PERSISTENT_VM.md](docs/PERSISTENT_VM.md).
+- See [docs/COMMANDS.md](docs/COMMANDS.md) for the complete command suite.
+- See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) if something goes wrong.
+- See [docs/RELEASE.md](docs/RELEASE.md) for the release-ready criteria this project is working toward.

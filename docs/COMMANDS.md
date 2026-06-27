@@ -56,6 +56,36 @@ Checks include:
 - safety guardrails (bare-metal approval file)
 - StateDD file consistency
 
+#### Release readiness section
+
+`lennert-doctor` now reports a `release_readiness` verdict:
+
+| Verdict | Meaning |
+|---|---|
+| `PASS` | No blockers and no warnings. The repo meets the documented release-ready criteria. |
+| `WARN` | No blockers, but one or more warnings exist (for example, no real backup target, clock/time sync WARN, or persistent VM not yet created). |
+| `BLOCKED` | One or more blockers exist (for example, `nix flake check --no-build` failed, StateDD files missing, libvirt/KVM host not ready, or required commands missing). |
+| `SKIP` | The repo root could not be found, so the assessment could not run. Common inside the VM or on a non-NixOS host without the repository. |
+
+Text output prints the verdict plus a list of `Blockers:` and `Warnings:`. JSON output includes:
+
+```json
+{
+  "release_readiness": {
+    "verdict": "WARN",
+    "blockers": [],
+    "warnings": [
+      "no real backup target configured",
+      "clock/time sync not verified or NTP unavailable"
+    ]
+  }
+}
+```
+
+On the host with the repository at `/home/ff/Documents/Projects/nixos-homelab`, expect `release_readiness` to be `PASS` when the flake, StateDD files, libvirt/KVM host readiness, and VM boot test are all healthy. It becomes `WARN` when warnings such as "no real backup target configured" or "clock/time sync not verified" are active. It is `BLOCKED` if any blocker is present.
+
+Inside the persistent VM, `release_readiness` is `SKIP` because the repository root is not present; this is expected and not a bug.
+
 ### `lennert-hw-scan`
 
 Collect non-secret hardware facts. Stays local; no uploads.
@@ -124,6 +154,18 @@ lennert-backup-demo
 lennert-backup-demo --json
 lennert-backup-demo --help
 ```
+
+## Try-it make targets (persistent libvirt VM)
+
+| Command | Purpose |
+|---|---|
+| `make try-vm` | Create, start, and show status of the persistent VM |
+| `make try-vm-start` | Start the persistent VM and wait for SSH |
+| `make try-vm-status` | Show the persistent VM state and access paths |
+| `make try-vm-stop` | Gracefully shut down the persistent VM |
+| `make try-vm-reset` | Stop, delete, recreate, and start the persistent VM (asks for `reset` confirmation) |
+
+`make try-vm` is equivalent to running `make build-vm`, `make vm-persistent-create`, `make vm-persistent-start`, and `make vm-persistent-status` in sequence. See [docs/TRY_IT_IN_KVM.md](docs/TRY_IT_IN_KVM.md) and [docs/PERSISTENT_VM.md](docs/PERSISTENT_VM.md) for details.
 
 ## Update workflow commands
 

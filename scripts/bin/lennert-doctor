@@ -169,6 +169,17 @@ else
   run_check "host identity" "WARN" "hostname is ${hostname}; expected ${expected_host}"
 fi
 
+# 2b. Host / profile identity
+profile="unknown"
+if [[ -f /etc/lennertnixos/profile ]]; then
+  profile="$(cat /etc/lennertnixos/profile 2>/dev/null | tr -d '\n' || echo unknown)"
+  run_check "host/profile identity" "OK" "profile: ${profile}"
+elif [[ "$VM_MODE" == "bare-metal" ]]; then
+  run_check "host/profile identity" "WARN" "no /etc/lennertnixos/profile on bare metal"
+else
+  run_check "host/profile identity" "SKIP" "no /etc/lennertnixos/profile (test VM)"
+fi
+
 # 3. VM mode
 if [[ "$VM_MODE" == "bare-metal" ]]; then
   run_check "VM mode" "OK" "${VM_MODE_DETAIL}"
@@ -276,10 +287,28 @@ else
   run_check "VM/KVM readiness" "SKIP" "could not determine virtualization state"
 fi
 
+# 8b. libvirt / KVM host readiness (only meaningful on the host, not inside a VM)
+if [[ "$VM_MODE" == "bare-metal" || "$VM_MODE" == "vm-other" ]]; then
+  if command -v virsh >/dev/null 2>&1; then
+    if virsh --connect qemu:///session list --all >/dev/null 2>&1; then
+      run_check "libvirt/KVM host readiness" "OK" "virsh can connect to qemu:///session"
+    else
+      run_check "libvirt/KVM host readiness" "WARN" "virsh found but cannot connect to qemu:///session; is libvirtd running and is the user in the libvirt group?"
+    fi
+  else
+    run_check "libvirt/KVM host readiness" "WARN" "virsh not found; install libvirt and start libvirtd"
+  fi
+else
+  run_check "libvirt/KVM host readiness" "SKIP" "inside a VM; libvirt host readiness not applicable"
+fi
+
 # 9. Tailscale
 if command -v tailscale >/dev/null 2>&1; then
   version="$(tailscale --version 2>/dev/null | head -n1)"
-  if tailscale status 2>/dev/null | grep -q "Logged out"; then
+  # Capture status first: tailscale exits 1 when logged out, which would make
+  # the pipeline fail under pipefail and skip the grep match.
+  tailscale_status="$(tailscale status 2>/dev/null || true)"
+  if echo "$tailscale_status" | grep -q "Logged out"; then
     run_check "Tailscale" "MANUAL" "tailscale ${version} installed but logged out — run 'sudo tailscale up'"
   else
     run_check "Tailscale" "OK" "tailscale ${version} installed and authenticated"
@@ -365,10 +394,16 @@ else
   onboarding_parts+=("gh not authed")
   onboarding_ok=false
 fi
-if command -v tailscale >/dev/null 2>&1 && ! tailscale status 2>/dev/null | grep -q "Logged out"; then
-  onboarding_parts+=("tailscale up")
+if command -v tailscale >/dev/null 2>&1; then
+  ts_status="$(tailscale status 2>/dev/null || true)"
+  if echo "$ts_status" | grep -q "Logged out"; then
+    onboarding_parts+=("tailscale logged out")
+    onboarding_ok=false
+  else
+    onboarding_parts+=("tailscale up")
+  fi
 else
-  onboarding_parts+=("tailscale logged out")
+  onboarding_parts+=("tailscale missing")
   onboarding_ok=false
 fi
 if command -v flatpak >/dev/null 2>&1 && flatpak remotes 2>/dev/null | grep -qi "flathub"; then
@@ -484,12 +519,98 @@ else
   run_check "StateDD consistency" "SKIP" "repo root not found; run inside the project"
 fi
 
+# ------------------------------------------------------------------------------
+# Release readiness assessment
+# ------------------------------------------------------------------------------
+get_check_status() {
+  local target="$1"
+  for r in "${results[@]}"; do
+    IFS='|' read -r st nm dt <<< "$r"
+    if [[ "$nm" == "$target" ]]; then
+      echo "$st"
+      return 0
+    fi
+  done
+  echo "SKIP"
+}
+
+release_verdict="SKIP"
+release_blockers=()
+release_warnings=()
+
+if [[ -z "$REPO_ROOT" ]]; then
+  release_blockers+=("repo root not found; run inside the project")
+else
+  # Real blockers for declaring the project release-ready.
+  if [[ "$(get_check_status "flake health")" == "WARN" ]]; then
+    release_blockers+=("nix flake check --no-build failed")
+  fi
+  if [[ "$(get_check_status "StateDD consistency")" == "WARN" ]]; then
+    release_blockers+=("StateDD files missing or inconsistent")
+  fi
+  if [[ "$(get_check_status "VM boot test")" != "OK" ]]; then
+    release_blockers+=("automated VM boot test not available")
+  fi
+  if [[ "$(get_check_status "libvirt/KVM host readiness")" == "WARN" ]]; then
+    release_blockers+=("libvirt/KVM host not ready; cannot run the persistent VM")
+  fi
+  if [[ "$(get_check_status "required commands")" == "WARN" ]]; then
+    release_blockers+=("required commands missing")
+  fi
+  if [[ "$(get_check_status "disk space")" == "WARN" ]]; then
+    release_blockers+=("disk space critically low")
+  fi
+
+  # Warnings: important but not release-blocking on their own.
+  if [[ "$(get_check_status "backup status")" == "WARN" ]]; then
+    release_warnings+=("no real backup target configured")
+  fi
+  if [[ "$(get_check_status "clock/time sync")" == "WARN" ]]; then
+    release_warnings+=("clock/time sync not verified or NTP unavailable")
+  fi
+  if [[ "$(get_check_status "persistent VM")" != "OK" && "$VM_MODE" != "persistent-libvirt" ]]; then
+    release_warnings+=("persistent libvirt VM not yet created")
+  fi
+  if [[ "$(get_check_status "update workflow")" != "OK" ]]; then
+    release_warnings+=("update workflow documentation or make targets incomplete")
+  fi
+
+  if [[ ${#release_blockers[@]} -gt 0 ]]; then
+    release_verdict="BLOCKED"
+  elif [[ ${#release_warnings[@]} -gt 0 ]]; then
+    release_verdict="WARN"
+  else
+    release_verdict="PASS"
+  fi
+fi
+
+# Release readiness also influences the overall status for the text report.
+# It never upgrades a BLOCKED overall to PASS, but it can make the summary clearer.
 # Output
 if [[ "$json_output" == true ]]; then
   echo "{"
   echo "  \"product\": \"$(json_escape "$PRODUCT")\","
   echo "  \"overall\": \"$(json_escape "$overall")\","
   echo "  \"vm_mode\": \"$(json_escape "$VM_MODE")\","
+  echo "  \"release_readiness\": {"
+  echo "    \"verdict\": \"$(json_escape "$release_verdict")\","
+  echo "    \"blockers\": ["
+  first=true
+  for b in "${release_blockers[@]}"; do
+    if [[ "$first" == true ]]; then first=false; else echo ","; fi
+    printf '      \"%s\"' "$(json_escape "$b")"
+  done
+  echo ""
+  echo "    ],"
+  echo "    \"warnings\": ["
+  first=true
+  for w in "${release_warnings[@]}"; do
+    if [[ "$first" == true ]]; then first=false; else echo ","; fi
+    printf '      \"%s\"' "$(json_escape "$w")"
+  done
+  echo ""
+  echo "    ]"
+  echo "  },"
   echo "  \"checks\": ["
   first=true
   for r in "${results[@]}"; do
@@ -515,6 +636,20 @@ for r in "${results[@]}"; do
   IFS='|' read -r st nm dt <<< "$r"
   printf '%-10s %-22s %s\n' "$st" "$nm" "$dt"
 done)
+
+Release readiness: ${release_verdict}
+$(if [[ ${#release_blockers[@]} -gt 0 ]]; then
+  echo "Blockers:"
+  for b in "${release_blockers[@]}"; do
+    echo "  - ${b}"
+  done
+fi
+if [[ ${#release_warnings[@]} -gt 0 ]]; then
+  echo "Warnings:"
+  for w in "${release_warnings[@]}"; do
+    echo "  - ${w}"
+  done
+fi)
 
 Notes
 -----

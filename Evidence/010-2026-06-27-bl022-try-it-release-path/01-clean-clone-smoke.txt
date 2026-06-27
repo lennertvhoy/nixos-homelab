@@ -1,0 +1,10 @@
+=== Clean-clone smoke test ===
+Test method: rsync working tree to /tmp/nixos-homelab-smoke (git, result, qcow2 excluded)
+Run: make test-fast
+
+Docs present:
+-rw-r--r--. 1 ff ff 3008 Jun 27 15:32 /tmp/nixos-homelab-smoke/docs/assets/README.md
+-rw-r--r--. 1 ff ff 4840 Jun 27 15:32 /tmp/nixos-homelab-smoke/docs/BACKUP_RESTORE.md
+-rw-r--r--. 1 ff ff 8062 Jun 27 15:32 /tmp/nixos-homelab-smoke/docs/RELEASE.md
+-rw-r--r--. 1 ff ff 9140 Jun 27 15:32 /tmp/nixos-homelab-smoke/docs/TROUBLESHOOTING.md
+-rw-r--r--. 1 ff ff 8364 Jun 27 15:35 /tmp/nixos-homelab-smoke/docs/TRY_IT_IN_KVM.md

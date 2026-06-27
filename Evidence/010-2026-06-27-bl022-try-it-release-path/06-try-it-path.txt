@@ -1,0 +1,12 @@
+=== Try-it path proof ===
+make try-vm-start works:
+nix run nixpkgs#nixos-rebuild -- build-vm --flake .#ff-nixos-replica-vm
+./scripts/vm-persistent-create.sh
+./scripts/vm-persistent-start.sh
+./scripts/vm-persistent-status.sh
+
+make try-vm-status works:
+./scripts/vm-persistent-status.sh
+
+make try-vm-stop works:
+./scripts/vm-persistent-stop.sh

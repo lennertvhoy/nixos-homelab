@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-27T14:55:00+00:00
+  updated_at: 2026-06-27T15:45:00+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: be1fac6f963532504c97dc47bf81c98cbeece6d7
+    head: 8efb0d3
 
   operating_mode:
     status: observed
@@ -74,25 +74,31 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: be1fac6f963532504c97dc47bf81c98cbeece6d7
+    head: 8efb0d3
     process_or_container: |
       Persistent libvirt VM ff-nixos-replica-vm-persistent (running, SSH on
       localhost:2223, SPICE 127.0.0.1:5900) and ephemeral build-vm
       ff-nixos-replica-vm (used by make test-vm-boot on localhost:2222).
     port_or_base_url: localhost:2223 (persistent VM), localhost:2222 (ephemeral VM)
-    rebuilt_in_current_slice: false
+    rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      BL-021B / BL-020.6 follow-up slice: added a clock/time-sync health check
-      to lennert-doctor; performed a manual graphical UX smoke test inside the
-      persistent libvirt VM (GDM login, desktop load, Ghostty terminal, command
-      suite, reboot persistence, correct time); captured screenshots and command
-      output in Evidence/009-2026-06-27-persistent-virt-manager-vm/. The stale
-      time observed by the CTO was not reproduced; the guest now reads time from
-      the host RTC and lennert-doctor reports WARN when no NTP daemon is active.
-      Fresh validation: make test-fast 34/34 passed, make test-vm-boot 9/9
-      passed, nix flake check --no-build passed, check_state_docs.py
-      --bootstrap-gate passed.
+      BL-022 try-it / release path slice: added make try-vm-* aliases,
+      hardened lennert-doctor with release_readiness verdict (PASS/WARN/BLOCKED/SKIP)
+      plus host/profile identity and libvirt/KVM host readiness checks, fixed a
+      Tailscale logged-out detection bug caused by pipefail, and added JSON
+      structure validation to scripts/test-vm-smoke.sh. Rebuilt the persistent
+      libvirt VM ff-nixos-replica-vm-persistent to pick up the new doctor.
+      Created/updated docs: docs/TRY_IT_IN_KVM.md, docs/RELEASE.md,
+      docs/TROUBLESHOOTING.md, docs/BACKUP_RESTORE.md, docs/assets/README.md,
+      README.md, docs/PERSISTENT_VM.md, docs/COMMANDS.md. Captured live GDM
+      screenshot showing current date/time (Jun 27 15:19), confirming the earlier
+      Jun 20 00:09 screenshot was stale evidence. Performed a clean-clone-like
+      smoke test from /tmp/nixos-homelab-smoke. Evidence captured under
+      Evidence/010-2026-06-27-bl022-try-it-release-path/. Fresh validation:
+      make test-fast 35/35 passed, make test-vm-boot 9/9 passed, nix flake check
+      --no-build passed, check_state_docs.py --bootstrap-gate passed.
+      lennert-doctor on the host reports release_readiness: PASS.
 
   environment:
     status: observed
@@ -305,6 +311,9 @@ current_state:
       - docs/PARITY_MATRIX.md
       - docs/PROFILES.md
       - docs/BACKUP_AND_ROLLBACK.md
+      - docs/BACKUP_RESTORE.md
+      - docs/RELEASE.md
+      - docs/TROUBLESHOOTING.md
       - docs/UPDATE_AND_MAINTENANCE.md
       - docs/SECRET_ONBOARDING.md
       - docs/DATA_SYNC_AND_FILES.md
@@ -315,6 +324,7 @@ current_state:
       - docs/COMMANDS.md
       - docs/TESTING.md
       - docs/LOCAL_DOCS_PORTAL.md
+      - docs/assets/README.md
     prompt_assets:
       cto_session_prompt: prompts/CTO_SESSION_PROMPT.md
       coding_agent_startup_prompt: prompts/CODING_AGENT_STARTUP_PROMPT.md
@@ -395,6 +405,9 @@ current_state:
       - docs/PARITY_MATRIX.md
       - docs/PROFILES.md
       - docs/BACKUP_AND_ROLLBACK.md
+      - docs/BACKUP_RESTORE.md
+      - docs/RELEASE.md
+      - docs/TROUBLESHOOTING.md
       - docs/UPDATE_AND_MAINTENANCE.md
       - docs/SECRET_ONBOARDING.md
       - docs/DATA_SYNC_AND_FILES.md

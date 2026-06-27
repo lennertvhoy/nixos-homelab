@@ -104,6 +104,15 @@ for cmd in lennert-system-about lennert-doctor lennert-hw-scan; do
   else
     fail "$cmd --json failed"
   fi
+
+  # Validate JSON structure for doctor.
+  if [[ "$cmd" == "lennert-doctor" ]]; then
+    if "scripts/bin/$cmd" --json | python3 -c 'import sys,json; d=json.load(sys.stdin); assert "product" in d; assert "overall" in d; assert "vm_mode" in d; assert "release_readiness" in d; assert "verdict" in d["release_readiness"]; assert "blockers" in d["release_readiness"]; assert "warnings" in d["release_readiness"]; assert "checks" in d; assert len(d["checks"]) > 0; print("structure ok")' >/dev/null 2>&1; then
+      pass "$cmd --json has required release_readiness fields"
+    else
+      fail "$cmd --json missing required release_readiness fields"
+    fi
+  fi
 done
 
 if scripts/bin/lennert-first-run --dry-run >/dev/null 2>&1; then
