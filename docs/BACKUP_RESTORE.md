@@ -5,7 +5,7 @@ This document describes the current backup posture for Lennert's NixOS Edition. 
 - Repository: `/home/ff/Documents/Projects/nixos-homelab`
 - Backup tool: `restic`
 - Local demo command: `lennert-backup-demo`
-- Next backlog item: **BL-023** — configure a real backup target and restore plan.
+- Next backlog item: **BL-028** — configure a real backup target, integrate it into the NixOS configuration, and complete a real restore drill.
 
 ---
 
@@ -101,9 +101,9 @@ Before backup can be considered release-ready for bare metal:
 
 ## 7. Next backlog item
 
-**BL-023: Configure a real backup target and restore plan.**
+**BL-028: Configure a real backup target and restore plan.**
 
-Acceptance criteria for BL-023:
+Acceptance criteria for BL-028:
 
 - A target backend is chosen (for example, local NAS via SFTP/SMB, S3-compatible object store, or another restic-supported backend).
 - The target is configured in a way that does not commit secrets to the repository.
@@ -119,3 +119,31 @@ Acceptance criteria for BL-023:
 - [docs/BACKUP_AND_ROLLBACK.md](docs/BACKUP_AND_ROLLBACK.md) — broader rollback strategy.
 - [docs/RELEASE.md](docs/RELEASE.md) — release criteria that include backup readiness.
 - [docs/SECRETS_AND_PERSONAL_STATE.md](docs/SECRETS_AND_PERSONAL_STATE.md) — what stays private.
+
+---
+
+## 9. Why real migration remains blocked without a backup target
+
+A bare-metal NixOS migration overwrites the existing operating system and bootloader. Without a real, tested backup target, data loss is likely if the migration fails or if rollback is needed.
+
+`lennert-migration-readiness` therefore reports `BLOCKED` when `real_target_configured` is `false`. Do not attempt to bypass this by creating an approval file without first configuring and testing backups.
+
+## 10. Minimum backup evidence required before bare-metal approval
+
+Before creating a bare-metal approval file, provide:
+
+1. The chosen backup backend and repository location (for example, SFTP NAS path, S3 bucket).
+2. Proof that `restic -r <repo> snapshots` lists at least one snapshot from the current host.
+3. A restore drill log showing a successful restore to a staging location and checksum verification.
+4. A documented emergency access path for the repository password.
+
+## 11. Restore drill requirement
+
+A single successful backup is not enough. Perform and document a restore drill before any migration attempt. The drill must:
+
+- List snapshots.
+- Restore a representative data set to a non-destructive path (for example, `/tmp/restore-test/`).
+- Verify file integrity with checksums or directory comparison.
+- Include the exact commands used.
+
+Only after the restore drill succeeds should migration readiness move from `BLOCKED` to `WARN` or `PASS`.
