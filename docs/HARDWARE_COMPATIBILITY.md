@@ -27,8 +27,8 @@ By default, MAC addresses, serial numbers, UUIDs, disk IDs, WWNs, by-id paths, a
 | Exit code | Meaning |
 |---|---|
 | `0` | Scan completed, no major blockers. |
-| `1` | Scan completed with warnings or migration risk signals. This is expected on many real machines. |
-| `2` | Scan failed due to missing required tooling or an unsupported environment. |
+| `1` | Scan completed with warnings or migration risk signals. This is expected on many real machines and inside VMs. |
+| `2` | Scan failed due to missing required tooling, an unsupported environment, or no meaningful report could be produced. |
 
 Scripts and tests that call `lennert-hw-scan` must treat exit code `1` as a warning, not a failure.
 

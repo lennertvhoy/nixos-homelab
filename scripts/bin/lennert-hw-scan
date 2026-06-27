@@ -583,6 +583,17 @@ def collect_nix() -> dict:
     return {"available": False, "version": "not installed"}
 
 
+def detect_vm_environment() -> bool:
+    """Return True if the scanner is running inside a known VM."""
+    ret, virt_out = run(["systemd-detect-virt"])
+    if ret == 0 and virt_out and virt_out != "none":
+        return True
+    # Additional heuristics for QEMU/KVM guests.
+    if path_exists("/dev/virtio-ports/org.qemu.guest_agent.0"):
+        return True
+    return False
+
+
 def collect_missing_tools() -> list[str]:
     """List optional tools that are missing and would improve the scan."""
     optional_tools = [
@@ -618,13 +629,21 @@ def classify_risks(data: dict) -> tuple[str, list[str], list[str], list[str]]:
             seen_notes.add(note)
             notes.append(note)
 
+    is_vm = detect_vm_environment()
+
     cpu = data.get("cpu", {})
     if cpu.get("virtualization") != "yes":
-        blockers.append("CPU lacks hardware virtualization (vmx/svm); KVM demo cannot run")
+        if is_vm:
+            warnings.append("CPU hardware virtualization not visible inside VM; ignore for VM demo")
+        else:
+            blockers.append("CPU lacks hardware virtualization (vmx/svm); KVM demo cannot run")
 
     boot = data.get("boot", {})
     if boot.get("mode") == "BIOS":
-        blockers.append("Boot mode is BIOS; this NixOS profile expects UEFI for systemd-boot")
+        if is_vm:
+            warnings.append("Boot mode appears as BIOS inside VM; expected for some VM firmware")
+        else:
+            blockers.append("Boot mode is BIOS; this NixOS profile expects UEFI for systemd-boot")
     elif boot.get("mode") == "unknown":
         warnings.append("Could not determine boot mode; verify UEFI before bare-metal install")
 
@@ -919,9 +938,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(format_text(data), end="")
 
-    if data["scan_verdict"] == "BLOCKED":
-        return EXIT_FAIL
-    if data["scan_verdict"] == "WARN":
+    # Exit codes:
+    #   0 = clean scan
+    #   1 = scan completed with warnings or blockers (still a successful scan)
+    #   2 = scanner itself failed or cannot run meaningfully
+    if data["scan_verdict"] == "BLOCKED" or data["scan_verdict"] == "WARN":
         return EXIT_WARN
     return EXIT_OK
 

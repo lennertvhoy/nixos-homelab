@@ -211,13 +211,31 @@ run_vm_check() {
   fi
 }
 
+run_vm_check_allow_exit_codes() {
+  local name="$1"
+  local cmd="$2"
+  local allowed="$3"
+  echo "Running inside VM: $name"
+  local out_log="$LOG_DIR/lennert-test-vm-check-${name// /-}.log"
+  vm_ssh "$cmd" >"$out_log" 2>&1
+  local exit_code=$?
+  if echo " $allowed " | grep -q " $exit_code "; then
+    pass "$name"
+  else
+    fail "$name (exit $exit_code, allowed: $allowed)"
+    echo "  Output:"
+    sed 's/^/    /' "$out_log" || true
+  fi
+}
+
 echo "SSH ready after ${elapsed}s"
 echo ""
 
 run_vm_check "nixos-version" "nixos-version"
 run_vm_check "lennert-system-about" "lennert-system-about"
 run_vm_check "lennert-doctor --json" "lennert-doctor --json"
-run_vm_check "lennert-hw-scan --json" "lennert-hw-scan --json"
+# Inside the VM the hardware scan returns warnings (exit 1), which is a successful scan.
+run_vm_check_allow_exit_codes "lennert-hw-scan --json" "lennert-hw-scan --json" "0 1"
 run_vm_check "lennert-first-run --dry-run" "lennert-first-run --dry-run | head -20"
 run_vm_check "podman --version" "podman --version"
 run_vm_check "tailscale --version" "tailscale --version"

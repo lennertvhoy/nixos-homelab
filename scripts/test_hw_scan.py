@@ -179,8 +179,8 @@ class TestSmoke(unittest.TestCase):
 
     def test_json_schema(self):
         result = self.run_scan("--json")
-        # Exit code 1 is acceptable for warnings; 0 is acceptable too.
-        self.assertIn(result.returncode, (0, 1, 2))
+        # Exit code 1 is acceptable for warnings/blockers; 2 means scanner failure.
+        self.assertIn(result.returncode, (0, 1))
         data = json.loads(result.stdout)
         self.assertEqual(data["schema_version"], hwscan.SCHEMA_VERSION)
         self.assertIn(data["scan_verdict"], {"PASS", "WARN", "BLOCKED"})
@@ -192,7 +192,7 @@ class TestSmoke(unittest.TestCase):
 
     def test_json_redacted_by_default(self):
         result = self.run_scan("--json")
-        self.assertIn(result.returncode, (0, 1, 2))
+        self.assertIn(result.returncode, (0, 1))
         text = result.stdout
         # No MAC addresses should be present.
         self.assertNotRegex(text, r"([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}")
@@ -207,14 +207,14 @@ class TestSmoke(unittest.TestCase):
 
     def test_no_redact_flag(self):
         result = self.run_scan("--no-redact", "--json")
-        self.assertIn(result.returncode, (0, 1, 2))
+        self.assertIn(result.returncode, (0, 1))
         data = json.loads(result.stdout)
         self.assertTrue(data["no_redact_requested"])
         self.assertFalse(data["redacted"])
 
     def test_text_output_is_readable(self):
         result = self.run_scan()
-        self.assertIn(result.returncode, (0, 1, 2))
+        self.assertIn(result.returncode, (0, 1))
         self.assertIn("Hardware Compatibility Scan", result.stdout)
         self.assertIn("Scan verdict:", result.stdout)
 

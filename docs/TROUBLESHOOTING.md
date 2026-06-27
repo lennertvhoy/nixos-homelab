@@ -362,11 +362,13 @@ Read the `Warnings:` and `Risk notes:` sections. Address blockers before any bar
 
 **Symptom:** Running `lennert-hw-scan` returns exit code `2`.
 
-**Cause:** Exit code `2` means the scan could not complete. Common causes:
+**Cause:** Exit code `2` means the scanner itself failed or could not run meaningfully. Common causes:
 
 - Running on a non-Linux platform.
 - Missing required tooling to the point that no meaningful report can be produced.
 - Permission errors reading `/proc/cpuinfo` or other basic system files.
+
+A scan that completes but finds warnings or blockers returns exit code `1`, not `2`.
 
 **Fix:**
 
