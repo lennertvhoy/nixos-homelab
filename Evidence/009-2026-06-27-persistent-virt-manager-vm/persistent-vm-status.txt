@@ -1,0 +1,15 @@
+Persistent libvirt test VM
+==========================
+Name:         ff-nixos-replica-vm-persistent
+Disk:         /home/ff/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2
+State:        running
+SPICE:        spice://127.0.0.1:5900
+SSH:          ssh -p 2223 ff@localhost
+GUI:          virt-manager -> ff-nixos-replica-vm-persistent
+
+Management commands:
+  make vm-persistent-create
+  make vm-persistent-start
+  make vm-persistent-stop
+  make vm-persistent-rebuild
+  make vm-persistent-delete

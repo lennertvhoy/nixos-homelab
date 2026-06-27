@@ -24,20 +24,36 @@ lennert-doctor --json
 lennert-doctor --help
 ```
 
+JSON output includes `vm_mode`, which distinguishes:
+
+- `bare-metal` — running on physical hardware
+- `persistent-libvirt` — the persistent `ff-nixos-replica-vm-persistent` libvirt/virt-manager VM
+- `ephemeral-build-vm` — the ephemeral `make test-vm-boot` / `make run-vm*` runner
+- `vm-other` — another virtualized environment
+
 Checks include:
 
 - flake health
 - NixOS generation
+- host identity (`ff-nixos-replica-vm`)
+- VM mode detection
 - internet reachability
 - disk space
-- Podman
-- Tailscale
+- required commands available (git, gh, podman, flatpak, tailscale, ssh, sshd)
+- container stack readiness (Podman rootless)
+- VM / KVM / virtualization readiness (`/dev/kvm`, nested virt)
+- Tailscale installed and authentication state
 - GitHub CLI auth
-- Flatpak / Flathub
-- Steam / GPU / Vulkan
-- SSH
+- Flatpak / Flathub remote
+- Steam / GPU / Vulkan baseline
+- SSH daemon
+- first-run / onboarding status (Git identity, SSH key, gh auth, Tailscale, Flathub)
 - backup status
-- bare-metal guard status
+- update workflow availability
+- automated VM boot test availability
+- persistent libvirt VM availability
+- safety guardrails (bare-metal approval file)
+- StateDD file consistency
 
 ### `lennert-hw-scan`
 

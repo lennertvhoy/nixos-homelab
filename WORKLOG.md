@@ -4,6 +4,53 @@
 
 Use this file for dated session notes, verification summaries, and references to evidence artifacts.
 
+## 2026-06-27 - BL-020.5 + BL-021: Persistent libvirt VM and doctor health-check command
+
+**Type:** implementation
+**Status:** COMPLETE
+**Git Head:** 8e4e8ce
+**Worktree:** dirty (scripts, docs, evidence, state files)
+
+### What changed
+- Added BL-020.5 persistent libvirt/virt-manager test VM:
+  - Created `scripts/vm-persistent-common.sh` and `scripts/vm-persistent-{create,start,stop,rebuild,delete,status}.sh`.
+  - Added `make vm-persistent-{create,start,stop,rebuild,delete,status}` targets to `Makefile`.
+  - Created `docs/PERSISTENT_VM.md` with management, virt-manager, SSH, and manual-test instructions.
+  - The persistent domain `ff-nixos-replica-vm-persistent` uses a persistent qcow2 disk at
+    `~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2`, SPICE display, and SSH on localhost:2223.
+  - Delete script targets only the expected domain/disk and requires confirmation.
+- Implemented/verified BL-021 doctor / health-check command:
+  - Rewrote `scripts/bin/lennert-doctor` to detect VM mode (`bare-metal`, `persistent-libvirt`, `ephemeral-build-vm`, `vm-other`).
+  - Added checks: host identity, required commands, container stack readiness, VM/KVM readiness, first-run onboarding status,
+    persistent VM availability, StateDD consistency.
+  - Updated `docs/COMMANDS.md` to document the new checks and JSON output.
+- Captured evidence in `Evidence/009-2026-06-27-persistent-virt-manager-vm/` and
+  `Evidence/009-2026-06-27-bl021-doctor-health-check/`.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `make test-fast` passed 34/34.
+- `make test-vm-boot` passed 9/9.
+- `nix flake check --no-build` passed.
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- Persistent VM created/started/rebuilt via repo scripts; appears in `virsh list --all`; SSH on localhost:2223 works.
+- `lennert-doctor --json` runs without errors inside the persistent VM and on the host, reports every documented area.
+- `lennert-first-run --dry-run` runs inside the persistent VM without errors.
+
+### Evidence
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-proof.md`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-status.txt`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/virsh-list-all.txt`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-nixos-version.txt`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-first-run.txt`
+- `Evidence/009-2026-06-27-bl021-doctor-health-check/doctor-proof.md`
+- `Evidence/009-2026-06-27-bl021-doctor-health-check/persistent-vm-doctor.json`
+- `Evidence/009-2026-06-27-bl021-doctor-health-check/host-doctor.json`
+- `docs/EVIDENCE_LOG.md` entries `EV-2026-06-27-002` and `EV-2026-06-27-003`
+
+### Next recommended action
+- Execute [BL-022] try-it / release path.
+
 ## 2026-06-27 - BL-020: Verify first-run setup wizard inside ff-nixos-replica-vm
 
 **Type:** verification

@@ -1,0 +1,28 @@
+{
+  "product": "Lennert's NixOS Edition",
+  "overall": "BLOCKED",
+  "vm_mode": "vm-other",
+  "checks": [
+    {"status": "OK", "name": "flake health", "detail": "nix flake check --no-build passed in /home/ff/Documents/Projects/nixos-homelab"},
+    {"status": "SKIP", "name": "NixOS generation", "detail": "nixos-version not available (not NixOS or not in PATH)"},
+    {"status": "WARN", "name": "host identity", "detail": "hostname is ff-fedora; expected ff-nixos-replica-vm"},
+    {"status": "OK", "name": "VM mode", "detail": "virtualized (vm-other)"},
+    {"status": "OK", "name": "internet", "detail": "reachable https://nixos.org"},
+    {"status": "OK", "name": "disk space", "detail": "/ is 40% full"},
+    {"status": "OK", "name": "required commands", "detail": "git, gh, podman, flatpak, tailscale, ssh, sshd available"},
+    {"status": "OK", "name": "container stack", "detail": "podman 5.8.2 rootless ready"},
+    {"status": "SKIP", "name": "VM/KVM readiness", "detail": "could not determine virtualization state"},
+    {"status": "OK", "name": "Tailscale", "detail": "tailscale 1.98.4 installed and authenticated"},
+    {"status": "OK", "name": "GitHub auth", "detail": "gh auth status succeeded"},
+    {"status": "OK", "name": "Flatpak/Flathub", "detail": "flatpak 1.18.0, flathub remote present"},
+    {"status": "OK", "name": "Steam/GPU/Vulkan", "detail": "Steam present; GPU/Vulkan validation may need bare metal"},
+    {"status": "OK", "name": "SSH", "detail": "sshd is active"},
+    {"status": "OK", "name": "first-run onboarding", "detail": "git identity set ssh key present gh authed tailscale up flathub ready"},
+    {"status": "SKIP", "name": "backup status", "detail": "lennert-backup-status not available"},
+    {"status": "OK", "name": "update workflow", "detail": "docs/UPDATE_AND_MAINTENANCE.md and make targets present"},
+    {"status": "OK", "name": "VM boot test", "detail": "scripts/test-vm-boot.sh available; run make test-vm-boot"},
+    {"status": "OK", "name": "persistent VM", "detail": "make vm-persistent-start to open the manual test VM"},
+    {"status": "BLOCKED", "name": "safety guardrails", "detail": "no approval file; make switch/install-baremetal/format-disk are refused"},
+    {"status": "OK", "name": "StateDD consistency", "detail": "StateDD files present in /home/ff/Documents/Projects/nixos-homelab"}
+  ]
+}

@@ -10,7 +10,7 @@ This backlog tracks the evolution of a shareable, flake-first NixOS configuratio
 
 ## NOW
 
-- [BL-021] **Doctor / health-check command** — flake health, NixOS generation, internet, disk space, Podman, Tailscale, GitHub auth, Flatpak/Flathub, Steam/GPU/Vulkan, SSH, backup status, bare-metal guard status. *(foundation: lennert-doctor script)*
+- [BL-022] **Try-it / release path** — clone/build/run guide, GitHub release plan, future QCOW2 or ISO plan, screenshots/demo assets, troubleshooting. *(foundation: docs updated; release artifacts not yet built)*
 
 ## NEXT
 
@@ -35,6 +35,8 @@ The remaining value features identified for the shareable NixOS Edition.
 - [BL-016] **Backup / rollback / restore drill** — restic module, backup status command, local restore drill command, updated backup/rollback docs. Real external target not yet configured.
 - [BL-017] **Update and maintenance workflow** — Makefile update targets and promotion checklist, `docs/UPDATE_AND_MAINTENANCE.md`, README maintenance section.
 - [BL-018] **Automated VM test suite** — `scripts/test-vm-boot.sh`, `make test-vm-boot`, `make test-all`; bounded VM boot with SSH checks and clean shutdown.
+- [BL-021] **Doctor / health-check command** — flake health, NixOS generation, host identity, VM mode detection, internet, disk space, required commands, container stack, VM/KVM readiness, Tailscale auth, GitHub auth, Flatpak/Flathub, Steam/GPU/Vulkan, SSH, first-run onboarding, backup status, update workflow, VM boot test, persistent VM, safety guardrails, StateDD consistency. Verified in `ff-nixos-replica-vm-persistent`; `lennert-doctor --json` reports OK/WARN/MANUAL/BLOCKED/SKIP for every documented area.
+- [BL-020.5] **Persistent Virt-Manager/libvirt test VM** — reproducible libvirt domain `ff-nixos-replica-vm-persistent` with persistent qcow2 disk, SPICE display, SSH on localhost:2223, make targets `vm-persistent-{create,start,stop,rebuild,delete,status}`, safety checks in delete, and `docs/PERSISTENT_VM.md`.
 - [BL-020] **First-run setup wizard** — Git name/email, GitHub CLI auth, Tailscale auth, Flathub setup, SSH key generation, browser profile notes, AI CLI auth notes, timezone/keyboard/language checks. Verified in `ff-nixos-replica-vm`; `lennert-first-run --dry-run` passes inside the VM.
 - [BL-019] **Role-based profiles** — composable `base`, `desktop`, `developer`, `ai-workstation`, `trainer`, `homelab-admin`, `gaming-media`, and `vm-kvm-parity` profiles; capability modules gated by profile options; `docs/PROFILES.md` and `scripts/bootstrap.sh` added.
 - [BL-001] Capture the current Fedora baseline (packages, Flatpaks, dconf, dotfiles, services).

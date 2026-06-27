@@ -12,7 +12,7 @@ json_escape() {
 }
 
 usage() {
-  cat <<EOF
+  cat <<'EOF'
 Usage: lennert-doctor [OPTIONS]
 
 Run a non-destructive health check and print a readable report.
@@ -94,30 +94,89 @@ run_check() {
   record "$status" "$name" "$detail"
 }
 
+# Detect VM mode for reporting.
+detect_vm_mode() {
+  local virt
+  virt="$(systemd-detect-virt 2>/dev/null | tr -d '\n' || echo none)"
+  if [[ "$virt" == "none" ]]; then
+    echo "bare-metal"
+    return 0
+  fi
+  if [[ -e /dev/virtio-ports/org.qemu.guest_agent.0 ]]; then
+    echo "persistent-libvirt"
+    return 0
+  fi
+  if [[ "$virt" == "kvm" || "$virt" == "qemu" ]]; then
+    echo "ephemeral-build-vm"
+    return 0
+  fi
+  echo "vm-other"
+}
+
+VM_MODE="$(detect_vm_mode)"
+VM_MODE_DETAIL=""
+case "$VM_MODE" in
+  bare-metal)
+    VM_MODE_DETAIL="running on bare metal"
+    ;;
+  persistent-libvirt)
+    VM_MODE_DETAIL="persistent libvirt test VM (ff-nixos-replica-vm-persistent)"
+    ;;
+  ephemeral-build-vm)
+    VM_MODE_DETAIL="ephemeral build-vm runner (make test-vm-boot / make run-vm*)"
+    ;;
+  *)
+    VM_MODE_DETAIL="virtualized (${VM_MODE})"
+    ;;
+esac
+
 # 1. Flake health
+flake_health_status="SKIP"
+flake_health_detail=""
 if [[ -n "$REPO_ROOT" ]]; then
   if command -v nix >/dev/null 2>&1; then
     if nix flake check --no-build "$REPO_ROOT" >/dev/null 2>&1; then
-      run_check "flake health" "OK" "nix flake check --no-build passed in ${REPO_ROOT}"
+      flake_health_status="OK"
+      flake_health_detail="nix flake check --no-build passed in ${REPO_ROOT}"
     else
-      run_check "flake health" "WARN" "nix flake check --no-build failed or offline in ${REPO_ROOT}"
+      flake_health_status="WARN"
+      flake_health_detail="nix flake check --no-build failed or offline in ${REPO_ROOT}"
     fi
   else
-    run_check "flake health" "SKIP" "nix command not available"
+    flake_health_status="SKIP"
+    flake_health_detail="nix command not available"
   fi
 else
-  run_check "flake health" "SKIP" "flake.nix not found; run inside the repo or on NixOS"
+  flake_health_status="SKIP"
+  flake_health_detail="flake.nix not found; run inside the repo or on NixOS"
 fi
+run_check "flake health" "$flake_health_status" "$flake_health_detail"
 
-# 2. NixOS generation
+# 2. NixOS generation and host identity
+nixos_version="unknown"
 if command -v nixos-version >/dev/null 2>&1; then
-  version="$(nixos-version 2>/dev/null || echo unknown)"
-  run_check "NixOS generation" "OK" "${version}"
+  nixos_version="$(nixos-version 2>/dev/null || echo unknown)"
+  run_check "NixOS generation" "OK" "${nixos_version}"
 else
   run_check "NixOS generation" "SKIP" "nixos-version not available (not NixOS or not in PATH)"
 fi
 
-# 3. Internet
+hostname="$(hostname 2>/dev/null || echo unknown)"
+expected_host="ff-nixos-replica-vm"
+if [[ "$hostname" == "$expected_host" ]]; then
+  run_check "host identity" "OK" "hostname is ${expected_host}"
+else
+  run_check "host identity" "WARN" "hostname is ${hostname}; expected ${expected_host}"
+fi
+
+# 3. VM mode
+if [[ "$VM_MODE" == "bare-metal" ]]; then
+  run_check "VM mode" "OK" "${VM_MODE_DETAIL}"
+else
+  run_check "VM mode" "OK" "${VM_MODE_DETAIL}"
+fi
+
+# 4. Internet
 if command -v curl >/dev/null 2>&1; then
   if curl -sI --max-time 5 https://nixos.org >/dev/null 2>&1; then
     run_check "internet" "OK" "reachable https://nixos.org"
@@ -134,7 +193,7 @@ else
   run_check "internet" "SKIP" "curl and ping both missing"
 fi
 
-# 4. Disk space
+# 5. Disk space
 if command -v df >/dev/null 2>&1; then
   root_usage="$(df -h / 2>/dev/null | awk 'NR==2 {print $5}' | tr -d '%')"
   if [[ -n "$root_usage" && "$root_usage" -lt 80 ]]; then
@@ -148,27 +207,62 @@ else
   run_check "disk space" "SKIP" "df not available"
 fi
 
-# 5. Podman
-if command -v podman >/dev/null 2>&1; then
-  version="$(podman --version 2>/dev/null | awk '{print $3}')"
-  run_check "Podman" "OK" "podman ${version}"
+# 6. Required commands
+required_commands=(git gh podman flatpak tailscale ssh sshd)
+missing_commands=()
+for cmd in "${required_commands[@]}"; do
+  if ! command -v "$cmd" >/dev/null 2>&1 && ! [[ -x "/run/current-system/sw/bin/$cmd" ]]; then
+    missing_commands+=("$cmd")
+  fi
+done
+if [[ ${#missing_commands[@]} -eq 0 ]]; then
+  run_check "required commands" "OK" "git, gh, podman, flatpak, tailscale, ssh, sshd available"
 else
-  run_check "Podman" "SKIP" "podman not installed"
+  run_check "required commands" "WARN" "missing: ${missing_commands[*]}"
 fi
 
-# 6. Tailscale
+# 7. Podman / container stack
+if command -v podman >/dev/null 2>&1; then
+  version="$(podman --version 2>/dev/null | awk '{print $3}')"
+  if podman info 2>/dev/null | grep -q "rootless: true"; then
+    run_check "container stack" "OK" "podman ${version} rootless ready"
+  else
+    run_check "container stack" "WARN" "podman ${version} installed but rootless info unavailable"
+  fi
+else
+  run_check "container stack" "SKIP" "podman not installed"
+fi
+
+# 8. VM / KVM / virtualization readiness
+if [[ "$VM_MODE" == "bare-metal" ]]; then
+  if [[ -e /dev/kvm ]]; then
+    run_check "VM/KVM readiness" "OK" "/dev/kvm present"
+  else
+    run_check "VM/KVM readiness" "WARN" "/dev/kvm missing; nested/bare-metal VM workloads unavailable"
+  fi
+elif [[ "$VM_MODE" == "persistent-libvirt" || "$VM_MODE" == "ephemeral-build-vm" ]]; then
+  if [[ -e /dev/kvm ]]; then
+    run_check "VM/KVM readiness" "OK" "/dev/kvm present inside VM (nested virt available)"
+  else
+    run_check "VM/KVM readiness" "WARN" "/dev/kvm missing inside VM; nested virt unavailable"
+  fi
+else
+  run_check "VM/KVM readiness" "SKIP" "could not determine virtualization state"
+fi
+
+# 9. Tailscale
 if command -v tailscale >/dev/null 2>&1; then
   version="$(tailscale --version 2>/dev/null | head -n1)"
   if tailscale status 2>/dev/null | grep -q "Logged out"; then
-    run_check "Tailscale" "MANUAL" "tailscale ${version} — run 'sudo tailscale up'"
+    run_check "Tailscale" "MANUAL" "tailscale ${version} installed but logged out — run 'sudo tailscale up'"
   else
-    run_check "Tailscale" "OK" "tailscale ${version}"
+    run_check "Tailscale" "OK" "tailscale ${version} installed and authenticated"
   fi
 else
   run_check "Tailscale" "SKIP" "tailscale not installed"
 fi
 
-# 7. GitHub auth
+# 10. GitHub auth
 if command -v gh >/dev/null 2>&1; then
   if gh auth status >/dev/null 2>&1; then
     run_check "GitHub auth" "OK" "gh auth status succeeded"
@@ -179,7 +273,7 @@ else
   run_check "GitHub auth" "SKIP" "gh not installed"
 fi
 
-# 8. Flatpak / Flathub
+# 11. Flatpak / Flathub
 if command -v flatpak >/dev/null 2>&1; then
   version="$(flatpak --version 2>/dev/null | awk '{print $2}')"
   if flatpak remotes 2>/dev/null | grep -qi "flathub"; then
@@ -191,7 +285,7 @@ else
   run_check "Flatpak/Flathub" "SKIP" "flatpak not installed"
 fi
 
-# 9. Steam / GPU / Vulkan
+# 12. Steam / GPU / Vulkan
 steam_status="SKIP"
 if command -v steam >/dev/null 2>&1; then
   steam_status="OK"
@@ -207,7 +301,7 @@ else
   run_check "Steam/GPU/Vulkan" "SKIP" "steam not installed"
 fi
 
-# 10. SSH
+# 13. SSH
 if command -v sshd >/dev/null 2>&1 || [[ -x /run/current-system/sw/bin/sshd ]]; then
   if systemctl is-active sshd >/dev/null 2>&1; then
     run_check "SSH" "OK" "sshd is active"
@@ -218,7 +312,52 @@ else
   run_check "SSH" "SKIP" "sshd not found"
 fi
 
-# 11. Backup status / restore drill
+# 14. First-run / onboarding status
+git_name="$(git config --global user.name 2>/dev/null || echo '')"
+git_email="$(git config --global user.email 2>/dev/null || echo '')"
+ssh_key_present=false
+if [[ -f "$HOME/.ssh/id_ed25519.pub" ]] || [[ -f "$HOME/.ssh/id_rsa.pub" ]]; then
+  ssh_key_present=true
+fi
+onboarding_ok=true
+onboarding_parts=()
+if [[ -n "$git_name" && -n "$git_email" ]]; then
+  onboarding_parts+=("git identity set")
+else
+  onboarding_parts+=("git identity missing")
+  onboarding_ok=false
+fi
+if [[ "$ssh_key_present" == true ]]; then
+  onboarding_parts+=("ssh key present")
+else
+  onboarding_parts+=("ssh key missing")
+  onboarding_ok=false
+fi
+if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  onboarding_parts+=("gh authed")
+else
+  onboarding_parts+=("gh not authed")
+  onboarding_ok=false
+fi
+if command -v tailscale >/dev/null 2>&1 && ! tailscale status 2>/dev/null | grep -q "Logged out"; then
+  onboarding_parts+=("tailscale up")
+else
+  onboarding_parts+=("tailscale logged out")
+  onboarding_ok=false
+fi
+if command -v flatpak >/dev/null 2>&1 && flatpak remotes 2>/dev/null | grep -qi "flathub"; then
+  onboarding_parts+=("flathub ready")
+else
+  onboarding_parts+=("flathub missing")
+  onboarding_ok=false
+fi
+if [[ "$onboarding_ok" == true ]]; then
+  run_check "first-run onboarding" "OK" "${onboarding_parts[*]}"
+else
+  run_check "first-run onboarding" "MANUAL" "run 'lennert-first-run': ${onboarding_parts[*]}"
+fi
+
+# 15. Backup status / restore drill
 if command -v lennert-backup-status >/dev/null 2>&1; then
   backup_status_json="$(lennert-backup-status --json 2>/dev/null || echo '{"overall":"BLOCKED"}')"
   backup_overall="$(echo "$backup_status_json" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("overall","BLOCKED"))' 2>/dev/null || echo BLOCKED)"
@@ -234,7 +373,7 @@ else
   run_check "backup status" "SKIP" "lennert-backup-status not available"
 fi
 
-# 12. Update workflow availability
+# 16. Update workflow availability
 update_workflow_ok="false"
 update_workflow_detail=""
 if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/docs/UPDATE_AND_MAINTENANCE.md" ]]; then
@@ -246,9 +385,6 @@ if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/docs/UPDATE_AND_MAINTENANCE.md" ]]; then
   fi
 fi
 if [[ "$update_workflow_ok" != true && -f /etc/lennertnixos/backup-enabled ]]; then
-  # The backup module is installed, which ships with the same slice as the
-  # update workflow. The workflow targets live in the repo, but the system
-  # image carries the foundation.
   update_workflow_ok="true"
   update_workflow_detail="update workflow foundation installed; run from repo for make targets"
 fi
@@ -258,7 +394,7 @@ else
   run_check "update workflow" "WARN" "update workflow not fully documented or make targets missing"
 fi
 
-# 13. VM boot test availability
+# 17. VM boot test availability
 vm_boot_test_ok="false"
 vm_boot_test_detail=""
 if [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/test-vm-boot.sh" ]]; then
@@ -266,7 +402,6 @@ if [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/test-vm-boot.sh" ]]; then
   vm_boot_test_detail="scripts/test-vm-boot.sh available; run make test-vm-boot"
 fi
 if [[ "$vm_boot_test_ok" != true && -f /etc/lennertnixos/backup-enabled ]]; then
-  # The backup module is a proxy for the BL-016/017/018 slice being installed.
   vm_boot_test_ok="true"
   vm_boot_test_detail="automated VM boot test foundation installed; run from repo with make test-vm-boot"
 fi
@@ -276,7 +411,22 @@ else
   run_check "VM boot test" "WARN" "automated VM boot test not available"
 fi
 
-# 14. Bare-metal guard status
+# 18. Persistent VM availability
+persistent_vm_ok="false"
+persistent_vm_detail=""
+if command -v virsh >/dev/null 2>&1; then
+  if virsh --connect qemu:///session list --all 2>/dev/null | grep -qE "(^|\s)ff-nixos-replica-vm-persistent(\s|$)"; then
+    persistent_vm_ok="true"
+    persistent_vm_detail="make vm-persistent-start to open the manual test VM"
+  fi
+fi
+if [[ "$persistent_vm_ok" == true ]]; then
+  run_check "persistent VM" "OK" "$persistent_vm_detail"
+else
+  run_check "persistent VM" "SKIP" "persistent libvirt VM not defined; run make vm-persistent-create on the host"
+fi
+
+# 19. Safety guardrails
 approved=false
 if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/.human-approved-baremetal" ]]; then
   approved=true
@@ -285,9 +435,27 @@ if [[ -f /etc/lennertnixos/baremetal-approved ]]; then
   approved=true
 fi
 if [[ "$approved" == true ]]; then
-  run_check "bare-metal guard" "MANUAL" "approval file present — still requires explicit human supervision"
+  run_check "safety guardrails" "MANUAL" "approval file present — still requires explicit human supervision"
 else
-  run_check "bare-metal guard" "BLOCKED" "no approval file; make switch/install-baremetal/format-disk are refused"
+  run_check "safety guardrails" "BLOCKED" "no approval file; make switch/install-baremetal/format-disk are refused"
+fi
+
+# 20. Docs / evidence / StateDD consistency (only meaningful on the host with the repo)
+if [[ -n "$REPO_ROOT" ]]; then
+  state_files=(STATUS.md PROJECT_STATE.yaml PROJECT_DNA.yaml PROJECT_ADAPTER.yaml NEXT_ACTIONS.md BACKLOG.md WORKLOG.md)
+  missing_state=()
+  for f in "${state_files[@]}"; do
+    if [[ ! -f "$REPO_ROOT/$f" ]]; then
+      missing_state+=("$f")
+    fi
+  done
+  if [[ ${#missing_state[@]} -eq 0 ]]; then
+    run_check "StateDD consistency" "OK" "StateDD files present in ${REPO_ROOT}"
+  else
+    run_check "StateDD consistency" "WARN" "missing StateDD files: ${missing_state[*]}"
+  fi
+else
+  run_check "StateDD consistency" "SKIP" "repo root not found; run inside the project"
 fi
 
 # Output
@@ -295,6 +463,7 @@ if [[ "$json_output" == true ]]; then
   echo "{"
   echo "  \"product\": \"$(json_escape "$PRODUCT")\","
   echo "  \"overall\": \"$(json_escape "$overall")\","
+  echo "  \"vm_mode\": \"$(json_escape "$VM_MODE")\","
   echo "  \"checks\": ["
   first=true
   for r in "${results[@]}"; do
@@ -312,7 +481,8 @@ fi
 cat <<EOF
 ${PRODUCT} — Doctor Report
 ==============================
-Overall: ${overall}
+Overall:  ${overall}
+VM mode:  ${VM_MODE} (${VM_MODE_DETAIL})
 
 $(printf '%-10s %-22s %s\n' "Status" "Check" "Detail"
 for r in "${results[@]}"; do

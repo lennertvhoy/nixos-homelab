@@ -74,6 +74,25 @@ for cmd in lennert-system-about lennert-doctor lennert-hw-scan lennert-first-run
 
 done
 
+# Persistent libvirt VM scripts exist and are executable.
+echo ""
+echo "Checking persistent libvirt VM scripts..."
+for script in scripts/vm-persistent-create.sh scripts/vm-persistent-start.sh scripts/vm-persistent-stop.sh scripts/vm-persistent-rebuild.sh scripts/vm-persistent-delete.sh scripts/vm-persistent-status.sh scripts/vm-persistent-common.sh; do
+  if [[ -x "$script" ]]; then
+    pass "$script exists and is executable"
+  else
+    fail "$script missing or not executable"
+  fi
+done
+
+for target in vm-persistent-create vm-persistent-start vm-persistent-stop vm-persistent-rebuild vm-persistent-delete vm-persistent-status; do
+  if make -n "$target" >/dev/null 2>&1; then
+    pass "make $target is defined"
+  else
+    fail "make $target is not defined"
+  fi
+done
+
 for cmd in lennert-system-about lennert-doctor lennert-hw-scan; do
   if "scripts/bin/$cmd" --help >/dev/null 2>&1; then
     pass "$cmd --help works"

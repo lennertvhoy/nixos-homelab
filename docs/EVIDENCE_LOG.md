@@ -286,3 +286,55 @@
 - Notes: |
     The VM was built from the flake and shut down cleanly after the test.
     No stray QEMU processes remain.
+
+## EV-2026-06-27-002: Persistent libvirt/virt-manager test VM created from repo scripts
+
+- ID: EV-2026-06-27-002
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-proof.md
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-status.txt
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/virsh-list-all.txt
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-nixos-version.txt
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-first-run.txt
+- Title: Persistent libvirt domain ff-nixos-replica-vm-persistent boots and exposes SSH
+- Source/System: libvirt / ssh
+- Action: Ran `scripts/vm-persistent-create.sh --force`, `scripts/vm-persistent-status.sh`, and SSH'd into the VM
+- Shows:
+  - Domain `ff-nixos-replica-vm-persistent` is defined and running
+  - Persistent qcow2 disk is at `~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2`
+  - SPICE display is available on `127.0.0.1:5900`
+  - SSH works on `localhost:2223`
+  - `nixos-version` returns `26.05.20260611.a037402 (Yarara)`
+  - `lennert-first-run --dry-run` runs without errors inside the VM
+- Proves:
+  - BL-020.5 persistent VM slice is complete
+  - The VM is reproducibly created from repo scripts, not a hand-built snowflake
+- Type: integration
+- as_of: 2026-06-27T12:20:00+00:00
+- Notes: |
+    The delete script only targets the expected domain/disk and requires confirmation.
+    The ephemeral automated VM boot test (`make test-vm-boot`) remains unchanged and uses port 2222.
+
+## EV-2026-06-27-003: BL-021 doctor health-check command verified
+
+- ID: EV-2026-06-27-003
+- File: Evidence/009-2026-06-27-bl021-doctor-health-check/doctor-proof.md
+- File: Evidence/009-2026-06-27-bl021-doctor-health-check/persistent-vm-doctor.json
+- File: Evidence/009-2026-06-27-bl021-doctor-health-check/host-doctor.json
+- Title: lennert-doctor reports OK/WARN/MANUAL/BLOCKED/SKIP for every documented area
+- Source/System: shell / ssh
+- Action: Ran `lennert-doctor --json` inside the persistent VM and on the Fedora host
+- Shows:
+  - JSON output includes `vm_mode` distinguishing `persistent-libvirt` and `bare-metal`
+  - Inside the VM: hostname is `ff-nixos-replica-vm`, required commands available, container stack ready
+  - Inside the VM: `VM/KVM readiness` reports `/dev/kvm missing inside VM` (expected without nested virt)
+  - Inside the VM: `first-run onboarding` reports MANUAL items (ssh key missing, gh not authed, flathub missing)
+  - Inside the VM: `safety guardrails` reports BLOCKED (no approval file)
+  - On the host: `flake health` OK, `StateDD consistency` OK, `persistent VM` OK
+- Proves:
+  - BL-021 exit criteria are met
+  - The doctor command is the central health model that later features can reuse
+- Type: integration
+- as_of: 2026-06-27T12:25:00+00:00
+- Notes: |
+    All validation commands passed: make test-fast (34/34), make test-vm-boot (9/9),
+    nix flake check --no-build, and check_state_docs.py --bootstrap-gate.

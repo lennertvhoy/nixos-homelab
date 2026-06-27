@@ -3,7 +3,8 @@
 
 .PHONY: help check build-vm run-vm run-vm-nested run-vm-ssh run-vm-headless clean build-vm-check \
         switch install-baremetal format-disk docs-portal test-vm-smoke test-fast test-vm-boot test-all \
-        update-lock update-check update-build-vm update-test-vm update-promote
+        update-lock update-check update-build-vm update-test-vm update-promote \
+        vm-persistent-create vm-persistent-start vm-persistent-stop vm-persistent-rebuild vm-persistent-delete vm-persistent-status
 
 HOST := ff-nixos-replica-vm
 FLAKE := .\#$(HOST)
@@ -60,6 +61,25 @@ clean:
 # Local documentation portal on a safe localhost port.
 docs-portal:
 	python3 scripts/serve-docs.py
+
+# Persistent libvirt test VM for manual graphical/SSH testing.
+vm-persistent-create:
+	./scripts/vm-persistent-create.sh
+
+vm-persistent-start:
+	./scripts/vm-persistent-start.sh
+
+vm-persistent-stop:
+	./scripts/vm-persistent-stop.sh
+
+vm-persistent-rebuild:
+	./scripts/vm-persistent-rebuild.sh
+
+vm-persistent-delete:
+	./scripts/vm-persistent-delete.sh
+
+vm-persistent-status:
+	./scripts/vm-persistent-status.sh
 
 # Update the lockfile. The diff should be reviewed before committing.
 update-lock:

@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-27T11:30:00+00:00
+  updated_at: 2026-06-27T12:25:00+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: c6ee0fec9760e9314c84262a10b0c5ec197fb607
+    head: 8e4e8ce09b522abc380e5f8d10c425609ce5c197
 
   operating_mode:
     status: observed
@@ -74,18 +74,22 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: c6ee0fec9760e9314c84262a10b0c5ec197fb607
-    process_or_container: QEMU KVM VM ff-nixos-replica-vm (built and boot-tested in this session)
-    port_or_base_url: localhost:2222 during test-vm-boot
+    head: 8e4e8ce09b522abc380e5f8d10c425609ce5c197
+    process_or_container: |
+      Persistent libvirt VM ff-nixos-replica-vm-persistent (running, SSH on
+      localhost:2223) and ephemeral build-vm ff-nixos-replica-vm (used by
+      make test-vm-boot on localhost:2222).
+    port_or_base_url: localhost:2223 (persistent VM), localhost:2222 (ephemeral VM)
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      This session verified BL-020 first-run setup wizard inside the NixOS KVM
-      replica. The VM was rebuilt from the flake and passed make test-fast
-      (21/21) and make test-vm-boot (9/9). lennert-first-run --dry-run
-      executed inside the VM without errors and covers all documented
-      consent-based onboarding steps. The VM was powered off cleanly after
-      the boot test. No stray QEMU processes remain.
+      This session added BL-020.5 persistent libvirt test VM and BL-021 doctor
+      health-check command. The persistent VM was created from repo scripts,
+      boots the current flake, and is visible in virsh/virt-manager. The
+      ephemeral build-vm still passes make test-vm-boot (9/9). make test-fast
+      passed 34/34. lennert-doctor --json reports OK/WARN/MANUAL/BLOCKED/SKIP
+      for every documented area, including VM mode detection, inside the
+      persistent VM and on the host.
 
   environment:
     status: observed
