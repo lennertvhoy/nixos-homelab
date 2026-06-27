@@ -262,3 +262,27 @@
     Real external backup target and schedule are not configured; local restore drill only.
     No secrets, SSH keys, API tokens, browser profiles, cookies, Tailscale state, .env files,
     or private credentials were copied. Bare-metal activation remains guarded.
+
+## EV-2026-06-27-001: BL-020 first-run wizard verified inside the NixOS KVM replica
+
+- ID: EV-2026-06-27-001
+- File: Evidence/008-2026-06-27-bl020-first-run-wizard/first-run-proof.md
+- File: Evidence/008-2026-06-27-bl020-first-run-wizard/vm-first-run-dry-run-head.log
+- File: Evidence/008-2026-06-27-bl020-first-run-wizard/test-vm-boot-console.log
+- Title: BL-020 first-run setup wizard runs without errors inside ff-nixos-replica-vm
+- Source/System: test / ssh
+- Action: Ran `make test-fast` and `make test-vm-boot`; inside the VM, executed `lennert-first-run --dry-run`
+- Shows:
+  - `make test-fast` passed 21/21 host-side checks
+  - `make test-vm-boot` passed 9/9 inside-VM checks
+  - `lennert-first-run --dry-run` executes inside the VM and prints all onboarding steps
+  - Onboarding covers timezone/keyboard/language, Git identity, GitHub CLI auth, Tailscale auth, Flathub setup, SSH keys, browser profiles, and AI CLI auth notes
+  - No secrets are collected or stored by the wizard
+- Proves:
+  - BL-020 exit criteria are met
+  - The first-run wizard is safe to run and does not touch secrets
+- Type: integration
+- as_of: 2026-06-27T11:30:00+00:00
+- Notes: |
+    The VM was built from the flake and shut down cleanly after the test.
+    No stray QEMU processes remain.

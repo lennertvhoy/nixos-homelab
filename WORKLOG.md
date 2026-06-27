@@ -4,6 +4,38 @@
 
 Use this file for dated session notes, verification summaries, and references to evidence artifacts.
 
+## 2026-06-27 - BL-020: Verify first-run setup wizard inside ff-nixos-replica-vm
+
+**Type:** verification
+**Status:** COMPLETE
+**Git Head:** c6ee0fe
+**Worktree:** dirty (evidence, state files)
+
+### What changed
+- Verified BL-020 first-run setup wizard inside the NixOS KVM replica.
+- Ran `make test-fast` (21/21 passed) and `make test-vm-boot` (9/9 passed).
+- Confirmed `lennert-first-run --dry-run` executes without errors inside the VM and covers timezone/keyboard/language checks, Git identity, GitHub CLI auth, Tailscale auth, Flathub setup, SSH key generation, browser profile notes, and AI CLI auth notes.
+- Captured evidence in `Evidence/008-2026-06-27-bl020-first-run-wizard/`.
+- Moved BL-020 to DONE in `BACKLOG.md`.
+- Promoted BL-021 to active work in `NEXT_ACTIONS.md`.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `make test-fast` passed 21/21.
+- `make test-vm-boot` passed 9/9.
+- `nix flake check --no-build` passed during `make test-fast`.
+- Inside-VM `lennert-first-run --dry-run | head -20` produced expected output.
+- VM shut down cleanly; no stray QEMU processes remain.
+
+### Evidence
+- `Evidence/008-2026-06-27-bl020-first-run-wizard/first-run-proof.md`
+- `Evidence/008-2026-06-27-bl020-first-run-wizard/vm-first-run-dry-run-head.log`
+- `Evidence/008-2026-06-27-bl020-first-run-wizard/test-vm-boot-console.log`
+- `docs/EVIDENCE_LOG.md` entry `EV-2026-06-27-001`
+
+### Next recommended action
+- Execute [BL-021] doctor / health-check command verification and completion.
+
 ## 2026-06-19 - Bootstrap NixOS Homelab project
 
 **Type:** bootstrap_baseline

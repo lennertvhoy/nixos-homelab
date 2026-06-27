@@ -1,0 +1,9 @@
+[    6.386890] kvm_intel: VMX not supported by CPU 0
+[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n]3008;start=6faf8d50cc6a43e790917d565a059ca1;user=root;hostname=ff-nixos-replica-vm;machineid=91f4cb3a5720429eb35ec42b0b78a790;bootid=93079206271f4f258d668d520793a1ee;pid=1504;pidfdid=1505;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=0a7976f0e0c146db99eafe2de0226651;type=service\P+q6E616D65\
+
+[1;32m<<< Welcome to NixOS 26.05.20260611.a037402 (x86_64) - ttyS0 >>>[0m
+
+Run 'nixos-help' for the NixOS manual.
+
+ff-nixos-replica-vm login: [!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n]3008;end=6faf8d50cc6a43e790917d565a059ca1\[   28.550206] systemd-shutdown[1]: Failed to chase and open directory '/etc/systemd/system-shutdown', ignoring: Input/output error
+[   28.957486] reboot: Power down

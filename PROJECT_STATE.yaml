@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-24T21:00:00+00:00
+  updated_at: 2026-06-27T11:30:00+00:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -31,7 +31,7 @@ current_state:
     canonical_path: /home/ff/Documents/Projects/nixos-homelab
     path_status: observed
     branch: main
-    head: a6928df63f202f4fc8d647f24befceb0b61b72b5
+    head: c6ee0fec9760e9314c84262a10b0c5ec197fb607
 
   operating_mode:
     status: observed
@@ -74,17 +74,18 @@ current_state:
     status: observed
     repo_path: /home/ff/Documents/Projects/nixos-homelab
     branch: main
-    head: a6928df63f202f4fc8d647f24befceb0b61b72b5
+    head: c6ee0fec9760e9314c84262a10b0c5ec197fb607
     process_or_container: QEMU KVM VM ff-nixos-replica-vm (built and boot-tested in this session)
     port_or_base_url: localhost:2222 during test-vm-boot
     rebuilt_in_current_slice: true
     duplicate_runtimes_checked: true
     notes: |
-      This session implemented BL-019 role-based profiles and refreshed the
-      Fedora host inventory with read-only discovery. The VM was rebuilt from
-      the flake and passed make test-fast (21/21) and make test-vm-boot
-      (9/9). The VM was powered off cleanly after the boot test. No stray
-      QEMU processes remain.
+      This session verified BL-020 first-run setup wizard inside the NixOS KVM
+      replica. The VM was rebuilt from the flake and passed make test-fast
+      (21/21) and make test-vm-boot (9/9). lennert-first-run --dry-run
+      executed inside the VM without errors and covers all documented
+      consent-based onboarding steps. The VM was powered off cleanly after
+      the boot test. No stray QEMU processes remain.
 
   environment:
     status: observed
@@ -369,14 +370,6 @@ current_state:
     - id: backup_tool_no_real_target
       severity: medium
       description: restic is installed and a local restore drill is proven, but no real external backup target is configured yet.
-    - id: profiles_partial
-      severity: low
-      description: |
-        BL-019 role-based profiles are now composable and implemented
-        (base, desktop, developer, ai-workstation, trainer, homelab-admin,
-        gaming-media, vm-kvm-parity). AI/trainer/gaming profiles include
-        honest caveats about manual auth, GPU passthrough, and bare-metal
-        validation.
 
   shareability:
     status: in_progress

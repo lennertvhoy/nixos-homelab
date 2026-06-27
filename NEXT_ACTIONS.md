@@ -6,12 +6,19 @@
 
 ## Active Work
 
-### P1 [BL-020] First-run setup wizard
+### P1 [BL-021] Doctor / health-check command
 Owner: CTO lane to prioritize; coding agent to implement the agreed slice.
-Next: Expand `lennert-first-run` to guide users through Git name/email, GitHub CLI auth, Tailscale auth, Flathub setup, SSH key generation, browser profile notes, AI CLI auth notes, timezone/keyboard/language checks.
-Exit: `lennert-first-run` runs without errors in the VM and covers the documented consent-based onboarding steps.
+Next: Verify `lennert-doctor` covers flake health, NixOS generation, internet, disk space, Podman, Tailscale, GitHub auth, Flatpak/Flathub, Steam/GPU/Vulkan, SSH, backup status, and bare-metal guard status. Add any missing checks and ensure `--json` output is complete.
+Exit: `lennert-doctor` and `lennert-doctor --json` run without errors in the VM and report OK/WARN/MANUAL/BLOCKED/SKIP for every documented area.
 
 ## Completed This Session
+
+- Verified BL-020 first-run setup wizard inside `ff-nixos-replica-vm`.
+- Captured evidence in `Evidence/008-2026-06-27-bl020-first-run-wizard/`.
+- Verified: `make test-fast` 21/21 passed, `make test-vm-boot` 9/9 passed, `nix flake check` passed.
+- Moved BL-020 to DONE; promoted BL-021 to active work.
+
+## Previously Completed
 
 - Refreshed the Fedora host inventory with read-only discovery and captured evidence.
 - Implemented composable role-based profiles: `base`, `desktop`, `developer`, `ai-workstation`, `trainer`, `homelab-admin`, `gaming-media`, `vm-kvm-parity`.
