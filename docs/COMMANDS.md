@@ -86,6 +86,36 @@ On the host with the repository at `/home/ff/Documents/Projects/nixos-homelab`, 
 
 Inside the persistent VM, `release_readiness` is `SKIP` because the repository root is not present; this is expected and not a bug.
 
+### `lennert-migration-readiness`
+
+Report whether this machine is ready for a real NixOS migration attempt. Combines doctor release readiness, hardware scan verdict, backup target state, persistent VM status, and bare-metal approval state.
+
+```bash
+lennert-migration-readiness
+lennert-migration-readiness --json
+lennert-migration-readiness --help
+```
+
+Exit codes:
+
+- `0` — `PASS`: no blockers and no warnings.
+- `1` — `WARN`: no blockers, but warnings exist.
+- `2` — `BLOCKED`: one or more blockers prevent migration.
+
+JSON output includes:
+
+- `verdict`
+- `approval_state`
+- `release_readiness`
+- `hardware_scan`
+- `backup_target`
+- `persistent_vm_state`
+- `blockers`
+- `warnings`
+- `required_actions`
+- `hardware_blockers`
+- `hardware_warnings`
+
 ### `lennert-hw-scan`
 
 Collect non-secret hardware facts and classify migration risk for the NixOS profile. Stays local; no uploads. Redacts MAC addresses, serial numbers, UUIDs, disk IDs, WWNs, by-id paths, and the hostname by default.
@@ -187,6 +217,15 @@ lennert-backup-demo --help
 | `make update-build-vm` | Build the KVM demo VM |
 | `make update-test-vm` | Boot the VM and run inside-VM checks |
 | `make update-promote` | Print the promotion checklist; does not push |
+
+## Inspect / dry-run commands
+
+| Command | Purpose |
+|---|---|
+| `make safety-check` | Run the safety guard policy check |
+| `make migration-readiness` | Report migration readiness (text) |
+| `make build-host-dry-run` | Dry-run build for the current host |
+| `make eval-host` | Evaluate the flake for the current host |
 
 ## Test commands
 

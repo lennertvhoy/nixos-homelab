@@ -252,15 +252,37 @@ cp ~/.local/share/libvirt/images/ff-nixos-replica-vm-persistent.qcow2 \
 
 ---
 
+## `make switch` / `make install-baremetal` / `make format-disk` is refused
+
+**Symptom:** The target prints an error about being guarded and refuses to run.
+
+**Cause:** These targets are refused by default to prevent accidental bare-metal activation or disk formatting.
+
+**Fix:**
+
+Use safe alternatives:
+
+```bash
+make build-vm                # build the KVM demo VM
+make try-vm                  # start the persistent VM
+lennert-doctor               # health check
+lennert-hw-scan              # hardware compatibility
+lennert-migration-readiness  # migration readiness
+```
+
+If you genuinely intend to perform a guarded action, read `docs/INSTALL_SAFETY.md`, create a scoped approval file under `.local-approvals/`, and re-run the target. The target will still only print manual next steps.
+
+---
+
 ## `lennert-doctor` reports `BLOCKED` overall
 
 **Symptom:** Inside the VM, `lennert-doctor` shows `Overall: BLOCKED`.
 
-**Cause:** The `safety guardrails` check is `BLOCKED` because the bare-metal approval file is absent. This is expected and correct. The VM is not bare metal, and the guard should remain in place.
+**Cause:** The `bare-metal approval` check is `BLOCKED` because the bare-metal approval file is absent. This is expected and correct. The VM is not bare metal, and the guard should remain in place.
 
 **Fix:**
 
-No fix needed. Do not create `/etc/lennertnixos/baremetal-approved` or `.human-approved-baremetal` inside the VM just to silence the check.
+No fix needed. Do not create `/etc/lennertnixos/baremetal-approved` or `.local-approvals/` inside the VM just to silence the check.
 
 ---
 

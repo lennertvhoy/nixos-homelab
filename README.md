@@ -163,10 +163,11 @@ See [Evidence/002-2026-06-20-bl006-nested-virtualization-parity/](Evidence/002-2
 After booting the VM (or on a NixOS host with the `lennert-cli` module enabled), these commands are available:
 
 ```bash
-lennert-system-about      # system summary
-lennert-doctor            # health check report, including release_readiness verdict
-lennert-hw-scan           # hardware compatibility scan
-lennert-first-run         # first-run setup wizard
+lennert-system-about           # system summary
+lennert-doctor                 # health check report, including release_readiness verdict
+lennert-hw-scan                # hardware compatibility scan
+lennert-migration-readiness    # migration readiness gate
+lennert-first-run              # first-run setup wizard
 ```
 
 Run with `--help` for usage and `--json` for machine-readable output where supported. `lennert-doctor` reports a `release_readiness` verdict of `PASS`, `WARN`, `BLOCKED`, or `SKIP` plus blockers and warnings.
@@ -258,6 +259,18 @@ The `ff-baremetal` host exists only as a placeholder. Activating this configurat
 4. Lennert explicitly approves the activation.
 
 Do not run `nixos-rebuild switch` against bare metal or use `nixos-anywhere` without explicit human approval.
+
+---
+
+## 16. Installation safety
+
+Dangerous actions are blocked by default:
+
+- `make switch`, `make switch-host`, `make install`, `make install-baremetal`, and `make format-disk` are refused unless a scoped approval file exists under `.local-approvals/`.
+- Even with approval, these targets only print manual next steps; they do not modify disks or activate bare metal.
+- Safe alternatives: `make build-vm`, `make try-vm`, `lennert-doctor`, `lennert-hw-scan`, `lennert-migration-readiness`.
+
+See [docs/INSTALL_SAFETY.md](docs/INSTALL_SAFETY.md) for the full policy.
 
 ---
 

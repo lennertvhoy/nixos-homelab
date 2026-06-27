@@ -42,6 +42,9 @@ make test-vm-boot
 nix flake check --no-build .
 python3 scripts/check_state_docs.py --bootstrap-gate
 make vm-persistent-status
+make safety-check
+lennert-migration-readiness
+lennert-migration-readiness --json
 virsh --connect qemu:///session list --all
 ```
 
@@ -222,7 +225,8 @@ There is no automatic bare-metal rollback because bare-metal activation is not s
 
 These areas are intentionally not part of the release-ready definition yet:
 
-- **Bare-metal installation:** `ff-baremetal` is a placeholder; `make switch`, `make install-baremetal`, and `make format-disk` are guarded.
+- **Bare-metal installation:** `ff-baremetal` is a placeholder; `make switch`, `make switch-host`, `make install`, `make install-baremetal`, and `make format-disk` are guarded.
+- **Install safety:** approval files are scoped and expire by default; dangerous targets only print next steps.
 - **Real backup target:** only local restore drill via `lennert-backup-demo` is validated.
 - **Tailscale auth:** daemon is enabled; `sudo tailscale up` is manual.
 - **GitHub CLI auth:** package installed; `gh auth login` is manual.
