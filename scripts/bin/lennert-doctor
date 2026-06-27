@@ -97,7 +97,10 @@ run_check() {
 # Detect VM mode for reporting.
 detect_vm_mode() {
   local virt
-  virt="$(systemd-detect-virt 2>/dev/null | tr -d '\n' || echo none)"
+  virt="$(systemd-detect-virt 2>/dev/null | tr -d '\n')"
+  if [[ -z "$virt" ]]; then
+    virt="none"
+  fi
   if [[ "$virt" == "none" ]]; then
     echo "bare-metal"
     return 0
@@ -487,21 +490,42 @@ else
   run_check "persistent VM" "SKIP" "persistent libvirt VM not defined; run make vm-persistent-create on the host"
 fi
 
-# 19. Safety guardrails
+# 19. Install safety policy / approval-file state
+safety_policy_status="OK"
+safety_policy_detail="install safety policy documented; no dangerous actions approved"
+if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/docs/INSTALL_SAFETY.md" ]]; then
+  if [[ -d "$REPO_ROOT/.local-approvals" ]]; then
+    approval_count=$(find "$REPO_ROOT/.local-approvals" -maxdepth 1 -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) 2>/dev/null | wc -l)
+    if [[ "$approval_count" -gt 0 ]]; then
+      safety_policy_status="MANUAL"
+      safety_policy_detail="${approval_count} scoped approval file(s) under .local-approvals/; each guarded action still validates scope"
+    fi
+  fi
+else
+  safety_policy_status="WARN"
+  safety_policy_detail="docs/INSTALL_SAFETY.md not found"
+fi
+run_check "install safety policy" "$safety_policy_status" "$safety_policy_detail"
+
+# 20. Bare-metal approval
 approved=false
-if [[ -n "$REPO_ROOT" && -f "$REPO_ROOT/.human-approved-baremetal" ]]; then
-  approved=true
+approval_count=0
+if [[ -n "$REPO_ROOT" && -d "$REPO_ROOT/.local-approvals" ]]; then
+  approval_count=$(find "$REPO_ROOT/.local-approvals" -maxdepth 1 -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) 2>/dev/null | wc -l)
+  if [[ "$approval_count" -gt 0 ]]; then
+    approved=true
+  fi
 fi
 if [[ -f /etc/lennertnixos/baremetal-approved ]]; then
   approved=true
 fi
 if [[ "$approved" == true ]]; then
-  run_check "safety guardrails" "MANUAL" "approval file present — still requires explicit human supervision"
+  run_check "bare-metal approval" "MANUAL" "approval file present — still requires explicit human supervision"
 else
-  run_check "safety guardrails" "BLOCKED" "no approval file; make switch/install-baremetal/format-disk are refused"
+  run_check "bare-metal approval" "BLOCKED" "no approval; make switch/install-baremetal/format-disk are refused"
 fi
 
-# 20. Docs / evidence / StateDD consistency (only meaningful on the host with the repo)
+# 21. Docs / evidence / StateDD consistency (only meaningful on the host with the repo)
 if [[ -n "$REPO_ROOT" ]]; then
   state_files=(STATUS.md PROJECT_STATE.yaml PROJECT_DNA.yaml PROJECT_ADAPTER.yaml NEXT_ACTIONS.md BACKLOG.md WORKLOG.md)
   missing_state=()
@@ -519,7 +543,7 @@ else
   run_check "StateDD consistency" "SKIP" "repo root not found; run inside the project"
 fi
 
-# 21. Hardware compatibility scan (best-effort; host/VM-other only)
+# 22. Hardware compatibility scan (best-effort; host/VM-other only)
 hw_scan_status="SKIP"
 hw_scan_detail=""
 hw_scan_verdict="SKIP"
@@ -637,6 +661,9 @@ else
   fi
   if [[ "$(get_check_status "update workflow")" != "OK" ]]; then
     release_warnings+=("update workflow documentation or make targets incomplete")
+  fi
+  if [[ "$(get_check_status "install safety policy")" == "WARN" ]]; then
+    release_warnings+=("install safety policy documentation missing")
   fi
 
   if [[ ${#release_blockers[@]} -gt 0 ]]; then
