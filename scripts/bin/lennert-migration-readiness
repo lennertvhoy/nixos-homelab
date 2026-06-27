@@ -1,0 +1,306 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# lennert-migration-readiness — report whether this machine is ready for a real
+# NixOS migration attempt. Non-destructive. Safe to run anywhere.
+
+PRODUCT="Lennert's NixOS Edition"
+REPO_ROOT=""
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\n\r'
+}
+
+usage() {
+  cat <<'EOF'
+Usage: lennert-migration-readiness [OPTIONS]
+
+Report whether this machine is ready for a real NixOS migration attempt.
+
+Options:
+  --help    Show this help message.
+  --json    Output machine-readable JSON summary.
+
+Examples:
+  lennert-migration-readiness
+  lennert-migration-readiness --json
+EOF
+}
+
+json_output=false
+for arg in "$@"; do
+  case "$arg" in
+    --help)
+      usage
+      exit 0
+      ;;
+    --json)
+      json_output=true
+      ;;
+    *)
+      echo "Unknown option: $arg" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+done
+
+find_repo_root() {
+  local dir="${1:-$(pwd)}"
+  while [[ "$dir" != "/" ]]; do
+    if [[ -f "$dir/flake.nix" ]] && [[ -d "$dir/modules" ]]; then
+      echo "$dir"
+      return 0
+    fi
+    dir="$(dirname "$dir")"
+  done
+  if [[ -f /etc/nixos/flake.nix ]]; then
+    echo "/etc/nixos"
+    return 0
+  fi
+  echo ""
+}
+
+REPO_ROOT="$(find_repo_root "$(pwd)")"
+
+blockers=()
+warnings=()
+
+add_blocker() {
+  blockers+=("$1")
+}
+
+add_warning() {
+  warnings+=("$1")
+}
+
+# 1. Bare-metal approval state
+approval_state="BLOCKED"
+approval_detail="no approval file found"
+if [[ -n "$REPO_ROOT" && -d "$REPO_ROOT/.local-approvals" ]]; then
+  approval_files=($(find "$REPO_ROOT/.local-approvals" -maxdepth 1 -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) 2>/dev/null))
+  if [[ ${#approval_files[@]} -gt 0 ]]; then
+    approval_state="APPROVED_FILE_PRESENT"
+    approval_detail="approval files exist under .local-approvals/; each guarded action still validates scope"
+  fi
+fi
+if [[ -f /etc/lennertnixos/baremetal-approved ]]; then
+  approval_state="APPROVED"
+  approval_detail="/etc/lennertnixos/baremetal-approved exists"
+fi
+if [[ "$approval_state" == "BLOCKED" ]]; then
+  add_blocker "bare-metal activation is not approved (see docs/INSTALL_SAFETY.md)"
+fi
+
+# 2. Doctor release readiness
+release_verdict="SKIP"
+doctor_available=false
+if command -v lennert-doctor >/dev/null 2>&1 || [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/bin/lennert-doctor" ]]; then
+  doctor_available=true
+  doctor_cmd="lennert-doctor"
+  if ! command -v lennert-doctor >/dev/null 2>&1 && [[ -n "$REPO_ROOT" ]]; then
+    doctor_cmd="$REPO_ROOT/scripts/bin/lennert-doctor"
+  fi
+  release_verdict="$($doctor_cmd --json 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("release_readiness",{}).get("verdict","SKIP"))' 2>/dev/null || echo SKIP)"
+  if [[ "$release_verdict" == "BLOCKED" ]]; then
+    add_blocker "lennert-doctor reports release_readiness: BLOCKED"
+  elif [[ "$release_verdict" == "WARN" ]]; then
+    add_warning "lennert-doctor reports release_readiness: WARN"
+  elif [[ "$release_verdict" == "SKIP" ]]; then
+    add_warning "lennert-doctor release_readiness unavailable (run from the repo or on NixOS)"
+  fi
+else
+  add_warning "lennert-doctor not available"
+fi
+
+# 3. Hardware compatibility scan
+hw_verdict="SKIP"
+hw_blockers=()
+hw_warnings=()
+if command -v lennert-hw-scan >/dev/null 2>&1 || [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/bin/lennert-hw-scan" ]]; then
+  hw_cmd="lennert-hw-scan"
+  if ! command -v lennert-hw-scan >/dev/null 2>&1 && [[ -n "$REPO_ROOT" ]]; then
+    hw_cmd="$REPO_ROOT/scripts/bin/lennert-hw-scan"
+  fi
+  hw_json="$(timeout 30s "$hw_cmd" --json 2>/dev/null || true)"
+  if [[ -n "$hw_json" ]]; then
+    hw_verdict="$(echo "$hw_json" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("scan_verdict","SKIP"))' 2>/dev/null || echo SKIP)"
+    mapfile -t hw_blockers < <(echo "$hw_json" | python3 -c 'import sys,json; print("\n".join(json.load(sys.stdin).get("blockers",[])))' 2>/dev/null)
+    mapfile -t hw_warnings < <(echo "$hw_json" | python3 -c 'import sys,json; print("\n".join(json.load(sys.stdin).get("warnings",[])))' 2>/dev/null)
+    if [[ "$hw_verdict" == "BLOCKED" ]]; then
+      add_blocker "hardware scan reports BLOCKED"
+    elif [[ "$hw_verdict" == "WARN" ]]; then
+      add_warning "hardware scan reports WARN"
+    fi
+  else
+    add_warning "hardware scanner produced no output"
+  fi
+else
+  add_warning "lennert-hw-scan not available"
+fi
+
+# 4. Backup target
+backup_overall="BLOCKED"
+backup_real_target="false"
+if command -v lennert-backup-status >/dev/null 2>&1 || [[ -n "$REPO_ROOT" && -x "$REPO_ROOT/scripts/bin/lennert-backup-status" ]]; then
+  backup_cmd="lennert-backup-status"
+  if ! command -v lennert-backup-status >/dev/null 2>&1 && [[ -n "$REPO_ROOT" ]]; then
+    backup_cmd="$REPO_ROOT/scripts/bin/lennert-backup-status"
+  fi
+  backup_json="$($backup_cmd --json 2>/dev/null || true)"
+  if [[ -n "$backup_json" ]]; then
+    backup_overall="$(echo "$backup_json" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("overall","BLOCKED"))' 2>/dev/null || echo BLOCKED)"
+    backup_real_target="$(echo "$backup_json" | python3 -c 'import sys,json; print(json.dumps(json.load(sys.stdin).get("real_target_configured",False)))' 2>/dev/null || echo false)"
+  fi
+fi
+if [[ "$backup_real_target" != "true" ]]; then
+  add_blocker "no real backup target configured; migration is unsafe (see docs/BACKUP_RESTORE.md)"
+fi
+if [[ "$backup_overall" == "WARN" ]]; then
+  add_warning "backup status is WARN"
+elif [[ "$backup_overall" == "BLOCKED" ]]; then
+  add_blocker "backup status is BLOCKED"
+fi
+
+# 5. Persistent VM status
+persistent_vm_state="unknown"
+if command -v virsh >/dev/null 2>&1; then
+  persistent_vm_state="$(virsh --connect qemu:///session domstate ff-nixos-replica-vm-persistent 2>/dev/null || echo 'not defined')"
+fi
+if [[ "$persistent_vm_state" != "running" ]]; then
+  add_warning "persistent VM is not running (state: $persistent_vm_state)"
+fi
+
+# 6. Final verdict
+if [[ ${#blockers[@]} -gt 0 ]]; then
+  verdict="BLOCKED"
+elif [[ ${#warnings[@]} -gt 0 ]]; then
+  verdict="WARN"
+else
+  verdict="PASS"
+fi
+
+required_actions=()
+if [[ "$approval_state" == "BLOCKED" ]]; then
+  required_actions+=("obtain explicit bare-metal approval per docs/INSTALL_SAFETY.md")
+fi
+if [[ "$backup_real_target" != "true" ]]; then
+  required_actions+=("configure a real backup target and complete a restore drill")
+fi
+if [[ "$release_verdict" == "BLOCKED" || "$release_verdict" == "WARN" || "$release_verdict" == "SKIP" ]]; then
+  required_actions+=("resolve lennert-doctor release_readiness issues")
+fi
+if [[ "$hw_verdict" == "BLOCKED" || "$hw_verdict" == "WARN" ]]; then
+  required_actions+=("review lennert-hw-scan blockers/warnings")
+fi
+
+if [[ "$json_output" == true ]]; then
+  echo "{"
+  echo "  \"product\": \"$(json_escape "$PRODUCT")\","
+  echo "  \"verdict\": \"$(json_escape "$verdict")\","
+  echo "  \"approval_state\": \"$(json_escape "$approval_state")\","
+  echo "  \"approval_detail\": \"$(json_escape "$approval_detail")\","
+  echo "  \"release_readiness\": \"$(json_escape "$release_verdict")\","
+  echo "  \"hardware_scan\": \"$(json_escape "$hw_verdict")\","
+  echo "  \"backup_target\": $(json_escape "$backup_real_target"),"
+  echo "  \"persistent_vm_state\": \"$(json_escape "$persistent_vm_state")\","
+  echo "  \"blockers\": ["
+  first=true
+  for b in "${blockers[@]}"; do
+    if [[ "$first" == true ]]; then first=false; else echo ","; fi
+    printf '    \"%s\"' "$(json_escape "$b")"
+  done
+  echo ""
+  echo "  ],"
+  echo "  \"warnings\": ["
+  first=true
+  for w in "${warnings[@]}"; do
+    if [[ "$first" == true ]]; then first=false; else echo ","; fi
+    printf '    \"%s\"' "$(json_escape "$w")"
+  done
+  echo ""
+  echo "  ],"
+  echo "  \"required_actions\": ["
+  first=true
+  for a in "${required_actions[@]}"; do
+    if [[ "$first" == true ]]; then first=false; else echo ","; fi
+    printf '    \"%s\"' "$(json_escape "$a")"
+  done
+  echo ""
+  echo "  ],"
+  echo "  \"hardware_blockers\": ["
+  first=true
+  for b in "${hw_blockers[@]}"; do
+    if [[ -n "$b" ]]; then
+      if [[ "$first" == true ]]; then first=false; else echo ","; fi
+      printf '    \"%s\"' "$(json_escape "$b")"
+    fi
+  done
+  echo ""
+  echo "  ],"
+  echo "  \"hardware_warnings\": ["
+  first=true
+  for w in "${hw_warnings[@]}"; do
+    if [[ -n "$w" ]]; then
+      if [[ "$first" == true ]]; then first=false; else echo ","; fi
+      printf '    \"%s\"' "$(json_escape "$w")"
+    fi
+  done
+  echo ""
+  echo "  ]"
+  echo "}"
+  exit 0
+fi
+
+cat <<EOF
+${PRODUCT} — Migration Readiness Report
+======================================
+
+Verdict: ${verdict}
+
+Approval state:        ${approval_state}
+${approval_detail}
+Release readiness:     ${release_verdict}
+Hardware scan:         ${hw_verdict}
+Backup target:         ${backup_real_target}
+Persistent VM state:   ${persistent_vm_state}
+EOF
+
+if [[ ${#blockers[@]} -gt 0 ]]; then
+  echo ""
+  echo "Blockers:"
+  for b in "${blockers[@]}"; do
+    echo "  - ${b}"
+  done
+fi
+
+if [[ ${#warnings[@]} -gt 0 ]]; then
+  echo ""
+  echo "Warnings:"
+  for w in "${warnings[@]}"; do
+    echo "  - ${w}"
+  done
+fi
+
+if [[ ${#required_actions[@]} -gt 0 ]]; then
+  echo ""
+  echo "Required next actions before any host migration:"
+  for a in "${required_actions[@]}"; do
+    echo "  - ${a}"
+  done
+fi
+
+echo ""
+echo "Safe next steps:"
+echo "  make build-vm                build the KVM demo VM"
+echo "  make try-vm                  start the persistent VM"
+echo "  lennert-doctor               run health checks"
+echo "  lennert-hw-scan              inspect hardware compatibility"
+echo "  lennert-backup-demo          rehearse backup/restore"
+
+if [[ "$verdict" == "BLOCKED" ]]; then
+  exit 2
+elif [[ "$verdict" == "WARN" ]]; then
+  exit 1
+fi
+exit 0

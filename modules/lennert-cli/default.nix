@@ -17,7 +17,7 @@ in
     cli.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable Lennert's NixOS Edition helper commands (system-about, doctor, hw-scan, first-run).";
+      description = "Enable Lennert's NixOS Edition helper commands (system-about, doctor, hw-scan, migration-readiness, first-run).";
     };
 
     profile = lib.mkOption {
