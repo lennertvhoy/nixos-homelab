@@ -8,8 +8,8 @@ Use this file for dated session notes, verification summaries, and references to
 
 **Type:** implementation / tests / docs
 **Status:** COMPLETE
-**Git Head:** 88e2adef3ffba82b159c55562221aa161d8f7864 (before this slice's commit)
-**Worktree:** dirty (scripts, fixtures, modules, docs, evidence, state files)
+**Git Head:** 7c94fcfad1b07a77cde5ba709892444caa527231
+**Worktree:** clean after BL-023 commit
 
 ### What changed
 - Rewrote `scripts/bin/lennert-hw-scan` as a self-contained Python 3 script using only the stdlib.
