@@ -146,6 +146,24 @@ else
   fail "lennert-first-run --dry-run failed"
 fi
 
+# Guard action tests.
+echo ""
+echo "Checking guard action tests..."
+if python3 scripts/test_guard_action.py >/dev/null 2>&1; then
+  pass "scripts/test_guard_action.py"
+else
+  fail "scripts/test_guard_action.py"
+fi
+
+# Migration readiness tests.
+echo ""
+echo "Checking migration readiness tests..."
+if python3 scripts/test_migration_readiness.py >/dev/null 2>&1; then
+  pass "scripts/test_migration_readiness.py"
+else
+  fail "scripts/test_migration_readiness.py"
+fi
+
 # Hardware scanner unit tests.
 echo ""
 echo "Checking hardware scanner tests..."
