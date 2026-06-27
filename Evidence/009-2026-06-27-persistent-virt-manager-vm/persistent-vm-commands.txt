@@ -1,0 +1,137 @@
+Warning: Permanently added '[localhost]:2223' (ED25519) to the list of known hosts.
+=== lennert-doctor ===
+Lennert's NixOS Edition — Doctor Report
+==============================
+Overall:  BLOCKED
+VM mode:  persistent-libvirt (persistent libvirt test VM (ff-nixos-replica-vm-persistent))
+
+Status     Check                  Detail
+SKIP       flake health           flake.nix not found; run inside the repo or on NixOS
+OK         NixOS generation       26.05.20260611.a037402 (Yarara)
+OK         host identity          hostname is ff-nixos-replica-vm
+OK         VM mode                persistent libvirt test VM (ff-nixos-replica-vm-persistent)
+OK         internet               reachable https://nixos.org
+OK         disk space             / is 3% full
+WARN       clock/time sync        timezone Europe/Brussels; time 2026-06-27T14:49:39+02:00; no active NTP daemon — time is set from host RTC only
+OK         required commands      git, gh, podman, flatpak, tailscale, ssh, sshd available
+OK         container stack        podman 5.8.2 rootless ready
+WARN       VM/KVM readiness       /dev/kvm missing inside VM; nested virt unavailable
+OK         Tailscale              tailscale 1.98.2 installed and authenticated
+MANUAL     GitHub auth            gh installed but not authenticated — run 'gh auth login'
+MANUAL     Flatpak/Flathub        flatpak 1.16.6 — run 'flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo'
+OK         Steam/GPU/Vulkan       Steam present; GPU/Vulkan validation may need bare metal
+OK         SSH                    sshd is active
+MANUAL     first-run onboarding   run 'lennert-first-run': git identity set ssh key missing gh not authed tailscale up flathub missing
+WARN       backup status          restic installed; no real backup target configured yet — run lennert-backup-demo
+OK         update workflow        update workflow foundation installed; run from repo for make targets
+OK         VM boot test           automated VM boot test foundation installed; run from repo with make test-vm-boot
+SKIP       persistent VM          persistent libvirt VM not defined; run make vm-persistent-create on the host
+BLOCKED    safety guardrails      no approval file; make switch/install-baremetal/format-disk are refused
+SKIP       StateDD consistency    repo root not found; run inside the project
+
+Notes
+-----
+- MANUAL items require you to run a command or make a choice.
+- BLOCKED items are guarded by design (bare metal, backups) or not yet configured.
+- SKIP items mean the check could not run on this host; that is normal on non-NixOS hosts.
+- Run with --json for machine-readable output.
+
+=== lennert-doctor --json ===
+{
+  "product": "Lennert's NixOS Edition",
+  "overall": "BLOCKED",
+  "vm_mode": "persistent-libvirt",
+  "checks": [
+    {"status": "SKIP", "name": "flake health", "detail": "flake.nix not found; run inside the repo or on NixOS"},
+    {"status": "OK", "name": "NixOS generation", "detail": "26.05.20260611.a037402 (Yarara)"},
+    {"status": "OK", "name": "host identity", "detail": "hostname is ff-nixos-replica-vm"},
+    {"status": "OK", "name": "VM mode", "detail": "persistent libvirt test VM (ff-nixos-replica-vm-persistent)"},
+    {"status": "OK", "name": "internet", "detail": "reachable https://nixos.org"},
+    {"status": "OK", "name": "disk space", "detail": "/ is 3% full"},
+    {"status": "WARN", "name": "clock/time sync", "detail": "timezone Europe/Brussels; time 2026-06-27T14:49:40+02:00; no active NTP daemon — time is set from host RTC only"},
+    {"status": "OK", "name": "required commands", "detail": "git, gh, podman, flatpak, tailscale, ssh, sshd available"},
+    {"status": "OK", "name": "container stack", "detail": "podman 5.8.2 rootless ready"},
+    {"status": "WARN", "name": "VM/KVM readiness", "detail": "/dev/kvm missing inside VM; nested virt unavailable"},
+    {"status": "OK", "name": "Tailscale", "detail": "tailscale 1.98.2 installed and authenticated"},
+    {"status": "MANUAL", "name": "GitHub auth", "detail": "gh installed but not authenticated — run 'gh auth login'"},
+    {"status": "MANUAL", "name": "Flatpak/Flathub", "detail": "flatpak 1.16.6 — run 'flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo'"},
+    {"status": "OK", "name": "Steam/GPU/Vulkan", "detail": "Steam present; GPU/Vulkan validation may need bare metal"},
+    {"status": "OK", "name": "SSH", "detail": "sshd is active"},
+    {"status": "MANUAL", "name": "first-run onboarding", "detail": "run 'lennert-first-run': git identity set ssh key missing gh not authed tailscale up flathub missing"},
+    {"status": "WARN", "name": "backup status", "detail": "restic installed; no real backup target configured yet — run lennert-backup-demo"},
+    {"status": "OK", "name": "update workflow", "detail": "update workflow foundation installed; run from repo for make targets"},
+    {"status": "OK", "name": "VM boot test", "detail": "automated VM boot test foundation installed; run from repo with make test-vm-boot"},
+    {"status": "SKIP", "name": "persistent VM", "detail": "persistent libvirt VM not defined; run make vm-persistent-create on the host"},
+    {"status": "BLOCKED", "name": "safety guardrails", "detail": "no approval file; make switch/install-baremetal/format-disk are refused"},
+    {"status": "SKIP", "name": "StateDD consistency", "detail": "repo root not found; run inside the project"}
+  ]
+}
+
+=== lennert-first-run --dry-run ===
+Lennert's NixOS Edition — First-Run Wizard
+==========================================
+Mode: DRY-RUN (no changes)
+
+This wizard helps you complete the setup that cannot be done declaratively:
+authentication, SSH keys, browser profiles, and personal preferences.
+No secrets are stored in the repository.
+
+--- Timezone, keyboard, and language ---
+Current timezone: Europe/Brussels
+Check with: timedatectl
+Current keyboard layout: unknown
+Check with: localectl
+Current locale: en_US.UTF-8
+Verify these match your location (default is Europe/Brussels + Belgian keyboard).
+
+--- Git identity ---
+Current user.name:  ff
+Current user.email: ff@localhost
+
+Step: Set Git user.name
+[dry-run] would prompt to run: git config --global user.name 'Your Name'
+
+Step: Set Git user.email
+[dry-run] would prompt to run: git config --global user.email 'you@example.com'
+
+--- GitHub CLI authentication ---
+
+Step: Authenticate with GitHub
+[dry-run] would prompt to run: gh auth login
+
+--- Tailscale authentication ---
+
+Step: Join your Tailscale tailnet
+[dry-run] would prompt to run: sudo tailscale up
+
+--- Flathub setup ---
+
+Step: Add the Flathub remote
+[dry-run] would prompt to run: flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+--- SSH key generation ---
+
+Step: Generate an SSH ed25519 key
+[dry-run] would prompt to run: ssh-keygen -t ed25519 -C 'your_email@example.com'
+Keep the private key in ~/.ssh/; add the public key to GitHub/services manually.
+
+--- Browser profiles ---
+Sign in to Chrome/Firefox sync manually.
+Do NOT copy browser profiles, cookies, or saved passwords into this repo.
+
+--- AI CLI authentication ---
+Proprietary AI CLIs (Kimi Code, OpenCode, Codex, Claude Code, Gemini CLI)
+must be installed and authenticated per vendor instructions.
+No AI service credentials belong in the repository.
+See docs/SECRET_ONBOARDING.md for a checklist.
+
+--- Backup, updates, and documentation ---
+Backup status:           lennert-backup-status
+Backup/restore drill:    lennert-backup-demo
+Update workflow:         docs/UPDATE_AND_MAINTENANCE.md
+                         make update-check / make update-build-vm / make update-test-vm
+Local docs portal:       make docs-portal  (http://127.0.0.1:8088)
+Testing:                 make test-vm-smoke / make test-vm-boot / make test-all
+
+--- First-run wizard complete ---
+This was a dry run. Re-run without --dry-run to execute the steps interactively.

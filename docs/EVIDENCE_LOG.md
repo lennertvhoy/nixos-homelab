@@ -338,3 +338,33 @@
 - Notes: |
     All validation commands passed: make test-fast (34/34), make test-vm-boot (9/9),
     nix flake check --no-build, and check_state_docs.py --bootstrap-gate.
+
+## EV-2026-06-27-004: BL-021B / BL-020.6 persistent VM manual UX smoke test and clock/time-sync check
+
+- ID: EV-2026-06-27-004
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-proof.md
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-gdm.png
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-desktop.png
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-terminal.png
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-reboot-gdm.png
+- File: Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-commands.txt
+- File: Evidence/009-2026-06-27-bl021-doctor-health-check/doctor-proof.md
+- Title: Manual graphical smoke test inside persistent libvirt VM and new lennert-doctor clock/time-sync check
+- Source/System: libvirt / qemu screendump / ssh
+- Action: Added clock/time-sync check to lennert-doctor; booted ff-nixos-replica-vm-persistent, logged in via GDM, opened Ghostty, ran command suite, rebooted, and verified persistence and correct time
+- Shows:
+  - GDM login screen for user `ff` with correct current date/time
+  - GNOME desktop loads and NixOS welcome tour is visible
+  - Ghostty terminal opens with Super+Return and runs `lennert-doctor`, `lennert-doctor --json`, and `lennert-first-run --dry-run`
+  - `lennert-doctor` reports a new `clock/time sync` check; inside the VM it is WARN because no NTP daemon is active
+  - Reboot marker file survives and `date` shows the current time after reboot
+- Proves:
+  - BL-021B follow-up complete: doctor now monitors time sync
+  - BL-020.6 complete: the persistent VM is usable for manual graphical UX testing
+  - The earlier stale-time observation is resolved (guest reads host RTC at boot)
+- Type: integration
+- as_of: 2026-06-27T14:45:00+00:00
+- Notes: |
+    The persistent VM has no NTP daemon; time sync is set from host RTC at boot and reported as WARN.
+    All validation commands passed fresh in this slice: make test-fast (34/34), make test-vm-boot (9/9),
+    nix flake check --no-build, and check_state_docs.py --bootstrap-gate.

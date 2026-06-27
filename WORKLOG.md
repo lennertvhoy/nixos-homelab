@@ -4,6 +4,61 @@
 
 Use this file for dated session notes, verification summaries, and references to evidence artifacts.
 
+## 2026-06-27 - BL-021B / BL-020.6: Doctor clock/time-sync check and persistent VM manual UX smoke test
+
+**Type:** follow-up / verification
+**Status:** COMPLETE
+**Git Head:** 8e4e8ce (before this slice's commit)
+**Worktree:** dirty (scripts, docs, evidence, state files)
+
+### What changed
+- Added a `clock/time sync` health check to `scripts/bin/lennert-doctor`.
+  - Reports timezone, current time, and NTP daemon status.
+  - Reports OK when an NTP daemon is active or NTP is synchronized.
+  - Reports WARN for the NixOS test VM, which has no NTP daemon and relies on host RTC.
+- Updated `docs/COMMANDS.md` to document the new check.
+- Performed a manual graphical UX smoke test inside the persistent libvirt VM `ff-nixos-replica-vm-persistent`:
+  - GDM login screen reached with correct current time.
+  - Logged in as `ff`; GNOME desktop loaded with NixOS welcome tour.
+  - Opened Ghostty terminal with Super+Return.
+  - Ran `lennert-doctor`, `lennert-doctor --json`, and `lennert-first-run --dry-run`.
+  - Verified reboot persistence with a marker file and correct time after reboot.
+- Captured screenshots and command output in `Evidence/009-2026-06-27-persistent-virt-manager-vm/`.
+- Updated `Evidence/009-2026-06-27-bl021-doctor-health-check/doctor-proof.md` to include the clock/time-sync check.
+- Updated `docs/PERSISTENT_VM.md` with the exact manual test checklist and time-sync note.
+- Updated StateDD: `STATUS.md`, `PROJECT_STATE.yaml`, `NEXT_ACTIONS.md`, `WORKLOG.md`, `docs/EVIDENCE_LOG.md`.
+
+### Verification
+- `make test-fast` passed 34/34.
+- `make test-vm-boot` passed 9/9.
+- `nix flake check --no-build` passed.
+- `python3 scripts/check_state_docs.py --bootstrap-gate` passed.
+- Inside the persistent VM:
+  - `timedatectl status` showed correct local time and `NTP service: n/a`.
+  - `lennert-doctor` reported `clock/time sync` as WARN with the expected detail.
+  - Reboot marker file `~/persistent-vm-smoke-test-marker.txt` survived reboot.
+- The stale time (`Jun 20 00:09`) observed by the CTO was not reproduced; the guest clock matched the host RTC after boot.
+
+### Evidence
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-proof.md`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-gdm.png`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-desktop.png`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-terminal.png`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-reboot-gdm.png`
+- `Evidence/009-2026-06-27-persistent-virt-manager-vm/persistent-vm-commands.txt`
+- `Evidence/009-2026-06-27-bl021-doctor-health-check/doctor-proof.md`
+- `Evidence/009-2026-06-27-bl021-doctor-health-check/persistent-vm-doctor.json`
+- `Evidence/009-2026-06-27-bl021-doctor-health-check/host-doctor.json`
+- `docs/EVIDENCE_LOG.md` entries `EV-2026-06-27-002`, `EV-2026-06-27-003`, and `EV-2026-06-27-004`
+
+### Risks / Honest notes
+- The NixOS test VM image has no NTP daemon installed. Time is set from the host RTC at boot and is reported as WARN by `lennert-doctor`. This is acceptable for a test VM but must be addressed before any production or long-running deployment.
+- QEMU monitor `send-key` had to be sent one key at a time with delays for the GDM password to be accepted; this is a test-automation quirk, not a product bug.
+- After reboot, automatic graphical re-login via send-key did not succeed on the first attempt, but persistence was proven via SSH and the GDM screen showed the correct time.
+
+### Next recommended action
+- Execute [BL-022] try-it / release path.
+
 ## 2026-06-27 - BL-020.5 + BL-021: Persistent libvirt VM and doctor health-check command
 
 **Type:** implementation

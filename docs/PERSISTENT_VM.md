@@ -63,16 +63,46 @@ Password: `changeme`
 
 ## Manual test checklist
 
-Use this VM to verify things that are hard to test automatically:
+Run this checklist inside the persistent VM before declaring a release-ready state. Evidence screenshots and command output should be captured under `Evidence/YYYYMMDD-persistent-virt-manager-vm/`.
 
-- GNOME desktop theme, fonts, and icons look correct
-- `lennert-first-run --dry-run` prints all onboarding steps
-- `lennert-doctor` reports the expected health state
-- Tailscale daemon is running (auth still requires `sudo tailscale up`)
-- Podman works rootlessly
-- Flatpak/Flathub setup behaves as documented
-- Browser defaults and app grid are correct
-- Accessibility settings (font size, contrast) are comfortable
+1. **Boot and log in**
+   - Create the VM if needed: `make vm-persistent-create`
+   - Start the VM: `make vm-persistent-start`
+   - Open virt-manager and double-click `ff-nixos-replica-vm-persistent`.
+   - Confirm the GDM login screen appears with user `ff` and the **top-bar clock shows the current date/time**.
+   - Log in as `ff` with password `changeme`.
+   - Confirm the GNOME desktop loads (you may see the NixOS welcome tour; click **Skip**).
+
+2. **Open a terminal**
+   - Press **Super+Return**.
+   - Confirm a Ghostty terminal window opens with the starship prompt.
+
+3. **Run the command suite**
+   - `lennert-doctor` — expect Overall `BLOCKED` (no bare-metal approval file) with OK/WARN/MANUAL/SKIP items.
+   - `lennert-doctor --json` — expect valid JSON including `vm_mode: persistent-libvirt` and a `clock/time sync` check.
+   - `lennert-first-run --dry-run` — expect all onboarding steps printed.
+
+4. **Check time sync**
+   - Run `timedatectl status`.
+   - Expected: timezone `Europe/Brussels`, local time correct.
+   - Expected VM-specific status: `System clock synchronized: no`, `NTP service: n/a` (no NTP daemon is installed in the test image).
+   - `lennert-doctor` will report `clock/time sync` as WARN with detail: "no active NTP daemon — time is set from host RTC only".
+   - If the clock is stale by more than a few minutes, shut down the VM, verify the host clock, then start the VM again. The guest reads time from the host RTC at boot.
+
+5. **Reboot persistence**
+   - Create a marker file: `echo "test" > ~/persistent-vm-marker.txt`
+   - Reboot from GNOME or run: `echo "changeme" | sudo -S reboot`
+   - Wait for SSH to return: `make vm-persistent-start` or `ssh -p 2223 ff@localhost`
+   - Confirm the marker file still exists: `cat ~/persistent-vm-marker.txt`
+   - Confirm `date` shows the current time.
+
+6. **Optional manual checks**
+   - GNOME desktop theme, fonts, and icons look correct.
+   - Tailscale daemon is running (`systemctl status tailscaled`); auth still requires `sudo tailscale up`.
+   - Podman works rootlessly (`podman run --rm hello`).
+   - Flatpak/Flathub setup behaves as documented.
+   - Browser defaults and app grid are correct.
+   - Accessibility settings (font size, contrast) are comfortable.
 
 ## Rebuilding after flake changes
 

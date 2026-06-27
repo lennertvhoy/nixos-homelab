@@ -207,7 +207,33 @@ else
   run_check "disk space" "SKIP" "df not available"
 fi
 
-# 6. Required commands
+# 6. Clock / time sync
+if command -v timedatectl >/dev/null 2>&1; then
+  timezone="$(timedatectl show --property=Timezone --value 2>/dev/null || echo unknown)"
+  sync_status="$(timedatectl show --property=NTPSynchronized --value 2>/dev/null || echo unknown)"
+  ntp_service="$(timedatectl show --property=NTP --value 2>/dev/null || echo unknown)"
+  current_time="$(date -Iseconds 2>/dev/null || echo unknown)"
+  ntp_daemon_active=false
+  if systemctl is-active systemd-timesyncd >/dev/null 2>&1 || \
+     systemctl is-active chronyd >/dev/null 2>&1 || \
+     systemctl is-active ntpd >/dev/null 2>&1 || \
+     systemctl is-active ntp >/dev/null 2>&1; then
+    ntp_daemon_active=true
+  fi
+  if [[ "$ntp_daemon_active" == true ]]; then
+    run_check "clock/time sync" "OK" "timezone ${timezone}; time ${current_time}; NTP daemon active"
+  elif [[ "$sync_status" == "yes" ]]; then
+    run_check "clock/time sync" "OK" "timezone ${timezone}; time ${current_time}; NTP synchronized"
+  elif [[ "$ntp_service" == "yes" || "$ntp_service" == "active" ]]; then
+    run_check "clock/time sync" "WARN" "timezone ${timezone}; time ${current_time}; NTP configured but not yet synchronized"
+  else
+    run_check "clock/time sync" "WARN" "timezone ${timezone}; time ${current_time}; no active NTP daemon — time is set from host RTC only"
+  fi
+else
+  run_check "clock/time sync" "SKIP" "timedatectl not available"
+fi
+
+# 7. Required commands
 required_commands=(git gh podman flatpak tailscale ssh sshd)
 missing_commands=()
 for cmd in "${required_commands[@]}"; do

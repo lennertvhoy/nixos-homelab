@@ -1,6 +1,6 @@
 # NEXT_ACTIONS - Active Execution Queue
 
-**Updated At:** 2026-06-24
+**Updated At:** 2026-06-27
 **Execution Mode:** bootstrap
 **Max Items:** 10
 
@@ -13,18 +13,16 @@ Exit: A new contributor can clone the repo, run `make build-vm && make run-vm`, 
 
 ## Completed This Session
 
-- Added persistent libvirt/virt-manager test VM as BL-020.5:
-  - Created `scripts/vm-persistent-{create,start,stop,rebuild,delete,status}.sh` + common helper.
-  - Added `make vm-persistent-*` targets.
-  - Verified `ff-nixos-replica-vm-persistent` boots, appears in `virsh list --all`, and exposes SSH on localhost:2223.
-  - Added `docs/PERSISTENT_VM.md`.
-- Implemented/verified BL-021 doctor / health-check command:
-  - Enhanced `lennert-doctor` with VM mode detection, host identity, required commands, container stack, VM/KVM readiness, first-run onboarding, persistent VM availability, StateDD consistency.
-  - Verified `lennert-doctor --json` inside the persistent VM and on the host.
-  - Updated `docs/COMMANDS.md` with the new checks.
-- Captured evidence in `Evidence/009-2026-06-27-persistent-virt-manager-vm/` and `Evidence/009-2026-06-27-bl021-doctor-health-check/`.
-- Verified: `make test-fast` 34/34 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed.
-- Moved BL-020.5 and BL-021 to DONE; promoted BL-022 to active work.
+- BL-021B doctor follow-up:
+  - Added `clock/time sync` health check to `scripts/bin/lennert-doctor` (timezone, current time, NTP daemon status).
+  - Updated `docs/COMMANDS.md` to document the new check.
+- BL-020.6 persistent VM manual UX smoke test:
+  - Verified GDM login, GNOME desktop load, Ghostty terminal (Super+Return), command suite (`lennert-doctor`, `lennert-doctor --json`, `lennert-first-run --dry-run`), reboot persistence, and correct time inside `ff-nixos-replica-vm-persistent`.
+  - Captured screenshots and command output in `Evidence/009-2026-06-27-persistent-virt-manager-vm/`.
+  - Confirmed the earlier stale-time observation was not reproduced; guest time is set from host RTC.
+- Updated `docs/PERSISTENT_VM.md` with the exact manual test checklist and time-sync note.
+- Updated evidence summaries and StateDD files.
+- Verified (fresh): `make test-fast` 34/34 passed, `make test-vm-boot` 9/9 passed, `nix flake check --no-build` passed, `check_state_docs.py --bootstrap-gate` passed.
 
 ## Previously Completed
 

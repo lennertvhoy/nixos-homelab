@@ -39,6 +39,7 @@ Checks include:
 - VM mode detection
 - internet reachability
 - disk space
+- clock / time sync (timezone, current time, NTP daemon status)
 - required commands available (git, gh, podman, flatpak, tailscale, ssh, sshd)
 - container stack readiness (Podman rootless)
 - VM / KVM / virtualization readiness (`/dev/kvm`, nested virt)

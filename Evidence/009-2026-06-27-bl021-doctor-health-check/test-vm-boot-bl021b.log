@@ -1,0 +1,41 @@
+./scripts/test-vm-boot.sh
+Automated VM boot test
+======================
+Runner:    ./result/bin/run-ff-nixos-replica-vm-vm
+SSH:       ff@localhost:2222
+Max wait:  180s
+Console:   /tmp/lennert-test-vm-boot-console.log
+
+Starting VM...
+Checking host port forwarding...
+Host port 2222 is listening.
+Waiting for SSH on localhost:2222 (up to 180s)...
+SSH ready after 4s
+
+Running inside VM: nixos-version
+  PASS: nixos-version
+Running inside VM: lennert-system-about
+  PASS: lennert-system-about
+Running inside VM: lennert-doctor --json
+  PASS: lennert-doctor --json
+Running inside VM: lennert-hw-scan --json
+  PASS: lennert-hw-scan --json
+Running inside VM: lennert-first-run --dry-run
+  PASS: lennert-first-run --dry-run
+Running inside VM: podman --version
+  PASS: podman --version
+Running inside VM: tailscale --version
+  PASS: tailscale --version
+Running inside VM: lennert-backup-status
+  PASS: lennert-backup-status
+Running inside VM: lennert-backup-demo
+  PASS: lennert-backup-demo
+
+Proof snippet — nixos-version:
+26.05.20260611.a037402 (Yarara)
+
+==============================
+Passed: 9
+Failed: 0
+Shutting down VM...
+VM shut down cleanly.

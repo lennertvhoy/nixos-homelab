@@ -15,6 +15,7 @@
 - `vm_mode` correctly reports `persistent-libvirt`
 - `host identity` confirms hostname `ff-nixos-replica-vm`
 - `NixOS generation` reports `26.05.20260611.a037402 (Yarara)`
+- `clock/time sync` reports WARN: timezone correct, no active NTP daemon (time set from host RTC)
 - `required commands` confirms git, gh, podman, flatpak, tailscale, ssh, sshd available
 - `container stack` reports Podman rootless ready
 - `VM/KVM readiness` reports `/dev/kvm missing inside VM` (expected without nested virt)
@@ -28,6 +29,7 @@
 
 - `vm_mode` reports `bare-metal` (Fedora host)
 - `flake health` reports OK (`nix flake check --no-build` passed)
+- `clock/time sync` reports OK (NTP daemon active)
 - `required commands` reports all commands available
 - `container stack` reports Podman rootless ready
 - `StateDD consistency` reports OK (all StateDD files present)
@@ -48,4 +50,4 @@
 
 ## Result
 
-BL-021 exit criteria met: `lennert-doctor` and `lennert-doctor --json` run without errors and report OK/WARN/MANUAL/BLOCKED/SKIP for every documented area, including VM mode detection.
+BL-021 exit criteria met: `lennert-doctor` and `lennert-doctor --json` run without errors and report OK/WARN/MANUAL/BLOCKED/SKIP for every documented area, including VM mode detection and clock/time-sync health.
