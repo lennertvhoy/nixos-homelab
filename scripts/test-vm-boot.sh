@@ -217,8 +217,8 @@ run_vm_check_allow_exit_codes() {
   local allowed="$3"
   echo "Running inside VM: $name"
   local out_log="$LOG_DIR/lennert-test-vm-check-${name// /-}.log"
-  vm_ssh "$cmd" >"$out_log" 2>&1
-  local exit_code=$?
+  local exit_code=0
+  vm_ssh "$cmd" >"$out_log" 2>&1 || exit_code=$?
   if echo " $allowed " | grep -q " $exit_code "; then
     pass "$name"
   else

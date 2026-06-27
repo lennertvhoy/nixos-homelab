@@ -39,28 +39,50 @@ done
 # Makefile guardrails refuse by default.
 echo ""
 echo "Checking Makefile guardrails..."
-for target in switch install-baremetal format-disk; do
+for target in switch install-baremetal; do
   output=$(make "$target" 2>&1 || true)
-  if echo "$output" | grep -q "ERROR: This target is guarded"; then
+  if echo "$output" | grep -q "ERROR: This action is guarded"; then
     pass "make $target refuses by default"
   else
     fail "make $target did not refuse by default"
   fi
 done
 
-# Approval file does not make dangerous targets destructive.
-if [[ ! -f .human-approved-baremetal ]]; then
-  touch .human-approved-baremetal
-  output=$(make switch 2>&1 || true)
-  if echo "$output" | grep -q "does NOT run 'nixos-rebuild switch'"; then
-    pass "make switch only prints next steps even with approval file"
-  else
-    fail "make switch behaved unexpectedly with approval file"
-  fi
-  rm -f .human-approved-baremetal
+# format-disk refuses without an explicit disk.
+output=$(make format-disk 2>&1 || true)
+if echo "$output" | grep -q "format-disk requires an explicit disk"; then
+  pass "make format-disk refuses without DISK="
 else
-  fail ".human-approved-baremetal already exists; guardrail test skipped"
+  fail "make format-disk did not refuse without DISK="
 fi
+
+# format-disk refuses by default when DISK is explicit.
+output=$(make format-disk DISK=/dev/nvme0n1 2>&1 || true)
+if echo "$output" | grep -q "ERROR: This action is guarded"; then
+  pass "make format-disk DISK=... refuses by default"
+else
+  fail "make format-disk DISK=... did not refuse by default"
+fi
+
+# Approval file does not make dangerous targets destructive.
+mkdir -p .local-approvals
+rm -f .local-approvals/switch-ff-nixos-replica-vm.yaml
+cat > .local-approvals/switch-ff-nixos-replica-vm.yaml <<'EOF'
+action: switch
+host: ff-nixos-replica-vm
+created: 2026-06-27T18:00:00+00:00
+expires: 2099-06-27T19:00:00+00:00
+confirmation_phrase: I_APPROVE
+reason: smoke test approval
+EOF
+output=$(make switch 2>&1 || true)
+if echo "$output" | grep -q "does NOT run 'nixos-rebuild switch'"; then
+  pass "make switch only prints next steps even with approval file"
+else
+  fail "make switch behaved unexpectedly with approval file"
+fi
+rm -f .local-approvals/switch-ff-nixos-replica-vm.yaml
+rmdir .local-approvals 2>/dev/null || true
 
 # Command suite exists and produces output.
 echo ""

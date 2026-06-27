@@ -1,0 +1,63 @@
+BL-024 Validation Suite
+=======================
+Date: 2026-06-27T16:50Z
+Repo: /home/ff/Documents/Projects/nixos-homelab
+Branch: main
+
+--- make test-fast ---
+Passed: 41
+Failed: 0
+
+--- make test-vm-boot ---
+Passed: 9
+Failed: 0
+VM hw-scan exit: 1 (WARN, not BLOCKED; expected for VM guest)
+
+--- nix flake check --no-build . ---
+all checks passed!
+
+--- python3 scripts/check_state_docs.py --bootstrap-gate ---
+PASSED: All state documentation checks passed
+
+--- make safety-check ---
+APPROVED: safety-check on ff-fedora
+Safety policy state present
+
+--- lennert-migration-readiness ---
+Verdict: BLOCKED
+Blockers:
+  - bare-metal activation is not approved
+  - no real backup target configured
+  - backup status is BLOCKED
+exit: 2
+
+--- lennert-migration-readiness --json ---
+Valid JSON; verdict BLOCKED; backup_target false.
+
+--- Dangerous Makefile target refusals ---
+make switch: refused (ERROR: This action is guarded)
+make install-baremetal: refused (ERROR: This action is guarded)
+make format-disk DISK=/dev/nvme0n1: refused (ERROR: This action is guarded)
+
+--- Guard approval test ---
+Created scoped approval file .local-approvals/switch-ff-nixos-replica-vm.yaml
+python3 scripts/guard_action.py --action switch --host ff-nixos-replica-vm
+Result: APPROVED
+Approval file cleaned up.
+
+--- lennert-doctor ---
+VM mode: bare-metal
+Overall: BLOCKED (expected: bare-metal approval BLOCKED)
+Release readiness: PASS
+Install safety policy: OK
+Bare-metal approval: BLOCKED
+Hardware compatibility: OK
+
+--- lennert-hw-scan ---
+Host scan verdict: PASS
+exit: 0
+
+--- make vm-persistent-status ---
+Name: ff-nixos-replica-vm-persistent
+State: running
+SSH: ssh -p 2223 ff@localhost
