@@ -55,3 +55,7 @@ run-vm-*.sh
 
 # Human approval file for guarded bare-metal targets. Never commit this.
 .human-approved-baremetal
+
+# Scoped approval files for guarded actions. Never commit real approvals.
+.local-approvals/
+

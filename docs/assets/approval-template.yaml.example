@@ -1,0 +1,15 @@
+# Example approval file for guarded Makefile targets.
+# Copy to .local-approvals/<action>-<host>.yaml and fill in real values.
+# Never commit files under .local-approvals/.
+
+action: install-baremetal
+host: ff-baremetal
+disk: /dev/nvme0n1
+created: 2026-06-27T18:00:00+00:00
+expires: 2026-06-27T19:00:00+00:00
+# Set no_expiry: true only for long-planned maintenance; strongly discouraged.
+no_expiry: false
+confirmation_phrase: I_APPROVE
+reason: |
+  Human operator has verified backups, reviewed hardware scan,
+  prepared NixOS install media, and explicitly approves this action.
