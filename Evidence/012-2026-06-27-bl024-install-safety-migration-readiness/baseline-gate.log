@@ -1,0 +1,38 @@
+BL-024 Baseline Gate
+====================
+Date: 2026-06-27T16:15Z
+Repo: /home/ff/Documents/Projects/nixos-homelab
+Branch: main
+HEAD: 944b214edbfba958334f55cb37a270d148bf6702
+origin/main: 944b214edbfba958334f55cb37a270d148bf6702
+Worktree status: clean except for untracked plan file and this evidence directory
+
+--- git status --porcelain ---
+?? docs/superpowers/plans/2026-06-27-bl024-install-safety-migration-readiness.md
+?? Evidence/012-2026-06-27-bl024-install-safety-migration-readiness/
+
+--- make test-fast ---
+Passed: 38
+Failed: 0
+
+--- make test-vm-boot ---
+Passed: 8
+Failed: 1
+Failure: lennert-hw-scan --json inside VM returned scan_verdict BLOCKED and exit 2.
+Reason: VM boot mode appears as BIOS and RAM is <8 GiB, which the scanner currently treats as blockers.
+Expected fix: fold BL-023 correction into BL-024 so a completed VM scan returns WARN (exit 1), not BLOCKED (exit 2).
+
+--- nix flake check --no-build . ---
+all checks passed!
+
+--- python3 scripts/check_state_docs.py --bootstrap-gate ---
+PASSED: All state documentation checks passed
+
+--- make vm-persistent-status ---
+Name: ff-nixos-replica-vm-persistent
+State: running
+SSH: ssh -p 2223 ff@localhost
+
+--- lennert-hw-scan (host) ---
+scan_verdict: PASS
+exit code: 0
