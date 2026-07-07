@@ -34,15 +34,15 @@ Examples:
 
 ```json
 {
-  "product": "Lennert's NixOS Edition",
+  "product": "<product-name>",
   "nixos_version": "unknown",
-  "hostname": "ff-fedora",
+  "hostname": "<hostname>",
   "flake_host": "unknown",
   "enabled_profile": "unknown",
   "installed_modules": ["desktop","devtools","containers","remote","gaming","virtualization","lennert-cli"],
   "baremetal_status": "BLOCKED",
   "docs_portal": "http://127.0.0.1:8088",
-  "repo_url": "https://github.com/lennertvhoy/nixos-homelab"
+  "repo_url": "<repo-url>"
 }
 ```
 
@@ -50,7 +50,7 @@ Examples:
 
 ```json
 {
-  "product": "Lennert's NixOS Edition",
+  "product": "<product-name>",
   "overall": "BLOCKED",
   "checks": [
     {"status": "SKIP", "name": "flake health", "detail": "nix command not available"},
@@ -73,31 +73,27 @@ Examples:
 
 ```json
 {
-  "hostname": "ff-fedora",
-  "cpu": {
-    "model": "AMD Ryzen 9 7900X3D 12-Core Processor",
-    "architecture": "x86_64",
-    "virtualization_extensions": "yes"
-  },
-  "memory": "30Gi",
-  "gpu": "03:00.0 VGA compatible controller: Advanced Micro Devices, Inc. [AMD/ATI] Navi 32 [Radeon RX 7700 XT / 7800 XT] (rev c8);12:00.0 VGA compatible controller: Advanced Micro Devices, Inc. [AMD/ATI] Raphael (rev ca)",
-  "disks": "zram0:8G,nvme0n1:1.8T",
-  "network": "enp14s0:UP,wlp15s0:UP tailscale0:UNKNOWN,podman0:UP veth0@if2:UP,veth2@if2:UP veth1@if2:UP,virbr2:DOWN virbr0:DOWN,virbr1:DOWN",
-  "wifi": "detected",
-  "bluetooth": "bluetoothctl available",
-  "audio": "pipewire/pulseaudio (pactl available)",
-  "webcam": "detected",
-  "displays": "DP-1",
-  "battery": "none detected (likely desktop)",
-  "secure_boot": "SecureBoot disabled",
-  "input_devices": "..."
+  "hostname": "<hostname>",
+  "cpu": <redacted>,
+  "memory": "<redacted>",
+  "gpu": "<redacted>",
+  "disks": "<redacted>",
+  "network": "<redacted>",
+  "wifi": "<redacted>",
+  "bluetooth": "<redacted>",
+  "audio": "<redacted>",
+  "webcam": "<redacted>",
+  "displays": "<redacted>",
+  "battery": "<redacted>",
+  "secure_boot": "<redacted>",
+  "input_devices": "<redacted>"
 }
 ```
 
 ### lennert-first-run --dry-run (host, partial)
 
 ```text
-Lennert's NixOS Edition — First-Run Wizard
+<product-name> — First-Run Wizard
 ==========================================
 Mode: DRY-RUN (no changes)
 
@@ -106,16 +102,16 @@ authentication, SSH keys, browser profiles, and personal preferences.
 No secrets are stored in the repository.
 
 --- Timezone, keyboard, and language ---
-Current timezone: Europe/Brussels
+Current timezone: <timezone>
 Check with: timedatectl
 Current keyboard layout: unknown
 Check with: localectl
-Current locale: en_US.UTF-8
+Current locale: <locale>
 Verify these match your location (default is Europe/Brussels + Belgian keyboard).
 
 --- Git identity ---
-Current user.name:  Hermes Agent
-Current user.email: hermes@ff-fedora.local
+Current user.name:  <git-user-name>
+Current user.email: <git-user-email>
 
 Step: Set Git user.name
 [dry-run] would prompt to run: git config --global user.name 'Your Name'
