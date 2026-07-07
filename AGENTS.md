@@ -8,6 +8,9 @@ last_updated: 2026-06-19
 
 **Purpose:** Stable operating contract for the declarative NixOS migration project.
 
+> **Agent role:** This repo is operated by the **Home** agent. See
+> `/home/ff/CTO_Lenny/docs/agent_roles.md` for the canonical role map.
+
 This repository supports two modes:
 - `bootstrap` for discovery and baseline creation
 - `operating` for steady-state delivery
