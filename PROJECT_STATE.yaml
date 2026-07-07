@@ -115,33 +115,32 @@ current_state:
   environment:
     status: observed
     source_host:
-      hostname: ff-fedora
-      os: Fedora Linux 44 Workstation Edition
-      kernel: 7.0.12-201.fc44.x86_64
-      desktop_environment: GNOME Shell (observed via gsettings; session info unavailable from loginctl)
-      session_type: wayland (assumed from GNOME Workstation defaults)
-      display_scale: 1.25
-      display_resolution: 2560x1440 @ 75 Hz (reported previously; not re-verified this session)
-      shell: /bin/bash
+      hostname: <source-host>
+      os: <source-os>
+      kernel: <source-kernel>
+      desktop_environment: <desktop-environment>
+      session_type: <session-type>
+      display_scale: <display-scale>
+      display_resolution: <display-resolution>
+      shell: <shell>
       package_managers:
-        - dnf5
-        - rpm
-        - flatpak
+        - <package-manager-1>
+        - <package-manager-2>
       nix_tooling:
-        nix: present
-        nix_version: "2.34.7"
-        nixos_rebuild: present via nix run nixpkgs#nixos-rebuild
-        home_manager: present via flake input
+        nix: <present-or-absent>
+        nix_version: <nix-version>
+        nixos_rebuild: <how-invoked>
+        home_manager: <how-invoked>
       language_runtimes:
-        python: 3.14.5
-        nodejs: 22.22.2
-        rust: 1.96.0
-        go: not found
+        python: <python-version>
+        nodejs: <nodejs-version>
+        rust: <rust-version>
+        go: <go-status>
       container_tooling:
-        podman: present (version 5.8.2, rootless)
-        docker: absent
-        libvirtd: active (user session; persistent VM domain defined and running)
-        virsh: present (12.0.0)
+        podman: <podman-status>
+        docker: <docker-status>
+        libvirtd: <libvirtd-status>
+        virsh: <virsh-status>
       browser_tooling:
         chrome: present
         firefox: present

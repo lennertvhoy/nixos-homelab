@@ -66,7 +66,7 @@ The remaining value features identified for the shareable NixOS Edition.
 
 - Imperative drift on the Fedora host while the flake is being built.
 - Gaming/GPU passthrough feasibility inside a VM and on bare metal.
-- Unverified hardware assumptions about ff-fedora.
+- Unverified hardware assumptions about the source host.
 - Nested-virt CPU passthrough (`-cpu host`) is reproducible via `scripts/run-vm-nested.sh`.
 - Bare-metal activation remains guarded until explicit human approval.
 - Scope creep: the remaining value features must stay modular and not bloat the base VM.
