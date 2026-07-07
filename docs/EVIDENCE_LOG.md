@@ -34,7 +34,7 @@
 - ID: EV-2026-06-19-001
 - File: PROJECT_STATE.yaml
 - File: docs/EVIDENCE_LOG.md
-- Title: Initial host baseline for NixOS migration captured from ff-fedora
+- Title: Initial host baseline for NixOS migration captured from the source host
 - Source/System: shell
 - Action: Ran `uname -a`, read `/etc/os-release`, `flatpak list`, and `rpm -qa` on the current host
 - Shows:

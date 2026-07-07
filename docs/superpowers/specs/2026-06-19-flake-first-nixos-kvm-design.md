@@ -17,7 +17,7 @@ explicitly blocked until user-approved functional parity is demonstrated.
 - **Bare-metal migration remains blocked** until user-approved functional parity
   is proven in KVM.
 - The canonical target is a flake-defined NixOS KVM replica of the current
-  `ff-fedora` workstation.
+  source Fedora workstation.
 - **`nixos-anywhere` is allowed only as a later deployment mechanism**, not as
   the first implementation path.
 - Functional parity is the migration gate. Performance degradation inside KVM is

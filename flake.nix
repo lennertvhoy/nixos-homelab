@@ -1,5 +1,5 @@
 {
-  description = "NixOS homelab flake for ff-fedora replica";
+  description = "Shareable NixOS homelab flake for a Fedora-workstation replica";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
