@@ -1,14 +1,20 @@
 ---
 repo_mode: bootstrap
 initialized_on: 2026-06-19
-last_updated: 2026-06-19
+last_updated: 2026-07-07
+template: true
+instance_pointer: /home/ff/Home
 ---
 
-# NixOS Homelab Contract
+# NixOS Homelab Contract (Template)
 
-**Purpose:** Stable operating contract for the declarative NixOS migration project.
+**Purpose:** Shareable template for a declarative NixOS migration project.
 
-> **Agent role:** This repo is operated by the **Home** agent. See
+> **Template, not instance.** The private instance for Lennert's deployed
+> systems is `/home/ff/Home`. This repo is the shareable template.
+
+> **Agent role:** This template is maintained by the **Home** agent. The Home
+> agent also operates the private instance at `/home/ff/Home`. See
 > `/home/ff/CTO_Lenny/docs/agent_roles.md` for the canonical role map.
 
 This repository supports two modes:
