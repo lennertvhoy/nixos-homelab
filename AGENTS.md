@@ -1,7 +1,7 @@
 ---
 repo_mode: bootstrap
 initialized_on: 2026-06-19
-last_updated: 2026-07-07
+last_updated: 2026-07-14
 template: true
 instance_pointer: /home/ff/Home
 ---
@@ -20,6 +20,14 @@ instance_pointer: /home/ff/Home
 This repository supports two modes:
 - `bootstrap` for discovery and baseline creation
 - `operating` for steady-state delivery
+
+## Public terminology
+
+The public engineering method is **State-Centric Engineering** and its portable
+workflow specification is **StateSpec**. Existing `statedd-*` version strings,
+script names, module paths, and schema identifiers are compatibility identifiers;
+do not rename them without a separately versioned migration. Historical evidence
+keeps the terminology that was true when it was recorded.
 
 ## Read Order
 

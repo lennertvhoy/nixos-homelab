@@ -4,7 +4,7 @@ This document describes how to verify the NixOS Edition locally. The goal is a f
 
 ## Host-side checks
 
-### StateDD hygiene
+### StateSpec hygiene
 
 ```bash
 make check

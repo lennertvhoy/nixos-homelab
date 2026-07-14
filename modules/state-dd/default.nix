@@ -1,5 +1,5 @@
 { config, pkgs, ... }:
 
 {
-  # Placeholder for StateDD workflow helpers.
+  # Placeholder for StateSpec workflow helpers.
 }

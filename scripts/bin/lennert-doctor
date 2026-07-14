@@ -525,7 +525,7 @@ else
   run_check "bare-metal approval" "BLOCKED" "no approval; make switch/install-baremetal/format-disk are refused"
 fi
 
-# 21. Docs / evidence / StateDD consistency (only meaningful on the host with the repo)
+# 21. Docs / evidence / StateSpec consistency (only meaningful on the host with the repo)
 if [[ -n "$REPO_ROOT" ]]; then
   state_files=(STATUS.md PROJECT_STATE.yaml PROJECT_DNA.yaml PROJECT_ADAPTER.yaml NEXT_ACTIONS.md BACKLOG.md WORKLOG.md)
   missing_state=()
@@ -535,12 +535,12 @@ if [[ -n "$REPO_ROOT" ]]; then
     fi
   done
   if [[ ${#missing_state[@]} -eq 0 ]]; then
-    run_check "StateDD consistency" "OK" "StateDD files present in ${REPO_ROOT}"
+    run_check "StateSpec consistency" "OK" "StateSpec files present in ${REPO_ROOT}"
   else
-    run_check "StateDD consistency" "WARN" "missing StateDD files: ${missing_state[*]}"
+    run_check "StateSpec consistency" "WARN" "missing StateSpec files: ${missing_state[*]}"
   fi
 else
-  run_check "StateDD consistency" "SKIP" "repo root not found; run inside the project"
+  run_check "StateSpec consistency" "SKIP" "repo root not found; run inside the project"
 fi
 
 # 22. Hardware compatibility scan (best-effort; host/VM-other only)
@@ -622,8 +622,8 @@ else
   if [[ "$(get_check_status "flake health")" == "WARN" ]]; then
     release_blockers+=("nix flake check --no-build failed")
   fi
-  if [[ "$(get_check_status "StateDD consistency")" == "WARN" ]]; then
-    release_blockers+=("StateDD files missing or inconsistent")
+  if [[ "$(get_check_status "StateSpec consistency")" == "WARN" ]]; then
+    release_blockers+=("StateSpec files missing or inconsistent")
   fi
   if [[ "$(get_check_status "VM boot test")" != "OK" ]]; then
     release_blockers+=("automated VM boot test not available")

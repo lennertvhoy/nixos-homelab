@@ -33,7 +33,7 @@ When a real target is configured, back up:
 From the repository itself, back up:
 
 - `flake.nix`, `flake.lock`, and all files under `hosts/`, `modules/`, `home/`, and `scripts/`.
-- StateDD files: `STATUS.md`, `PROJECT_STATE.yaml`, `PROJECT_DNA.yaml`, `PROJECT_ADAPTER.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `WORKLOG.md`.
+- StateSpec files: `STATUS.md`, `PROJECT_STATE.yaml`, `PROJECT_DNA.yaml`, `PROJECT_ADAPTER.yaml`, `NEXT_ACTIONS.md`, `BACKLOG.md`, `WORKLOG.md`.
 - Evidence directories under `Evidence/`.
 
 ---

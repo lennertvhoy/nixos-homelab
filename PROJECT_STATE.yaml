@@ -1,7 +1,7 @@
 # PROJECT_STATE.yaml - Structured current truth
 
 metadata:
-  updated_at: 2026-06-27T17:03:34+00:00
+  updated_at: 2026-07-14T00:00:00+02:00
   updated_by: agent
   version: "statedd-template-v4"
 
@@ -356,6 +356,23 @@ current_state:
       handoff_snapshot:
         status: observed
         path: scripts/statedd_handoff.py
+
+  public_terminology:
+    status: observed
+    paradigm: Stateware
+    engineering_method: State-Centric Engineering
+    portable_specification: StateSpec
+    legacy_machine_identifiers:
+      - statedd-template-v4
+      - scripts/statedd_handoff.py
+      - scripts/statedd_audit.py
+      - scripts/statedd_doctor.py
+      - modules/state-dd
+    compatibility_policy: |
+      Public prose and generated user-facing output use StateSpec. Existing
+      version strings, paths, script names, and schema identifiers remain
+      unchanged until a separately versioned physical migration. Historical
+      evidence is not rewritten.
 
   parity_sprint:
     status: observed

@@ -12,7 +12,7 @@ Reusable NixOS and home-manager modules that compose the shareable NixOS Edition
 | `gaming/` | Steam, Flatpak, VLC, GPU diagnostics | Yes (packages); GPU validation needs bare metal |
 | `networking/` | Networking plumbing (currently Tailscale) | Yes |
 | `remote-access/` | RDP / remote desktop helpers | Yes |
-| `state-dd/` | StateDD workflow helpers | Yes |
+| `state-dd/` | StateSpec workflow helpers | Yes |
 | `virtualization/` | libvirt, QEMU, virt-manager, nested KVM | Yes |
 
 ## Private state

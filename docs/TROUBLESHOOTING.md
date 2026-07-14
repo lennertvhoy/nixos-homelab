@@ -290,7 +290,7 @@ No fix needed. Do not create `/etc/lennertnixos/baremetal-approved` or `.local-a
 
 **Symptom:** Inside the VM, `lennert-doctor --json` shows `release_readiness.verdict: SKIP`.
 
-**Cause:** The release-readiness assessment needs the repository root to verify StateDD files, flake health, and VM test availability. Inside the VM the repo is not mounted, so the check is skipped.
+**Cause:** The release-readiness assessment needs the repository root to verify StateSpec files, flake health, and VM test availability. Inside the VM the repo is not mounted, so the check is skipped.
 
 **Fix:**
 

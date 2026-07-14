@@ -55,7 +55,7 @@ Run the host-side smoke tests before building the VM:
 make test-fast
 ```
 
-This runs `scripts/test-vm-smoke.sh`, which checks that the repo structure, StateDD files, and basic tooling are in place. It does not boot the VM.
+This runs `scripts/test-vm-smoke.sh`, which checks that the repo structure, StateSpec files, and basic tooling are in place. It does not boot the VM.
 
 ---
 
@@ -187,7 +187,7 @@ The JSON includes a top-level `release_readiness` object. Inside the VM it is `S
 }
 ```
 
-On the host with the repository, when the flake, StateDD files, and libvirt/KVM host readiness are all healthy, the verdict is `PASS`. It becomes `WARN` if warnings such as "no real backup target configured" or "clock/time sync not verified" are active.
+On the host with the repository, when the flake, StateSpec files, and libvirt/KVM host readiness are all healthy, the verdict is `PASS`. It becomes `WARN` if warnings such as "no real backup target configured" or "clock/time sync not verified" are active.
 
 Preview the first-run wizard without making changes:
 

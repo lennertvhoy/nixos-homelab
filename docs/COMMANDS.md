@@ -54,7 +54,7 @@ Checks include:
 - automated VM boot test availability
 - persistent libvirt VM availability
 - safety guardrails (bare-metal approval file)
-- StateDD file consistency
+- StateSpec file consistency
 
 #### Release readiness section
 
@@ -64,7 +64,7 @@ Checks include:
 |---|---|
 | `PASS` | No blockers and no warnings. The repo meets the documented release-ready criteria. |
 | `WARN` | No blockers, but one or more warnings exist (for example, no real backup target, clock/time sync WARN, or persistent VM not yet created). |
-| `BLOCKED` | One or more blockers exist (for example, `nix flake check --no-build` failed, StateDD files missing, libvirt/KVM host not ready, or required commands missing). |
+| `BLOCKED` | One or more blockers exist (for example, `nix flake check --no-build` failed, StateSpec files missing, libvirt/KVM host not ready, or required commands missing). |
 | `SKIP` | The repo root could not be found, so the assessment could not run. Common inside the VM or on a non-NixOS host without the repository. |
 
 Text output prints the verdict plus a list of `Blockers:` and `Warnings:`. JSON output includes:
@@ -82,7 +82,7 @@ Text output prints the verdict plus a list of `Blockers:` and `Warnings:`. JSON 
 }
 ```
 
-On the host with the repository at `/home/ff/Documents/Projects/nixos-homelab`, expect `release_readiness` to be `PASS` when the flake, StateDD files, libvirt/KVM host readiness, and VM boot test are all healthy. It becomes `WARN` when warnings such as "no real backup target configured" or "clock/time sync not verified" are active. It is `BLOCKED` if any blocker is present.
+On the host with the repository at `/home/ff/Documents/Projects/nixos-homelab`, expect `release_readiness` to be `PASS` when the flake, StateSpec files, libvirt/KVM host readiness, and VM boot test are all healthy. It becomes `WARN` when warnings such as "no real backup target configured" or "clock/time sync not verified" are active. It is `BLOCKED` if any blocker is present.
 
 Inside the persistent VM, `release_readiness` is `SKIP` because the repository root is not present; this is expected and not a bug.
 
@@ -213,7 +213,7 @@ lennert-backup-demo --help
 | Command | Purpose |
 |---|---|
 | `make update-lock` | Update `flake.lock` (review diff before committing) |
-| `make update-check` | Run StateDD hygiene and `nix flake check` |
+| `make update-check` | Run StateSpec hygiene and `nix flake check` |
 | `make update-build-vm` | Build the KVM demo VM |
 | `make update-test-vm` | Boot the VM and run inside-VM checks |
 | `make update-promote` | Print the promotion checklist; does not push |

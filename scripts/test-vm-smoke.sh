@@ -195,9 +195,9 @@ else
   fail "scripts/test_hw_scan.py"
 fi
 
-# StateDD hygiene check.
+# StateSpec hygiene check.
 echo ""
-echo "Checking StateDD hygiene..."
+echo "Checking StateSpec hygiene..."
 if python3 scripts/check_state_docs.py --bootstrap-gate >/dev/null 2>&1; then
   pass "check_state_docs.py --bootstrap-gate"
 else

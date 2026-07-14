@@ -14,7 +14,7 @@ This document describes the safe, reversible workflow for updating Lennert's Nix
 | Command | Purpose |
 |---|---|
 | `make update-lock` | Update `flake.lock` to the latest pinned inputs. Review the diff before committing. |
-| `make update-check` | Run StateDD hygiene and `nix flake check`. |
+| `make update-check` | Run StateSpec hygiene and `nix flake check`. |
 | `make update-build-vm` | Build the KVM demo VM with the current flake. |
 | `make update-test-vm` | Run the automated VM boot test (`make test-vm-boot`). |
 | `make update-promote` | Print the promotion checklist; does not push automatically. |
@@ -95,7 +95,7 @@ The printed checklist includes:
 - [ ] `make update-build-vm` passed.
 - [ ] `make update-test-vm` passed (or manual VM boot succeeded).
 - [ ] `flake.lock` diff reviewed (if `make update-lock` was used).
-- [ ] StateDD files updated if truth changed.
+- [ ] StateSpec files updated if truth changed.
 - [ ] Evidence captured for user-facing claims.
 - [ ] Worktree is clean.
 

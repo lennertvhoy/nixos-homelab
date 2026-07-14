@@ -70,7 +70,7 @@ truth_rules:
 
 architecture:
   control_plane:
-    description: Human and AI-agent workflow coordination via StateDD files.
+    description: Human and AI-agent workflow coordination via StateSpec files.
   state_plane:
     description: Structured current truth in PROJECT_STATE.yaml.
   evidence_plane:
@@ -97,7 +97,7 @@ architecture:
           - containers/      Podman / Docker
           - networking/      Tailscale / DNS / firewall
           - remote-access/   RDP / SSH / remote desktop
-          - state-dd/        StateDD workflow helpers
+          - state-dd/        StateSpec workflow helpers
           - lennert-cli/     system-about, doctor, hw-scan, first-run commands
           - profiles/        role-based profile module
           - backup/          backup tooling foundation (restic)
@@ -134,6 +134,10 @@ invariants:
   - "Evidence artifacts live under Evidence/<number>-<date>-<slug>/ at the project root."
 
 governance:
+  public_paradigm: Stateware
+  engineering_method: State-Centric Engineering
+  portable_specification: StateSpec
+  compatibility_policy: preserve legacy statedd machine identifiers until a versioned migration
   evidence_standard: browser_verification_or_test_output
   evidence_artifact_root: Evidence
   acceptance_freeze_log: docs/ACCEPTANCE_FREEZES.md

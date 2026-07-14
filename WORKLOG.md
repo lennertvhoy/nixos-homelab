@@ -916,3 +916,12 @@ Use this file for dated session notes, verification summaries, and references to
 ### Next recommended action
 - Decide with the CTO lane whether to switch repo from `bootstrap` to `operating` mode.
 - Pick up BL-020 first-run setup wizard or BL-022 try-it/release path next.
+
+## 2026-07-14 — Stateware public terminology migration
+
+- Adopted Stateware, State-Centric Engineering, and StateSpec in current public
+  documentation, generated template prose, command output, and validation tests.
+- Preserved `statedd-*` version strings, script filenames, module paths, schema
+  identifiers, and historical evidence as compatibility identifiers.
+- Added ADR 0003 to make the public-versus-machine naming boundary explicit.
+- Did not inspect or modify the private `/home/ff/Home` instance.

@@ -1,6 +1,6 @@
 # Scripts
 
-This directory holds lightweight workflow helpers for the State Driven Development Template.
+This directory holds lightweight workflow helpers for the State-Centric Engineering Template.
 
 All setup and usage instructions live in the repository root `README.md`.
 
@@ -9,8 +9,8 @@ All setup and usage instructions live in the repository root `README.md`.
 - `init_template.py` - initializes a new repo or adopts the workflow into an existing repo
 - `check_state_docs.py` - validates the live-state documentation boundaries
 - `statedd_handoff.py` - prints a read-only handoff snapshot from local repo state
-- `statedd_audit.py` - machine-checkable closure audit (StateDD v2)
-- `statedd_doctor.py` - fast StateDD health summary (StateDD v2)
+- `statedd_audit.py` - machine-checkable closure audit (StateSpec v2)
+- `statedd_doctor.py` - fast StateSpec health summary (StateSpec v2)
 - `test_init_template.py` - runs stdlib-only regression tests for initializer safety
 
 ## Usage

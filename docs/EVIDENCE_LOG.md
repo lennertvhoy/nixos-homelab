@@ -431,3 +431,15 @@
     expected because the demo VM uses BIOS boot and does not expose nested virtualization flags.
     All validation commands passed fresh in this slice: make test-fast (38/38), make test-vm-boot (9/9),
     nix flake check --no-build, check_state_docs.py --bootstrap-gate, and scripts/test_hw_scan.py (14/14).
+
+## EV-2026-07-14-001: Stateware public terminology compatibility migration
+
+- ID: EV-2026-07-14-001
+- Title: Current public workflow language uses StateSpec
+- Source/System: repository diff and local validation
+- Action: Updated current public documentation, generated prose, command labels,
+  and tests while preserving legacy paths, IDs, fixtures, and historical records.
+- Proves: The terminology migration is compatibility-safe and does not claim a
+  physical package, path, schema, or repository rename.
+- Type: documentation / compatibility
+- as_of: 2026-07-14T00:00:00+02:00

@@ -188,7 +188,7 @@ Then open <http://127.0.0.1:8088>.
 - **modules/remote/** — Tailscale daemon and firewall rules
 - **modules/gaming/** — Steam, Flatpak, VLC, GPU diagnostics
 - **modules/virtualization/** — libvirt, QEMU, virt-manager, nested KVM support
-- **modules/state-dd/** — StateDD workflow helpers
+- **modules/state-dd/** — StateSpec workflow helpers
 - **home/ff/** — home-manager configuration for user `ff`
 - **hosts/ff-nixos-replica-vm/** — KVM demo host
 - **hosts/ff-baremetal/** — guarded future bare-metal host (placeholder)
@@ -228,7 +228,7 @@ Keep the system up to date safely:
 
 ```bash
 make update-lock       # optional: update flake.lock, review the diff
-make update-check      # StateDD hygiene + nix flake check
+make update-check      # StateSpec hygiene + nix flake check
 make update-build-vm   # build the KVM demo VM
 make update-test-vm    # boot the VM and run inside-VM checks
 make update-promote    # print the promotion checklist (does not push)
@@ -276,7 +276,7 @@ See [docs/INSTALL_SAFETY.md](docs/INSTALL_SAFETY.md) for the full policy.
 
 ## Repository contract
 
-This repo uses the State Driven Development workflow. Agents should read these files in order:
+This repo uses the State-Centric Engineering workflow. Agents should read these files in order:
 
 1. [AGENTS.md](AGENTS.md) — operating contract
 2. [STATUS.md](STATUS.md) — short current truth

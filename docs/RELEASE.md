@@ -18,7 +18,7 @@ A release-ready commit is one where:
 3. The persistent libvirt VM can be created, started, and reached by SSH.
 4. `lennert-doctor` reports `release_readiness: PASS` on the host with the repository.
 5. Required VM evidence is captured.
-6. StateDD files are consistent and reflect current truth.
+6. StateSpec files are consistent and reflect current truth.
 7. No known blockers exist that would mislead a contributor about safety or functionality.
 
 Release-ready does **not** mean:
@@ -105,7 +105,7 @@ Screenshots should be compressed before committing. See [docs/assets/README.md](
 
 ---
 
-## 4. Required StateDD updates
+## 4. Required StateSpec updates
 
 Before tagging, update these files if any truth changed during the slice:
 
@@ -117,7 +117,7 @@ Before tagging, update these files if any truth changed during the slice:
 - `BACKLOG.md` — update status of affected backlog items.
 - `WORKLOG.md` — append what was done, verified, and decided.
 
-Run the StateDD gate to confirm consistency:
+Run the StateSpec gate to confirm consistency:
 
 ```bash
 python3 scripts/check_state_docs.py --bootstrap-gate
@@ -149,7 +149,7 @@ Inside the VM, `release_readiness: SKIP` is expected because the repository root
 
 - [ ] All required validation commands passed.
 - [ ] VM evidence captured and committed under `Evidence/`.
-- [ ] StateDD files updated and the gate passes.
+- [ ] StateSpec files updated and the gate passes.
 - [ ] `lennert-doctor` reports `release_readiness: PASS` on the host (or documented `WARN`).
 - [ ] `BACKLOG.md` and `NEXT_ACTIONS.md` reflect the completed work.
 - [ ] `WORKLOG.md` updated with what changed and what was verified.
